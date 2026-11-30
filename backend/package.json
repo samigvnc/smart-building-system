@@ -6,9 +6,13 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
+    "engine:build": "tsx scripts/build-engine.ts",
+    "predev": "npm run engine:build",
     "dev": "tsx watch src/server.ts",
+    "pretest": "npm run engine:build",
     "test": "tsx --test \"tests/**/*.test.ts\"",
     "mock:stream": "tsx scripts/mock-streaming-producer.ts",
+    "db:create": "tsx scripts/create-db.ts",
     "seed:dev": "tsx scripts/import-data.ts seed-dev",
     "import:data": "tsx scripts/import-data.ts",
     "bdg2:download": "tsx scripts/bdg2-download.ts",

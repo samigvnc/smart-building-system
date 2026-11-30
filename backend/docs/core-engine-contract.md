@@ -13,7 +13,14 @@ Amaç: **tek bir simülasyon mantığı** olsun. Basic/Smart stratejiler, senary
 Alan adları Java record'larıyla **birebir** aynıdır (Jackson varsayılan camelCase). Tipler:
 [`src/types/simulation-contract.ts`](../src/types/simulation-contract.ts).
 
-## Taşıma: RabbitMQ istek-yanıt (RPC)
+## Taşıma
+
+İki seçenek vardır (`CORE_ENGINE_MODE`), istek ve yanıtın anlamı aynıdır:
+
+- `java` (varsayılan): backend, [BackendEngineBridge](../engine/BackendEngineBridge.java) ile `SimulationService.run(request, new BackendSimulationInputProvider(...))` çağrısını yerel süreç olarak yapar; toplam talebi adaptör bina yüklerinden hesaplar. Java tarafında değişiklik gerekmez. Record'lara alan eklenirse köprünün istek okuyan kısmı ve `src/services/java-engine.client.ts` güncellenmelidir.
+- `rabbitmq`: aşağıdaki kuyruk sözleşmesi.
+
+## RabbitMQ istek-yanıt (RPC)
 
 - İstek kuyruğu: `core_engine_queue` (`RABBITMQ_CORE_ENGINE_QUEUE`), `durable: true`.
 - Backend isteği şu özelliklerle yollar: `correlationId`, `replyTo = amq.rabbitmq.reply-to`

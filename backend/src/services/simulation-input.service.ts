@@ -17,6 +17,17 @@ export interface BuiltInputs {
 }
 
 /**
+ * Tüketim değerleri bu adıma (1/256 kWh ≈ 4 Wh) yuvarlanır. Nedeni: Core Engine'in
+ * BuildingEnergyAllocator'ı payı `toplam * bina / toplam` ile hesaplar; rastgele ondalıklarda sonuç
+ * talebi 1e-15 kadar aşıp "Energy values cannot be negative" hatasıyla isteği reddettirebiliyor.
+ * İkili kesirlerde bu hesap tam çıkar. Not: DEMAND_SPIKE motor içinde çarptığı için bu önlem
+ * onu kapsamaz; kalıcı çözüm Java tarafındadır.
+ */
+const DEMAND_STEPS_PER_KWH = 256;
+
+export const toEngineDemand = (kwh: number): number => Math.round(kwh * DEMAND_STEPS_PER_KWH) / DEMAND_STEPS_PER_KWH;
+
+/**
  * Veritabanındaki (BDG2 / NSRDB / tarife) verilerden Core Engine'in beklediği
  * 24 saatlik HourlyInput listesini üretir. Simülasyon mantığı BURADA DEĞİL, Core Engine'dedir.
  */
@@ -56,7 +67,7 @@ export class SimulationInputService {
       const buildingLoads: BuildingLoad[] = buildingOrder.map((type) => ({
         buildingType: type,
         critical: critical.has(type),
-        demandKwh: demandByBuilding.get(type)![hour] as number,
+        demandKwh: toEngineDemand(demandByBuilding.get(type)![hour] as number),
       }));
       const demandKwh = buildingLoads.reduce((sum, l) => sum + l.demandKwh, 0);
 

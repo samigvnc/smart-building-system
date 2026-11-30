@@ -26,17 +26,20 @@ async function bootstrap() {
     await telemetryRepository.save(event);
   });
 
-  try {
-    await rabbitmq.connect();
-  } catch (err: any) {
-    console.warn('[Bootstrap] RabbitMQ bağlantı uyarısı, yeniden denenecek:', err.message);
-    rabbitmq.scheduleReconnect();
+  if (ENV.RABBITMQ.ENABLED) {
+    try {
+      await rabbitmq.connect();
+    } catch (err: any) {
+      console.warn('[Bootstrap] RabbitMQ bağlantı uyarısı, yeniden denenecek:', err.message);
+      rabbitmq.scheduleReconnect();
+    }
   }
 
   // 3. HTTP Sunucusunu Başlat
   const server = app.listen(ENV.PORT, () => {
     console.log(`====================================================`);
     console.log(`🚀 Smart Building System Backend: http://localhost:${ENV.PORT}`);
+    console.log(`🖥️  Arayüz: http://localhost:${ENV.PORT}/`);
     console.log(`📊 Health Check: http://localhost:${ENV.PORT}/api/health`);
     console.log(`⚡ Simulation (Core Engine): POST http://localhost:${ENV.PORT}/api/simulation/run`);
     console.log(`====================================================`);

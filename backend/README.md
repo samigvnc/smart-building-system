@@ -85,7 +85,46 @@ Bina tipleri: `LABORATORY`, `LIBRARY`, `DORMITORY`, `CAFETERIA`. Bunlar yalnızc
 | `POST` | `/api/simulation/run` | Girdiyi Core Engine'e gönderir, sonucu saklar ve döner |
 | `GET` | `/api/simulation/runs`, `/runs/:id` | Geçmiş simülasyon çalıştırmaları |
 
-Core Engine çalışmıyorsa `/run` isteği `504` (yanıt yok) veya `503` (broker yok) döner.
+Motor derlenmemişse veya Java bulunamazsa `/run` `503`, motor zamanında yanıt vermezse `504`, isteği reddederse `422` döner.
+
+## 🖥️ Frontend Adresleri
+
+Sunucu çalışırken arayüz `http://localhost:5000/` adresindedir (kök dizindeki `index.html`).
+
+| Metot | Uç Nokta | Açıklama |
+|---|---|---|
+| `POST` | `/api/energy/simulate-step` | Tek saatlik adım; Java `BasicStrategy` / `SmartStrategy`. DB açıksa `step_decisions` tablosuna yazılır. |
+| `POST` | `/api/energy/run-scenario` | 24 saatlik Basic/Smart karşılaştırması. DB verisi yoksa Core Engine'in geliştirme CSV'leri kullanılır. |
+
+Gerçek ölçek için `.env`: `SIMULATION_DATA_SOURCE=real`, `SCENARIO_BATTERY_CAPACITY_KWH=2000`, `BATTERY_MAX_CAPACITY_KWH=2000`. Tek adım, arayüzün gönderdiği bataryayı kullanmaya devam eder.
+
+Eski `/api/energy/metrics` adresleri kaldırıldı (arayüz kullanmıyor). Rapordaki `...USD` alanları tarife biriminde değerlerdir.
+
+## 🚦 Hızlı Kurulum (Docker'sız, yerel PostgreSQL)
+
+```bash
+npm install
+cp .env.example .env        # DB_PASSWORD yazın, RABBITMQ_ENABLED=false
+npm run db:create
+npm run seed:dev
+npm run dev
+```
+
+## ⚡ Simülasyon Motoruna Erişim
+
+`CORE_ENGINE_MODE=java` (varsayılan): backend, kök dizindeki Java simülasyon kodunu **değiştirmeden** derler ve her istek için yerel bir `java` süreci çalıştırır. Köprü: [engine/BackendEngineBridge.java](engine/BackendEngineBridge.java). JDK 17+ yeterlidir; Maven ve RabbitMQ gerekmez.
+
+```bash
+npm run engine:build   # npm run dev ve npm test bunu kendiliğinden çalıştırır
+```
+
+Java simülasyon kodu değiştiğinde (örn. `git pull`) yeniden derleyin.
+
+`CORE_ENGINE_MODE=rabbitmq`: istek `core_engine_queue`'ya gönderilir. Bu modun çalışması için kuyruğu dinleyen bir Java servisi gerekir; henüz yazılmadı.
+
+**Sınırlar:**
+- Mevcut `Dockerfile` yalnızca `backend/` klasörünü ve Node'u içerir; konteynerde `java` modu çalışmaz.
+- Motor, rastgele ondalıklı değerlerde "Energy values cannot be negative" hatası verebiliyor. Backend tüketimi 1/256 kWh adımına yuvarlayarak bunu önler, ancak `DEMAND_SPIKE` çarpanı motor içinde uygulandığı için bazı çarpanlarda (örn. 1.3) hata sürer.
 
 **Sensör akışı:** `sensor_data_queue`'ya gelen telemetri doğrulanıp `sensor_telemetry` tablosuna yazılır.
 Bozuk mesajlar `dead_letter_queue`'ya taşınır. Backend bu veriden karar üretmez.
@@ -105,6 +144,6 @@ npm test
 ```bash
 npm install
 cp .env.example .env
-docker compose up -d        # TimescaleDB + RabbitMQ
+docker compose up -d        # TimescaleDB + RabbitMQ (java modunda RabbitMQ yalnızca sensör akışı için)
 npm run dev
 ```

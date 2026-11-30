@@ -20,7 +20,7 @@ export const scenarioConditionSchema = z
     type: z.enum(['NORMAL_DAY', 'CLOUDY_DAY', 'GRID_OUTAGE', 'BATTERY_FAILURE', 'DEMAND_SPIKE']),
     startHour: hourSchema,
     endHour: hourSchema,
-    factor: z.number().default(1),
+    factor: z.number().finite().default(1),
   })
   .superRefine((c, ctx) => {
     if (c.startHour > c.endHour) {
@@ -36,14 +36,14 @@ export const scenarioConditionSchema = z
 
 export const smartStrategyConfigSchema = z.object({
   minimumReservePercent: z.number().min(0).max(100).default(ENV.STRATEGY_DEFAULTS.BATTERY_MIN_RESERVE_PERCENT),
-  highPriceThreshold: z.number().min(0).default(ENV.SIMULATION.HIGH_PRICE_THRESHOLD),
-  outageLookAheadHours: z.number().int().min(0).default(ENV.SIMULATION.OUTAGE_LOOKAHEAD_HOURS),
+  highPriceThreshold: z.number().finite().min(0).default(ENV.SIMULATION.HIGH_PRICE_THRESHOLD),
+  outageLookAheadHours: z.number().int().min(0).max(24).default(ENV.SIMULATION.OUTAGE_LOOKAHEAD_HOURS),
 });
 
 /** POST /api/simulation/run gövdesi. Verilmeyen alanlar ortak varsayılanlardan (ENV) gelir. */
 export const simulationRunSchema = z
   .object({
-    batteryCapacityKwh: z.number().positive().default(ENV.STRATEGY_DEFAULTS.BATTERY_MAX_CAPACITY_KWH),
+    batteryCapacityKwh: z.number().finite().positive().default(ENV.STRATEGY_DEFAULTS.BATTERY_MAX_CAPACITY_KWH),
     initialBatterySocKwh: z.number().min(0).optional(), // verilmezse kapasitenin %50'si
     criticalBuildings: z.array(buildingTypeSchema).default([...ENV.SIMULATION.CRITICAL_BUILDINGS]),
     scenarioConditions: z.array(scenarioConditionSchema).max(50).default([]),
@@ -87,7 +87,7 @@ const buildingResultSchema = z.object({
   unservedEnergyKwh: z.number(),
 });
 
-const hourlyResultSchema = z.object({
+export const hourlyResultSchema = z.object({
   hour: z.number().int(),
   demandKwh: z.number(),
   solarAvailableKwh: z.number(),

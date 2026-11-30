@@ -1,3 +1,4 @@
+import path from 'node:path';
 import dotenv from 'dotenv';
 import { BuildingType } from '../types/energy.types';
 dotenv.config();
@@ -23,6 +24,14 @@ function parseBuildingTypes(value: string | undefined, fallback: BuildingType[])
   return parsed as BuildingType[];
 }
 
+function parseEngineMode(value: string | undefined): 'java' | 'rabbitmq' {
+  const mode = value?.trim().toLowerCase() || 'java';
+  if (mode !== 'java' && mode !== 'rabbitmq') {
+    throw new Error(`CORE_ENGINE_MODE 'java' veya 'rabbitmq' olmalıdır: ${value}`);
+  }
+  return mode;
+}
+
 export const ENV = {
   PORT: process.env.PORT || 5000,
   NODE_ENV: process.env.NODE_ENV || 'development',
@@ -34,6 +43,8 @@ export const ENV = {
     NAME: process.env.DB_NAME || 'smart_building_db',
   },
   RABBITMQ: {
+    /** false: broker'a hiç bağlanılmaz (RabbitMQ kurulu değilken log kirliliği olmasın). */
+    ENABLED: process.env.RABBITMQ_ENABLED !== 'false',
     URL: process.env.RABBITMQ_URL || 'amqp://guest:guest@localhost:5672',
     SENSOR_QUEUE: process.env.RABBITMQ_SENSOR_QUEUE || 'sensor_data_queue',
     CORE_ENGINE_QUEUE: process.env.RABBITMQ_CORE_ENGINE_QUEUE || 'core_engine_queue',
@@ -47,6 +58,14 @@ export const ENV = {
     HIGH_PRICE_THRESHOLD: numberOr(process.env.SIMULATION_HIGH_PRICE_THRESHOLD, 2.5),
     OUTAGE_LOOKAHEAD_HOURS: numberOr(process.env.SIMULATION_OUTAGE_LOOKAHEAD_HOURS, 3),
     CORE_ENGINE_TIMEOUT_MS: numberOr(process.env.CORE_ENGINE_TIMEOUT_MS, 15000),
+    /** 'java': motor yerel süreç olarak çalıştırılır (varsayılan). 'rabbitmq': kuyruk üzerinden uzak servis. */
+    ENGINE_MODE: parseEngineMode(process.env.CORE_ENGINE_MODE),
+    /** 24 saatlik raporun okuyacağı profil seti ('real', 'dev'). Boşsa tüm kaynaklar. */
+    DATA_SOURCE: process.env.SIMULATION_DATA_SOURCE || undefined,
+    /** 24 saatlik raporda arayüzün gönderdiği batarya kapasitesinin yerine geçer. 0: arayüzünki kullanılır. */
+    SCENARIO_BATTERY_CAPACITY_KWH: numberOr(process.env.SCENARIO_BATTERY_CAPACITY_KWH, 0),
+    JAVA_BIN: process.env.JAVA_BIN || 'java',
+    ENGINE_CLASSES_DIR: process.env.ENGINE_CLASSES_DIR || path.resolve(__dirname, '../../engine/out'),
   },
   STRATEGY_DEFAULTS: {
     BATTERY_MIN_RESERVE_PERCENT: numberOr(process.env.BATTERY_MIN_RESERVE_PERCENT, 25),

@@ -8,7 +8,7 @@ import {
   SimulationRunsRepository,
 } from '../repositories/simulation-data.repository';
 import { SimulationInputService } from '../services/simulation-input.service';
-import { RabbitMqSimulationEngineClient } from '../services/core-engine.client';
+import { createSimulationEngineClient } from '../services/engine-client.factory';
 import { SimulationService } from '../services/simulation.service';
 import {
   runIdParamSchema,
@@ -24,7 +24,7 @@ export class SimulationController {
   private inputService = new SimulationInputService(new PgSimulationDataRepository());
   private simulationService = new SimulationService(
     this.inputService,
-    new RabbitMqSimulationEngineClient(),
+    createSimulationEngineClient(),
     this.runsRepository
   );
 

@@ -111,6 +111,16 @@ async function initTables(client: PoolClient): Promise<void> {
     );
   `);
 
+  /* ---------- Frontend'in tek adımlık simülasyonları ---------- */
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS step_decisions (
+      id BIGSERIAL PRIMARY KEY,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      request JSONB NOT NULL,
+      decision JSONB NOT NULL
+    );
+  `);
+
   /* ---------- Ham sensör telemetrisi (Data Streaming servisi) ---------- */
   await client.query(`
     CREATE TABLE IF NOT EXISTS sensor_telemetry (
