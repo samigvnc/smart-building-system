@@ -523,7 +523,7 @@
                 { id: "bld-lab-01", name: "Laboratuvar", type: "LABORATORY", isCritical: true, demandKWh: Math.max(2, 28 + jitter) },
                 { id: "bld-lib-01", name: "Merkez Kütüphane", type: "LIBRARY", isCritical: true, demandKWh: Math.max(2, 18 - Math.round(jitter / 2)) },
                 { id: "bld-dorm-01", name: "Öğrenci Yurtları", type: "DORMITORY", isCritical: false, demandKWh: Math.max(2, 32 + jitter) },
-                { id: "bld-caf-01", name: "Yemekhane", type: "DORMITORY", isCritical: false, demandKWh: Math.max(2, 20 + Math.round(jitter / 2)) }
+                { id: "bld-caf-01", name: "Yemekhane", type: "CAFETERIA", isCritical: false, demandKWh: Math.max(2, 20 + Math.round(jitter / 2)) }
             ];
         }
 
@@ -563,26 +563,17 @@
                 buildings
             };
 
-            if (custom) {
-                const decision = runCustomStrategyEngine(custom, env);
-                appendLog("SUCCESS", `Custom strateji çalıştırıldı: ${custom.name}`);
-                decision.notes.forEach(n => appendLog("INFO", n));
-                updateUIFromDecision(decision, `CUSTOM // ${custom.name}`);
+            const strategy = custom
+    ? "CUSTOM"
+    : document.getElementById("strategySelect").value;
 
-                try {
-                    await fetch(`${API_BASE}/api/energy/simulate-step`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ strategy: "SMART", environment: env })
-                    });
-                } catch (e) {
-                    // Backend offline ise sessiz devam et
-                }
-                return;
-            }
-
-            const strategy = document.getElementById("strategySelect").value;
-            const payload = { strategy, environment: env };
+const payload = {
+    strategy,
+    environment: env,
+    ...(custom ? {
+        customStrategyConfig: custom.config
+    } : {})
+};
             appendLog("INFO", `POST /api/energy/simulate-step [${strategy}] gönderiliyor...`);
 
             try {
@@ -600,7 +591,10 @@
                 if (Array.isArray(decision.notes)) {
                     decision.notes.forEach(note => appendLog("INFO", note));
                 }
-                updateUIFromDecision(decision, strategy);
+                updateUIFromDecision(
+    decision,
+    custom ? `CUSTOM // ${custom.name}` : strategy
+);
             } catch (err) {
                 appendLog("ERROR", "İstek hatası: " + err.message);
             }

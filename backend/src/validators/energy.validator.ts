@@ -1,6 +1,7 @@
 /** Frontend'in (index.html) kullandığı /api/energy/* istek şemaları. */
 import { z } from 'zod';
 import { BuildingType } from '../types/energy.types';
+import { customStrategyConfigSchema } from './simulation.validator';
 
 const nonNegative = z.number().finite().min(0);
 
@@ -26,9 +27,10 @@ const batteryStateSchema = z
   });
 
 export const simulateStepSchema = z.object({
-  strategy: z.enum(['BASIC', 'SMART'], {
-    errorMap: () => ({ message: 'Strateji BASIC veya SMART olmalıdır.' }),
+  strategy: z.enum(['BASIC', 'SMART', 'CUSTOM'], {
+    errorMap: () => ({ message: 'Strateji BASIC, SMART veya CUSTOM olmalıdır.' }),
   }),
+  customStrategyConfig: customStrategyConfigSchema.optional(),
   environment: z.object({
     timestamp: z.string(),
     solarGenerationKWh: nonNegative,

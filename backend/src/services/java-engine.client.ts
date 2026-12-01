@@ -9,6 +9,7 @@ import {
   SimulationEngineRequest,
   SimulationEngineResponse,
   SmartStrategyConfig,
+  CustomStrategyConfig,
 } from '../types/simulation-contract';
 import { hourlyResultSchema } from '../validators/simulation.validator';
 import { SimulationEngineClient, parseEngineResponse } from './core-engine.client';
@@ -44,7 +45,8 @@ export function encodeEngineRequest(request: SimulationEngineRequest): string {
 /** Tek saatlik adım (frontend'in simulate-step isteği). */
 export interface EngineStepRequest {
   taskId: string;
-  strategy: 'BASIC' | 'SMART';
+  strategy: 'BASIC' | 'SMART' | 'CUSTOM';
+customStrategyConfig?: CustomStrategyConfig;
   batteryCapacityKwh: number;
   batterySocKwh: number;
   smartStrategyConfig: SmartStrategyConfig;
@@ -63,11 +65,16 @@ export interface EngineStepResponse {
 
 export function encodeStepRequest(request: EngineStepRequest): string {
   const smart = request.smartStrategyConfig;
+  const custom = request.customStrategyConfig;
+
   return [
     `task ${request.taskId}`,
     `step ${request.strategy}`,
     `battery ${request.batteryCapacityKwh} ${request.batterySocKwh}`,
     `smart ${smart.minimumReservePercent} ${smart.highPriceThreshold} ${smart.outageLookAheadHours}`,
+    ...(custom ? [
+      `custom ${custom.minimumReservePercent} ${custom.highPriceThreshold} ${custom.outagePreparationHours} ${custom.useBatteryForHighPrice} ${custom.prioritizeCriticalBuildings}`
+    ] : []),
     `hour 0 ${request.solarGenerationKwh} ${request.gridAvailable} true ${request.gridPricePerKwh}`,
     ...request.buildingLoads.map((l) => `load ${l.buildingType} ${l.critical} ${l.demandKwh}`),
     '',

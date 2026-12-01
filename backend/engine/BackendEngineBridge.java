@@ -18,6 +18,7 @@ import com.gridguardian.simulation.BackendSimulationInputProvider;
 import com.gridguardian.simulation.BasicStrategy;
 import com.gridguardian.simulation.Battery;
 import com.gridguardian.simulation.BuildingType;
+import com.gridguardian.simulation.CustomStrategy;
 import com.gridguardian.simulation.CustomStrategyConfig;
 import com.gridguardian.simulation.EnergyManagementStrategy;
 import com.gridguardian.simulation.HourlyResult;
@@ -134,9 +135,12 @@ public final class BackendEngineBridge {
 
             if (stepStrategy != null) {
                 // Tek saatlik adım: 24 saatlik motor yerine stratejinin kendisi çağrılır
-                EnergyManagementStrategy strategy = stepStrategy.equals("SMART")
-                        ? new SmartStrategy(smartConfig)
-                        : new BasicStrategy();
+                EnergyManagementStrategy strategy = switch (stepStrategy) {
+                    case "SMART" -> new SmartStrategy(smartConfig);
+                    case "CUSTOM" -> new CustomStrategy(customConfig);
+                    case "BASIC" -> new BasicStrategy();
+                    default -> throw new IllegalArgumentException("Invalid strategy");
+                };
                 HourlyResult step = strategy.execute(
                         new BackendSimulationInputProvider(backendData).loadInputs().get(0),
                         new Battery(capacity, initialSoc));
