@@ -79,4 +79,32 @@ describe('Java simülasyon motoru entegrasyonu', () => {
       assert.strictEqual(response.status, 'OK', `scale=${scale}: ${response.errorMessage}`);
     }
   });
+
+  it('Custom ayarlari sonucu degistirir', async () => {
+    const request = await devRequest([
+      {
+        type: 'GRID_OUTAGE',
+        startHour: 18,
+        endHour: 20,
+        factor: 1
+      }
+    ]);
+
+    const response = await engine.run({
+      ...request,
+      customStrategyConfig: {
+        minimumReservePercent: 0,
+        highPriceThreshold: 0,
+        outagePreparationHours: 0,
+        useBatteryForHighPrice: true,
+        prioritizeCriticalBuildings: true
+      }
+    });
+
+    assert.strictEqual(response.status, 'OK');
+    assert.ok(response.result?.custom);
+    assert.strictEqual(response.result.custom.hourlyResults.length, 24);
+    assert.strictEqual(response.result.custom.summary.unservedEnergyKwh, 325);
+    assert.strictEqual(response.result.smart.summary.unservedEnergyKwh, 230);
+  });
 });

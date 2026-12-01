@@ -27,10 +27,19 @@ export interface ScenarioCondition {
 }
 
 export interface SmartStrategyConfig {
-  minimumReservePercent: number; // 0-100
-  highPriceThreshold: number; // >= 0, para birimi/kWh
-  outageLookAheadHours: number; // >= 0
+  minimumReservePercent: number;
+  highPriceThreshold: number;
+  outageLookAheadHours: number;
 }
+
+export interface CustomStrategyConfig {
+  minimumReservePercent: number;
+  highPriceThreshold: number;
+  outagePreparationHours: number;
+  useBatteryForHighPrice: boolean;
+  prioritizeCriticalBuildings: boolean;
+}
+
 
 export interface BuildingLoad {
   buildingType: BuildingType;
@@ -57,6 +66,7 @@ export interface SimulationEngineRequest {
   criticalBuildings: BuildingType[];
   scenarioConditions: ScenarioCondition[];
   smartStrategyConfig: SmartStrategyConfig;
+  customStrategyConfig?: CustomStrategyConfig;
   /** Backend'in DB'den (BDG2 / NSRDB / tarife) hazırladığı 24 saatlik girdi. */
   hourlyInputs: HourlyInput[];
 }
@@ -103,6 +113,7 @@ export interface StrategySimulationResult {
 export interface StrategyComparisonResult {
   basic: StrategySimulationResult;
   smart: StrategySimulationResult;
+  custom?: StrategySimulationResult;
 }
 
 /** core_engine_queue yanıtı (replyTo kuyruğuna, aynı correlationId ile) */

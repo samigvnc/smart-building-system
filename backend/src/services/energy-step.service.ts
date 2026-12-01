@@ -28,6 +28,7 @@ export function toStepRequest(taskId: string, body: SimulateStepBody): EngineSte
   return {
     taskId,
     strategy,
+    customStrategyConfig: body.customStrategyConfig,
     batteryCapacityKwh: env.battery.maxCapacityKWh,
     batterySocKwh: env.battery.currentCapacityKWh,
     smartStrategyConfig: {

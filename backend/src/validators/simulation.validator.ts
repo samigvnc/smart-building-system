@@ -34,11 +34,19 @@ export const scenarioConditionSchema = z
     }
   });
 
-export const smartStrategyConfigSchema = z.object({
-  minimumReservePercent: z.number().min(0).max(100).default(ENV.STRATEGY_DEFAULTS.BATTERY_MIN_RESERVE_PERCENT),
-  highPriceThreshold: z.number().finite().min(0).default(ENV.SIMULATION.HIGH_PRICE_THRESHOLD),
-  outageLookAheadHours: z.number().int().min(0).max(24).default(ENV.SIMULATION.OUTAGE_LOOKAHEAD_HOURS),
-});
+  export const smartStrategyConfigSchema = z.object({
+    minimumReservePercent: z.number().min(0).max(100).default(ENV.STRATEGY_DEFAULTS.BATTERY_MIN_RESERVE_PERCENT),
+    highPriceThreshold: z.number().finite().min(0).default(ENV.SIMULATION.HIGH_PRICE_THRESHOLD),
+    outageLookAheadHours: z.number().int().min(0).max(24).default(ENV.SIMULATION.OUTAGE_LOOKAHEAD_HOURS),
+  });
+  
+  export const customStrategyConfigSchema = z.object({
+    minimumReservePercent: z.number().min(0).max(100),
+    highPriceThreshold: z.number().finite().min(0),
+    outagePreparationHours: z.number().int().min(0).max(24),
+    useBatteryForHighPrice: z.boolean(),
+    prioritizeCriticalBuildings: z.boolean(),
+  });
 
 /** POST /api/simulation/run gövdesi. Verilmeyen alanlar ortak varsayılanlardan (ENV) gelir. */
 export const simulationRunSchema = z
@@ -48,6 +56,7 @@ export const simulationRunSchema = z
     criticalBuildings: z.array(buildingTypeSchema).default([...ENV.SIMULATION.CRITICAL_BUILDINGS]),
     scenarioConditions: z.array(scenarioConditionSchema).max(50).default([]),
     smartStrategyConfig: smartStrategyConfigSchema.default({}),
+    customStrategyConfig: customStrategyConfigSchema.optional(),
     date: dateSchema.optional(),
     source: z.string().min(1).max(50).optional(),
   })
@@ -126,6 +135,7 @@ export const simulationEngineResponseSchema = z.object({
     .object({
       basic: strategyResultSchema,
       smart: strategyResultSchema,
+      custom: strategyResultSchema.optional(),
     })
     .optional()
     .nullable(),
