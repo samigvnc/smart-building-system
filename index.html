@@ -607,6 +607,67 @@
         };
 
         window.runComparisonScenario = async function () {
+            const custom = getActiveCustomStrategy();
+
+if (custom) {
+    const gridAvailable =
+        document.getElementById("gridAvailableSelect").value === "true";
+
+    const payload = {
+        batteryCapacityKwh: 120,
+        initialBatterySocKwh: 60,
+        criticalBuildings: ["LABORATORY", "LIBRARY"],
+        scenarioConditions: gridAvailable ? [] : [
+            {
+                type: "GRID_OUTAGE",
+                startHour: 18,
+                endHour: 20
+            }
+        ],
+        customStrategyConfig: custom.config
+    };
+
+    try {
+        const response = await fetch(`${API_BASE}/api/simulation/run`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const json = await response.json();
+
+        if (!response.ok || !json.success || !json.result?.custom) {
+            throw new Error("Custom simulation failed");
+        }
+
+        const box = document.getElementById("scenarioReportBox");
+        box.classList.remove("hidden");
+
+        box.innerHTML = ["basic", "smart", "custom"].map(key => {
+            const s = json.result[key].summary;
+
+            return `
+                <div class="border-b p-3">
+                    <p class="font-black text-theme-accent">
+                        ${key.toUpperCase()} STRATEGY
+                    </p>
+                    <p>Total Cost: ${Number(s.totalCost).toFixed(2)}</p>
+                    <p>Grid Usage: ${Number(s.gridUsageKwh).toFixed(2)} kWh</p>
+                    <p>Battery Usage: ${Number(s.batteryUsageKwh).toFixed(2)} kWh</p>
+                    <p>Unserved Energy: ${Number(s.unservedEnergyKwh).toFixed(2)} kWh</p>
+                </div>
+            `;
+        }).join("");
+
+        appendLog("SUCCESS", "Java Custom simulation completed");
+
+    } catch (error) {
+        console.error(error);
+        appendLog("ERROR", "Custom simulation failed");
+    }
+
+    return;
+}
             const isGridAvailable = document.getElementById("gridAvailableSelect").value === "true";
             const gridElectricityPrice = parseFloat(document.getElementById("priceInput").value) || 0.18;
 
