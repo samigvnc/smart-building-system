@@ -6,9 +6,20 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
+    "engine:build": "tsx scripts/build-engine.ts",
+    "predev": "npm run engine:build",
     "dev": "tsx watch src/server.ts",
+    "pretest": "npm run engine:build",
     "test": "tsx --test \"tests/**/*.test.ts\"",
-    "mock:stream": "tsx scripts/mock-streaming-producer.ts"
+    "mock:stream": "tsx scripts/mock-streaming-producer.ts",
+    "db:create": "tsx scripts/create-db.ts",
+    "seed:dev": "tsx scripts/import-data.ts seed-dev",
+    "import:data": "tsx scripts/import-data.ts",
+    "bdg2:download": "tsx scripts/bdg2-download.ts",
+    "bdg2:import": "tsx scripts/bdg2-import.ts",
+    "nsrdb:fetch": "tsx scripts/nsrdb-fetch.ts",
+    "profiles:suggest": "tsx scripts/profiles.ts suggest",
+    "profiles:build": "tsx scripts/profiles.ts build"
   },
   "dependencies": {
     "amqplib": "^0.10.4",
