@@ -1,21 +1,4 @@
 package com.gridguardian.backend;
-
-import com.gridguardian.simulation.BackendBuildingLoad;
-import com.gridguardian.simulation.BackendHourlyData;
-import com.gridguardian.simulation.BackendSimulationInputProvider;
-import com.gridguardian.simulation.BasicStrategy;
-import com.gridguardian.simulation.Battery;
-import com.gridguardian.simulation.BuildingType;
-import com.gridguardian.simulation.EnergyManagementStrategy;
-import com.gridguardian.simulation.HourlyResult;
-import com.gridguardian.simulation.SmartStrategy;
-import com.gridguardian.simulation.ScenarioCondition;
-import com.gridguardian.simulation.ScenarioType;
-import com.gridguardian.simulation.SimulationRequest;
-import com.gridguardian.simulation.SimulationService;
-import com.gridguardian.simulation.SmartStrategyConfig;
-import com.gridguardian.simulation.StrategyComparisonResult;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -29,6 +12,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.gridguardian.simulation.BackendBuildingLoad;
+import com.gridguardian.simulation.BackendHourlyData;
+import com.gridguardian.simulation.BackendSimulationInputProvider;
+import com.gridguardian.simulation.BasicStrategy;
+import com.gridguardian.simulation.Battery;
+import com.gridguardian.simulation.BuildingType;
+import com.gridguardian.simulation.CustomStrategyConfig;
+import com.gridguardian.simulation.EnergyManagementStrategy;
+import com.gridguardian.simulation.HourlyResult;
+import com.gridguardian.simulation.ScenarioCondition;
+import com.gridguardian.simulation.ScenarioType;
+import com.gridguardian.simulation.SimulationRequest;
+import com.gridguardian.simulation.SimulationService;
+import com.gridguardian.simulation.SmartStrategy;
+import com.gridguardian.simulation.SmartStrategyConfig;
+import com.gridguardian.simulation.StrategyComparisonResult;
 /**
  * Backend'e ait köprü: simülasyon koduna dokunmadan SimulationService'i çağırır.
  *
@@ -71,6 +70,8 @@ public final class BackendEngineBridge {
             double capacity = 0;
             double initialSoc = 0;
             SmartStrategyConfig smartConfig = null;
+            CustomStrategyConfig customConfig =
+        CustomStrategyConfig.defaultConfig();
             String stepStrategy = null;
             Set<BuildingType> critical = EnumSet.noneOf(BuildingType.class);
             List<ScenarioCondition> conditions = new ArrayList<>();
@@ -93,6 +94,12 @@ public final class BackendEngineBridge {
                             Double.parseDouble(p[1]),
                             Double.parseDouble(p[2]),
                             Integer.parseInt(p[3]));
+                            case "custom" -> customConfig = new CustomStrategyConfig(
+                                Double.parseDouble(p[1]),
+                                Double.parseDouble(p[2]),
+                                Integer.parseInt(p[3]),
+                                Boolean.parseBoolean(p[4]),
+                                Boolean.parseBoolean(p[5]));
                     case "critical" -> critical.add(BuildingType.valueOf(p[1]));
                     case "scenario" -> conditions.add(new ScenarioCondition(
                             ScenarioType.valueOf(p[1]),
@@ -138,8 +145,7 @@ public final class BackendEngineBridge {
             }
 
             SimulationRequest request = new SimulationRequest(
-                    capacity, initialSoc, critical, conditions, smartConfig);
-
+                capacity, initialSoc, critical, conditions, smartConfig, customConfig);
             StrategyComparisonResult result =
                     new SimulationService().run(request, new BackendSimulationInputProvider(backendData));
 

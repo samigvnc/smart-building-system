@@ -42,6 +42,7 @@ export class SimulationService {
       criticalBuildings: params.criticalBuildings,
       scenarioConditions: params.scenarioConditions,
       smartStrategyConfig: params.smartStrategyConfig,
+      customStrategyConfig: params.customStrategyConfig,
       hourlyInputs,
     };
 
