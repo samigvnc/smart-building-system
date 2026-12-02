@@ -11,6 +11,7 @@
     "dev": "tsx watch src/server.ts",
     "pretest": "npm run engine:build",
     "test": "tsx --test \"tests/**/*.test.ts\"",
+    "live:probe": "tsx scripts/live-probe.ts",
     "mock:stream": "tsx scripts/mock-streaming-producer.ts",
     "db:create": "tsx scripts/create-db.ts",
     "seed:dev": "tsx scripts/import-data.ts seed-dev",
