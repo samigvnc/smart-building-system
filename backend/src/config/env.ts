@@ -71,6 +71,36 @@ export const ENV = {
     BATTERY_MIN_RESERVE_PERCENT: numberOr(process.env.BATTERY_MIN_RESERVE_PERCENT, 25),
     BATTERY_MAX_CAPACITY_KWH: numberOr(process.env.BATTERY_MAX_CAPACITY_KWH, 100),
   },
+  /**
+   * Canlı mod: EPİAŞ Şeffaflık Platformu (fiyat, üretim karışımı) + Open-Meteo (hava) verisi.
+   * Kullanıcı adı/şifre kullanıcıya aittir ve yalnızca .env'de tutulur.
+   */
+  LIVE: {
+    SYNC_ENABLED: process.env.LIVE_SYNC_ENABLED !== 'false',
+    SYNC_INTERVAL_MINUTES: numberOr(process.env.LIVE_SYNC_INTERVAL_MINUTES, 60),
+    EPIAS: {
+      USERNAME: process.env.EPIAS_USERNAME || '',
+      PASSWORD: process.env.EPIAS_PASSWORD || '',
+      AUTH_URL: process.env.EPIAS_AUTH_URL || 'https://giris.epias.com.tr',
+      API_BASE: process.env.EPIAS_API_BASE || 'https://seffaflik.epias.com.tr',
+    },
+    WEATHER_URL: process.env.LIVE_WEATHER_URL || 'https://api.open-meteo.com/v1/forecast',
+    /** Manisa / Alaşehir (yaklaşık koordinat). EPİAŞ bu bölge için kesinti verisi yayınlıyor (Aydın için yayınlamıyor). */
+    LAT: numberOr(process.env.LIVE_LAT, 38.35),
+    LON: numberOr(process.env.LIVE_LON, 28.52),
+    LOCATION_NAME: process.env.LIVE_LOCATION_NAME || 'Manisa/Alaşehir',
+    /** EPİAŞ kesinti kayıtları bu il (ve doluysa ilçe) için süzülür. İl/ilçe adı büyük-küçük harf duyarsızdır. */
+    OUTAGE_PROVINCE: process.env.LIVE_OUTAGE_PROVINCE ?? 'MANİSA',
+    OUTAGE_DISTRICT: process.env.LIVE_OUTAGE_DISTRICT ?? 'ALAŞEHİR',
+    SOLAR_KWP: numberOr(process.env.LIVE_SOLAR_KWP, 500),
+    SOLAR_PERFORMANCE_RATIO: numberOr(process.env.LIVE_SOLAR_PERFORMANCE_RATIO, 0.8),
+    /** Canlı planın talep profili için kullanacağı profil seti (building_demand_readings.source). */
+    DEMAND_SOURCE: process.env.LIVE_DEMAND_SOURCE || 'real',
+    DEMAND_DAYS: numberOr(process.env.LIVE_DEMAND_DAYS, 5),
+    BATTERY_CAPACITY_KWH: numberOr(process.env.LIVE_BATTERY_CAPACITY_KWH, 0),
+    /** Yayın gecikmesi (saat): EPİAŞ tüketim/üretim verisi yaklaşık bu kadar geç yayınlanır. */
+    DATA_DELAY_HOURS: 2,
+  },
   /** NSRDB (NLR/NREL) API: https://developer.nlr.gov/docs/solar/nsrdb/ — anahtar ve e-posta kullanıcıya aittir. */
   NSRDB: {
     BASE_URL: process.env.NSRDB_BASE_URL || 'https://developer.nlr.gov/api/nsrdb/v2/solar/',
