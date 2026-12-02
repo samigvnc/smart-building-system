@@ -100,9 +100,12 @@
     <section id="tab-telemetry" class="tab-content space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="reanimation-box p-5">
-                <h3 class="text-theme-muted text-xs font-bold uppercase tracking-widest">// TOTAL_DEMAND</h3>
+                <div class="flex justify-between items-center">
+                    <h3 class="text-theme-muted text-xs font-bold uppercase tracking-widest">// TOTAL_DEMAND</h3>
+                    <span id="telemetrySlotBadge" class="text-[10px] reanimation-inset px-2 py-0.5 border text-theme-accent font-bold">2017-07-12 00:00</span>
+                </div>
                 <p class="text-3xl font-black text-theme-primary mt-2"><span id="loadDisplay">--</span> <span class="text-sm font-normal text-theme-accent">kWh</span></p>
-                <span id="loadSubtext" class="text-[10px] text-theme-accent mt-1 block uppercase font-bold">WAITING FOR STEP...</span>
+                <span id="loadSubtext" class="text-[10px] text-theme-accent mt-1 block uppercase font-bold">SOLAR: -- | BATTERY: -- | GRID: --</span>
             </div>
             <div class="reanimation-box p-5">
                 <h3 class="text-theme-muted text-xs font-bold uppercase tracking-widest">// STORAGE_RESERVE</h3>
@@ -111,20 +114,51 @@
             </div>
             <div class="reanimation-box p-5">
                 <h3 class="text-theme-muted text-xs font-bold uppercase tracking-widest">// ROUTING_STRATEGY</h3>
-                <p id="algorithmBadge" class="text-2xl font-black text-theme-accent mt-2 break-words">BASIC / SMART</p>
+                <p id="algorithmBadge" class="text-2xl font-black text-theme-accent mt-2 break-words">SMART</p>
                 <span id="algorithmSubtext" class="text-[10px] text-theme-muted mt-1 block uppercase font-bold">ACTIVE ENGINE MODE</span>
+            </div>
+        </div>
+
+        <!-- Hourly Decision Strip -->
+        <div class="reanimation-box p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <div>
+                <span class="text-[10px] font-bold uppercase text-theme-muted block">// HOURLY_ENERGY_DISPATCH_DECISION</span>
+                <p id="hourlyDecisionSummary" class="text-xs font-bold text-theme-primary mt-1">
+                    Simülasyon başlatıldığında seçili stratejiye göre saatlik kaynak dağılımı (Solar / Batarya / Şebeke) burada özetlenecek.
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-[10px] font-bold uppercase">
+                <span class="px-2 py-1 reanimation-inset border border-amber-500/60 text-amber-500">SOLAR: <span id="badgeSolarPct">0%</span></span>
+                <span class="px-2 py-1 reanimation-inset border border-cyan-500/60 text-cyan-500">BATTERY: <span id="badgeBatteryPct">0%</span></span>
+                <span class="px-2 py-1 reanimation-inset border border-rose-500/60 text-rose-500">GRID: <span id="badgeGridPct">0%</span></span>
             </div>
         </div>
 
         <!-- Graph Area -->
         <div class="reanimation-box p-6">
             <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b border-slate-500/30 pb-3">
-                <h2 class="text-sm font-black text-theme-accent uppercase tracking-widest">
-                    <span class="bracket-head">BACKEND_SIMULATION_FEED</span>
-                </h2>
-                <button onclick="executeBackendSimulation()" class="bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black font-black text-xs uppercase px-4 py-2 border border-black shadow transition tracking-wider">
-                    POST /api/energy/simulate-step
-                </button>
+                <div>
+                    <h2 class="text-sm font-black text-theme-accent uppercase tracking-widest">
+                        <span class="bracket-head">HOURLY_ENERGY_MIX_TELEMETRY</span>
+                    </h2>
+                    <p class="text-[10px] text-theme-muted mt-0.5 uppercase">
+                        2016-2017 Veri Seti Saatlik Tüketim ve Kaynak Dağılımı (Java Engine + Telemetry Feed)
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="executeBackendSimulation()" class="bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black font-black text-xs uppercase px-3 py-2 border border-black shadow transition tracking-wider">
+                        NEXT HOUR (+1H)
+                    </button>
+                    <button onclick="toggleAutoPlay()" id="autoPlayBtn" class="reanimation-inset hover:opacity-90 text-theme-accent font-black text-xs uppercase px-3 py-2 border border-amber-500 transition tracking-wider">
+                        AUTO_STREAM: OFF
+                    </button>
+                    <button onclick="simulateFullDay24H()" class="reanimation-inset hover:opacity-90 text-theme-primary font-black text-xs uppercase px-3 py-2 border transition tracking-wider">
+                        RUN FULL 24H
+                    </button>
+                    <button onclick="resetTelemetryStream()" class="reanimation-inset hover:opacity-90 text-theme-muted font-black text-xs uppercase px-3 py-2 border transition tracking-wider">
+                        RESET
+                    </button>
+                </div>
             </div>
             <div class="h-80 w-full relative">
                 <canvas id="telemetryChart"></canvas>
@@ -150,6 +184,17 @@
             <div class="xl:col-span-5 space-y-4">
                 <h2 class="text-sm font-black text-amber-500 uppercase tracking-widest">// ENVIRONMENT_&_SCENARIO_CONFIG</h2>
                 <div class="reanimation-box p-6 space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">DATE (2016-01-02..2017-12-31)</label>
+                            <input type="date" id="simDateInput" min="2016-01-02" max="2017-12-31" value="2017-07-12" onchange="resetTelemetryStream()" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">NEXT HOUR (0-23)</label>
+                            <input type="number" id="simHourInput" min="0" max="23" step="1" value="0" onchange="updateNextSlotBadge()" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">ACTIVE_STRATEGY</label>
                         <select id="strategySelect" onchange="onStrategyChange()" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
@@ -171,19 +216,19 @@
                             <input type="number" step="0.1" id="solarInput" value="85.0" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">GRID PRICE ($/kWh)</label>
-                            <input type="number" step="0.01" id="priceInput" value="0.18" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
+                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">GRID PRICE (birim/kWh)</label>
+                            <input type="number" step="0.01" id="priceInput" value="2.20" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-3 pt-2">
                         <button onclick="executeBackendSimulation()" class="bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase px-4 py-2 border border-black transition tracking-wider">
-                            RUN STEP (/simulate-step)
+                            RUN NEXT HOUR (+1H)
                         </button>
                         <button onclick="runComparisonScenario()" class="reanimation-inset hover:opacity-90 text-theme-accent font-black text-xs uppercase px-4 py-2 border border-amber-500 transition tracking-wider">
-                            RUN 24H REPORT (/run-scenario)
+                            RUN 24H REPORT (JAVA ENGINE)
                         </button>
                     </div>
-                    <div id="scenarioReportBox" class="hidden reanimation-inset border p-4 text-xs space-y-1 mt-4"></div>
+                    <div id="scenarioReportBox" class="hidden reanimation-inset border p-4 text-xs space-y-2 mt-4"></div>
                 </div>
             </div>
 
@@ -202,14 +247,20 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">HIGH_PRICE_THRESHOLD ($/kWh)</label>
+                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">HIGH_PRICE_THRESHOLD (birim/kWh)</label>
                             <input type="number" step="0.05" min="0" id="highPriceThresholdInput" value="2.5" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">OUTAGE_PREPARATION_HOURS</label>
+                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">OUTAGE_PREP_HOURS</label>
                             <input type="number" step="1" min="0" id="outagePreparationHoursInput" value="3" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">OUTAGE_START_HOUR (0-23)</label>
+                            <select id="outageStartHourInput" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                                <option value="-1">YOK (-1)</option>
+                            </select>
                         </div>
                     </div>
 
@@ -222,6 +273,28 @@
                             <input type="checkbox" id="prioritizeCriticalBuildingsInput" checked class="accent-amber-500">
                             <span>prioritizeCriticalBuildings (Kritik binalara öncelik ver)</span>
                         </label>
+                    </div>
+
+                    <div class="border-t border-slate-500/30 pt-3">
+                        <p class="text-[10px] font-bold text-theme-secondary uppercase mb-2">CRITICAL_BUILDINGS_SELECTION (KRİTİK BİNALAR):</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                            <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
+                                <input type="checkbox" class="crit-building-cb accent-amber-500" value="LABORATORY" checked>
+                                <span>LABORATORY</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
+                                <input type="checkbox" class="crit-building-cb accent-amber-500" value="LIBRARY" checked>
+                                <span>LIBRARY</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
+                                <input type="checkbox" class="crit-building-cb accent-amber-500" value="DORMITORY">
+                                <span>DORMITORY</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
+                                <input type="checkbox" class="crit-building-cb accent-amber-500" value="CAFETERIA">
+                                <span>CAFETERIA</span>
+                            </label>
+                        </div>
                     </div>
 
                     <div class="flex flex-wrap gap-3 pt-2">
@@ -267,15 +340,47 @@
 <script>
     (function () {
         const API_BASE = "http://localhost:5000";
-        const STORAGE_KEY = "gridguardian_custom_strategies_v3";
+        const STORAGE_KEY = "gridguardian_custom_strategies_v4";
+        const DEFAULT_BATTERY_CAPACITY_KWH = 2000.0;
+        const DEFAULT_INITIAL_BATTERY_KWH = 1000.0;
+        const PRICE_THRESHOLD_CHEAP = 2.5;
+        const MAX_CHART_POINTS = 24;
+
+        const BUILDING_META = {
+            LABORATORY: { id: "bld-lab-01", name: "Laboratuvar", defaultCritical: true },
+            LIBRARY: { id: "bld-lib-01", name: "Merkez Kütüphane", defaultCritical: true },
+            DORMITORY: { id: "bld-dorm-01", name: "Öğrenci Yurtları", defaultCritical: false },
+            CAFETERIA: { id: "bld-caf-01", name: "Yemekhane", defaultCritical: false }
+        };
+
         let isLightMode = false;
         let telemetryChart = null;
+        let batteryCapacityKwh = DEFAULT_BATTERY_CAPACITY_KWH;
+        let currentBatterySocKwh = DEFAULT_INITIAL_BATTERY_KWH;
+        let autoPlayTimer = null;
+        let isStepRunning = false;
+        let cachedDaySeries = { key: "", data: [] };
 
         window.addEventListener("DOMContentLoaded", function () {
+            populateOutageHours();
             initChart();
             checkBackendHealth();
+            loadSimulationDefaults();
             renderCustomStrategies();
+            updateNextSlotBadge();
         });
+
+        function populateOutageHours() {
+            const sel = document.getElementById("outageStartHourInput");
+            if (!sel) return;
+            for (let h = 0; h < 24; h++) {
+                const opt = document.createElement("option");
+                opt.value = String(h);
+                opt.textContent = `${String(h).padStart(2, "0")}:00 (${h})`;
+                sel.appendChild(opt);
+            }
+            sel.value = "-1";
+        }
 
         function initChart() {
             const canvas = document.getElementById("telemetryChart");
@@ -284,31 +389,193 @@
             telemetryChart = new Chart(ctx, {
                 type: "line",
                 data: {
-                    labels: ["12:00", "12:05", "12:10", "12:15", "12:20"],
-                    datasets: [{
-                        label: "Total Demand (kWh)",
-                        data: [98.0, 98.0, 98.0, 98.0, 98.0],
-                        borderColor: "#f59e0b",
-                        backgroundColor: "rgba(245, 158, 11, 0.1)",
-                        borderWidth: 3,
-                        fill: true,
-                        tension: 0.1,
-                        pointRadius: 5,
-                        pointBackgroundColor: "#f59e0b",
-                        pointBorderColor: "#000000"
-                    }]
+                    labels: [],
+                    datasets: [
+                        {
+                            label: "Total Demand (kWh)",
+                            data: [],
+                            borderColor: "#f59e0b",
+                            backgroundColor: "rgba(245, 158, 11, 0.08)",
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.2,
+                            pointRadius: 4,
+                            pointBackgroundColor: "#f59e0b",
+                            pointBorderColor: "#000000"
+                        },
+                        {
+                            label: "Solar Used (kWh)",
+                            data: [],
+                            borderColor: "#10b981",
+                            backgroundColor: "rgba(16, 185, 129, 0.12)",
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.2,
+                            pointRadius: 3
+                        },
+                        {
+                            label: "Battery Used (kWh)",
+                            data: [],
+                            borderColor: "#06b6d4",
+                            backgroundColor: "rgba(6, 182, 212, 0.12)",
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.2,
+                            pointRadius: 3
+                        },
+                        {
+                            label: "Grid Import (kWh)",
+                            data: [],
+                            borderColor: "#f43f5e",
+                            backgroundColor: "rgba(244, 63, 94, 0.10)",
+                            borderWidth: 2,
+                            borderDash: [5, 4],
+                            fill: false,
+                            tension: 0.2,
+                            pointRadius: 3
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: {
-                        x: { grid: { color: "rgba(74, 84, 56, 0.4)" }, ticks: { color: "#7a8563", font: { family: "monospace", size: 10 } } },
-                        y: { min: 0, max: 200, grid: { color: "rgba(74, 84, 56, 0.4)" }, ticks: { color: "#7a8563", font: { family: "monospace", size: 10 } } }
+                    interaction: {
+                        mode: "index",
+                        intersect: false
                     },
-                    plugins: { legend: { display: false } }
+                    scales: {
+                        x: {
+                            grid: { color: "rgba(74, 84, 56, 0.4)" },
+                            ticks: { color: "#7a8563", font: { family: "monospace", size: 10 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: "rgba(74, 84, 56, 0.4)" },
+                            ticks: { color: "#7a8563", font: { family: "monospace", size: 10 } }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                color: "#c2cbaf",
+                                font: { family: "monospace", size: 11, weight: "bold" }
+                            }
+                        }
+                    }
                 }
             });
             window.telemetryChart = telemetryChart;
+        }
+
+        window.updateNextSlotBadge = function () {
+            const dateStr = document.getElementById("simDateInput").value || "2017-07-12";
+            const hour = Math.min(23, Math.max(0, parseInt(document.getElementById("simHourInput").value, 10) || 0));
+            const badge = document.getElementById("telemetrySlotBadge");
+            if (badge) {
+                badge.innerText = `NEXT: ${dateStr} ${String(hour).padStart(2, "0")}:00`;
+            }
+        };
+
+        window.resetTelemetryStream = function () {
+            stopAutoPlay();
+            cachedDaySeries = { key: "", data: [] };
+            currentBatterySocKwh = batteryCapacityKwh * 0.5;
+            document.getElementById("simHourInput").value = "0";
+            updateNextSlotBadge();
+
+            if (telemetryChart) {
+                telemetryChart.data.labels = [];
+                telemetryChart.data.datasets.forEach(ds => { ds.data = []; });
+                telemetryChart.update();
+            }
+
+            document.getElementById("loadDisplay").innerText = "--";
+            document.getElementById("loadSubtext").innerText = "SOLAR: -- | BATTERY: -- | GRID: --";
+            document.getElementById("batteryDisplay").innerText = ((currentBatterySocKwh / batteryCapacityKwh) * 100).toFixed(1);
+            document.getElementById("batterySubtext").innerText = `CAPACITY: ${currentBatterySocKwh.toFixed(1)} / ${batteryCapacityKwh.toFixed(0)} kWh`;
+            document.getElementById("hourlyDecisionSummary").innerText =
+                "Telemetri akışı sıfırlandı. 00:00 saatinden itibaren adım adım veya otomatik akış başlatabilirsiniz.";
+            document.getElementById("badgeSolarPct").innerText = "0%";
+            document.getElementById("badgeBatteryPct").innerText = "0%";
+            document.getElementById("badgeGridPct").innerText = "0%";
+            appendLog("INFO", "Telemetri akışı ve batarya başlangıç seviyesi sıfırlandı.");
+        };
+
+        function stopAutoPlay() {
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+            }
+            const btn = document.getElementById("autoPlayBtn");
+            if (btn) {
+                btn.innerText = "AUTO_STREAM: OFF";
+                btn.classList.remove("bg-amber-500", "text-black");
+                btn.classList.add("reanimation-inset", "text-theme-accent");
+            }
+        }
+
+        window.toggleAutoPlay = function () {
+            if (autoPlayTimer) {
+                stopAutoPlay();
+                appendLog("INFO", "Otomatik saatlik telemetri akışı durduruldu.");
+                return;
+            }
+            const btn = document.getElementById("autoPlayBtn");
+            if (btn) {
+                btn.innerText = "AUTO_STREAM: ON";
+                btn.classList.remove("reanimation-inset", "text-theme-accent");
+                btn.classList.add("bg-amber-500", "text-black");
+            }
+            appendLog("SUCCESS", "Otomatik saatlik telemetri akışı başlatıldı (1.2 sn / saat).");
+            executeBackendSimulation();
+            autoPlayTimer = setInterval(() => {
+                if (!isStepRunning) {
+                    executeBackendSimulation();
+                }
+            }, 1200);
+        };
+
+        window.simulateFullDay24H = async function () {
+            stopAutoPlay();
+            resetTelemetryStream();
+            for (let h = 0; h < 24; h++) {
+                await executeBackendSimulation({ stayOnTab: true, silentStepLog: true });
+            }
+            appendLog("SUCCESS", "Seçili günün 24 saatlik (00:00 - 23:00) tam simülasyonu tamamlandı.");
+        };
+
+        async function loadSimulationDefaults() {
+            try {
+                const res = await fetch(`${API_BASE}/api/simulation/defaults`);
+                if (!res.ok) return;
+                const json = await res.json();
+                const cap = Number(json?.data?.batteryCapacityKwh);
+                if (Number.isFinite(cap) && cap > 0) {
+                    batteryCapacityKwh = cap;
+                    currentBatterySocKwh = Math.min(cap, cap * 0.5);
+                    document.getElementById("batteryDisplay").innerText = ((currentBatterySocKwh / batteryCapacityKwh) * 100).toFixed(1);
+                    document.getElementById("batterySubtext").innerText = `CAPACITY: ${currentBatterySocKwh.toFixed(1)} / ${batteryCapacityKwh.toFixed(0)} kWh`;
+                    appendLog("INFO", `Varsayılan batarya kapasitesi alındı: ${batteryCapacityKwh} kWh (SOC: ${currentBatterySocKwh} kWh).`);
+                }
+            } catch (e) {
+                // Backend erişilemezse 2000 / 1000 varsayılanlarıyla devam et
+            }
+        }
+
+        function getSelectedCriticalBuildings() {
+            const custom = getActiveCustomStrategy();
+            if (custom && Array.isArray(custom.config.criticalBuildings)) {
+                return custom.config.criticalBuildings;
+            }
+            return Array.from(document.querySelectorAll(".crit-building-cb:checked")).map(cb => cb.value);
+        }
+
+        function setCriticalBuildingCheckboxes(list) {
+            const set = new Set(list || []);
+            document.querySelectorAll(".crit-building-cb").forEach(cb => {
+                cb.checked = set.has(cb.value);
+            });
         }
 
         function getCustomStrategies() {
@@ -338,8 +605,10 @@
             const minimumReservePercent = Math.min(100, Math.max(0, parseFloat(document.getElementById("minimumReservePercentInput").value) || 0));
             const highPriceThreshold = Math.max(0, parseFloat(document.getElementById("highPriceThresholdInput").value) || 0);
             const outagePreparationHours = Math.max(0, parseInt(document.getElementById("outagePreparationHoursInput").value, 10) || 0);
+            const outageStartHour = parseInt(document.getElementById("outageStartHourInput").value, 10);
             const useBatteryForHighPrice = document.getElementById("useBatteryForHighPriceInput").checked;
             const prioritizeCriticalBuildings = document.getElementById("prioritizeCriticalBuildingsInput").checked;
+            const criticalBuildings = Array.from(document.querySelectorAll(".crit-building-cb:checked")).map(cb => cb.value);
 
             const strategyObj = {
                 id: rawName.toUpperCase().replace(/\s+/g, "_"),
@@ -348,8 +617,10 @@
                     minimumReservePercent,
                     highPriceThreshold,
                     outagePreparationHours,
+                    outageStartHour: Number.isNaN(outageStartHour) ? -1 : outageStartHour,
                     useBatteryForHighPrice,
-                    prioritizeCriticalBuildings
+                    prioritizeCriticalBuildings,
+                    criticalBuildings
                 }
             };
 
@@ -359,7 +630,10 @@
 
             document.getElementById("customNameInput").value = "";
             renderCustomStrategies("CUSTOM:" + strategyObj.id);
-            appendLog("SUCCESS", `Özel strateji kaydedildi: ${strategyObj.name} (Reserve: %${minimumReservePercent}, HighPrice: ${highPriceThreshold}, Prep: ${outagePreparationHours}h)`);
+            appendLog(
+                "SUCCESS",
+                `Özel strateji kaydedildi: ${strategyObj.name} (Reserve: %${minimumReservePercent}, HighPrice: ${highPriceThreshold}, Prep: ${outagePreparationHours}h, OutageStart: ${strategyObj.config.outageStartHour >= 0 ? strategyObj.config.outageStartHour + ":00" : "NONE"}, Crit: [${criticalBuildings.join(",")}])`
+            );
         };
 
         window.deleteSelectedCustomStrategy = function () {
@@ -405,15 +679,19 @@
             if (strategies.length === 0) {
                 listContainer.innerHTML = `<p class="text-theme-muted text-[11px]">Henüz kayıtlı özel strateji yok.</p>`;
             } else {
-                listContainer.innerHTML = strategies.map(s => `
-                    <div class="flex justify-between items-center p-2 reanimation-inset border text-[11px]">
-                        <div>
-                            <span class="text-theme-accent font-bold">${s.name}</span>
-                            <span class="text-theme-muted"> (Reserve: %${s.config.minimumReservePercent} | HighPrice: ${s.config.highPriceThreshold} | Prep: ${s.config.outagePreparationHours}h | HighPriceBat: ${s.config.useBatteryForHighPrice ? "ON" : "OFF"} | CritFirst: ${s.config.prioritizeCriticalBuildings ? "ON" : "OFF"})</span>
+                listContainer.innerHTML = strategies.map(s => {
+                    const startLabel = s.config.outageStartHour >= 0 ? `${s.config.outageStartHour}:00` : "NONE";
+                    const critLabel = (s.config.criticalBuildings || []).join(",") || "NONE";
+                    return `
+                        <div class="flex justify-between items-center p-2 reanimation-inset border text-[11px]">
+                            <div>
+                                <span class="text-theme-accent font-bold">${s.name}</span>
+                                <span class="text-theme-muted"> (Reserve: %${s.config.minimumReservePercent} | HighPrice: ${s.config.highPriceThreshold} | Prep: ${s.config.outagePreparationHours}h | OutageStart: ${startLabel} | Crit: [${critLabel}])</span>
+                            </div>
+                            <button onclick="selectCustomById('${s.id}')" class="px-2 py-0.5 bg-amber-500 text-black font-bold uppercase text-[10px]">USE</button>
                         </div>
-                        <button onclick="selectCustomById('${s.id}')" class="px-2 py-0.5 bg-amber-500 text-black font-bold uppercase text-[10px]">USE</button>
-                    </div>
-                `).join("");
+                    `;
+                }).join("");
             }
 
             onStrategyChange();
@@ -429,16 +707,39 @@
         window.onStrategyChange = function () {
             const custom = getActiveCustomStrategy();
             const summaryEl = document.getElementById("activeCustomSummary");
+            const algoBadge = document.getElementById("algorithmBadge");
             if (custom) {
+                const cfg = custom.config;
+                if (Array.isArray(cfg.criticalBuildings)) {
+                    setCriticalBuildingCheckboxes(cfg.criticalBuildings);
+                }
+                if (typeof cfg.outageStartHour === "number") {
+                    document.getElementById("outageStartHourInput").value = String(cfg.outageStartHour);
+                }
+                const startLabel = cfg.outageStartHour >= 0 ? `${cfg.outageStartHour}:00` : "NONE";
+                const critLabel = (cfg.criticalBuildings || []).join(", ") || "NONE";
                 summaryEl.classList.remove("hidden");
-                summaryEl.textContent = `Custom Config [${custom.name}]: minReserve=%${custom.config.minimumReservePercent}, highPrice=${custom.config.highPriceThreshold}, prep=${custom.config.outagePreparationHours}h, highPriceBat=${custom.config.useBatteryForHighPrice}, critFirst=${custom.config.prioritizeCriticalBuildings}`;
+                summaryEl.textContent = `Custom [${custom.name}]: minReserve=%${cfg.minimumReservePercent}, highPrice=${cfg.highPriceThreshold}, prep=${cfg.outagePreparationHours}h, outageStart=${startLabel}, crit=[${critLabel}]`;
+                if (algoBadge) algoBadge.innerText = `CUSTOM // ${custom.name}`;
             } else {
                 summaryEl.classList.add("hidden");
                 summaryEl.textContent = "";
+                if (algoBadge) algoBadge.innerText = document.getElementById("strategySelect").value;
             }
         };
 
-        function runCustomStrategyEngine(custom, env) {
+        function isOutagePreparationWindow(cfg, hour) {
+            if (!cfg || cfg.outageStartHour == null || cfg.outageStartHour < 0) return false;
+            const prep = Math.max(0, Number(cfg.outagePreparationHours) || 0);
+            if (prep === 0) return hour === cfg.outageStartHour;
+            const startPrep = (cfg.outageStartHour - prep + 24) % 24;
+            if (startPrep <= cfg.outageStartHour) {
+                return hour >= startPrep && hour <= cfg.outageStartHour;
+            }
+            return hour >= startPrep || hour <= cfg.outageStartHour;
+        }
+
+        function runCustomStrategyFallback(custom, env, hour) {
             const cfg = custom.config;
             const notes = [];
             const maxCap = env.battery.maxCapacityKWh;
@@ -451,18 +752,21 @@
             let remainingDemand = demand - solarToLoad;
             const remainingSolar = solar - solarToLoad;
 
-            let solarToBattery = 0;
             const space = Math.max(0, maxCap - currentSoc);
-            solarToBattery = Math.min(remainingSolar, space);
+            const solarToBattery = Math.min(remainingSolar, space);
             currentSoc += solarToBattery;
             const curtailedSolar = Math.max(0, remainingSolar - solarToBattery);
 
             let batteryToLoad = 0;
+            const prepActive = isOutagePreparationWindow(cfg, hour);
+
             if (!env.isGridAvailable) {
                 batteryToLoad = Math.min(remainingDemand, currentSoc);
                 currentSoc -= batteryToLoad;
                 remainingDemand -= batteryToLoad;
                 notes.push(`[${custom.name}] Şebeke kesik; bataryadan ${batteryToLoad.toFixed(2)} kWh verildi.`);
+            } else if (prepActive) {
+                notes.push(`[${custom.name}] Kesinti hazırlık penceresi aktif (Saat ${hour}, Kesinti Başlangıcı: ${cfg.outageStartHour}:00); batarya deşarjı bekletildi.`);
             } else if (cfg.useBatteryForHighPrice && env.gridElectricityPrice >= cfg.highPriceThreshold) {
                 const reserveKwh = maxCap * (cfg.minimumReservePercent / 100.0);
                 const availableAboveReserve = Math.max(0, currentSoc - reserveKwh);
@@ -470,6 +774,8 @@
                 currentSoc -= batteryToLoad;
                 remainingDemand -= batteryToLoad;
                 notes.push(`[${custom.name}] Yüksek fiyat (${env.gridElectricityPrice} >= ${cfg.highPriceThreshold}); rezerv (%${cfg.minimumReservePercent}) üstünden ${batteryToLoad.toFixed(2)} kWh kullanıldı.`);
+            } else {
+                notes.push(`[${custom.name}] Normal tarife (${env.gridElectricityPrice}); solar öncelikli kullanıldı, kalan yük şebekeden karşılandı.`);
             }
 
             let gridToLoad = 0;
@@ -518,13 +824,50 @@
             };
         }
 
-        function buildFourBuildings(jitter) {
-            return [
-                { id: "bld-lab-01", name: "Laboratuvar", type: "LABORATORY", isCritical: true, demandKWh: Math.max(2, 28 + jitter) },
-                { id: "bld-lib-01", name: "Merkez Kütüphane", type: "LIBRARY", isCritical: true, demandKWh: Math.max(2, 18 - Math.round(jitter / 2)) },
-                { id: "bld-dorm-01", name: "Öğrenci Yurtları", type: "DORMITORY", isCritical: false, demandKWh: Math.max(2, 32 + jitter) },
-                { id: "bld-caf-01", name: "Yemekhane", type: "CAFETERIA", isCritical: false, demandKWh: Math.max(2, 20 + Math.round(jitter / 2)) }
-            ];
+        function mapBuildingLoads(rawLoads, criticalSet) {
+            const loadsArr = Array.isArray(rawLoads) ? rawLoads : [];
+            return loadsArr.map((item, idx) => {
+                const type = item.buildingType || item.type || "CAFETERIA";
+                const meta = BUILDING_META[type] || {
+                    id: item.id || `bld-zone-${idx + 1}`,
+                    name: item.name || type,
+                    defaultCritical: false
+                };
+                const isCritical = typeof item.critical === "boolean"
+                    ? item.critical
+                    : (typeof item.isCritical === "boolean" ? item.isCritical : criticalSet.has(type));
+                const demandKWh = Number(item.demandKwh ?? item.demandKWh ?? 0);
+
+                return {
+                    id: item.id || meta.id,
+                    name: item.name || meta.name,
+                    type,
+                    isCritical,
+                    demandKWh: Number.isFinite(demandKWh) ? demandKWh : 0
+                };
+            });
+        }
+
+        async function fetchRealHourInput(dateStr, hour, criticalList) {
+            const critParam = encodeURIComponent(criticalList.join(","));
+            const cacheKey = `${dateStr}|${critParam}`;
+
+            if (cachedDaySeries.key === cacheKey && cachedDaySeries.data.length > 0) {
+                return cachedDaySeries.data[hour] || cachedDaySeries.data[0];
+            }
+
+            const url = `${API_BASE}/api/simulation/inputs?source=real&date=${encodeURIComponent(dateStr)}&criticalBuildings=${critParam}`;
+            const res = await fetch(url);
+            if (!res.ok) {
+                throw new Error(`Gerçek veri alınamadı (${res.status})`);
+            }
+            const json = await res.json();
+            const series = Array.isArray(json?.data) ? json.data : (Array.isArray(json) ? json : []);
+            if (!series.length) {
+                throw new Error("Yanıtta 'data' dizisi bulunamadı veya boş.");
+            }
+            cachedDaySeries = { key: cacheKey, data: series };
+            return series[hour] || series[0];
         }
 
         async function checkBackendHealth() {
@@ -541,139 +884,203 @@
             }
         }
 
-        window.executeBackendSimulation = async function () {
+        function advanceSimulationClock(currentDateStr, currentHour) {
+            let nextHour = currentHour + 1;
+            let nextDateStr = currentDateStr;
+            if (nextHour >= 24) {
+                nextHour = 0;
+                const d = new Date(`${currentDateStr}T00:00:00Z`);
+                if (!Number.isNaN(d.getTime())) {
+                    d.setUTCDate(d.getUTCDate() + 1);
+                    const iso = d.toISOString().slice(0, 10);
+                    if (iso <= "2017-12-31") {
+                        nextDateStr = iso;
+                        cachedDaySeries = { key: "", data: [] };
+                    }
+                }
+            }
+            document.getElementById("simDateInput").value = nextDateStr;
+            document.getElementById("simHourInput").value = String(nextHour);
+            updateNextSlotBadge();
+        }
+
+        window.executeBackendSimulation = async function (opts = {}) {
+            if (isStepRunning) return;
+            isStepRunning = true;
+
+            const dateStr = document.getElementById("simDateInput").value || "2017-07-12";
+            const hour = Math.min(23, Math.max(0, parseInt(document.getElementById("simHourInput").value, 10) || 0));
             const custom = getActiveCustomStrategy();
             const isGridAvailable = document.getElementById("gridAvailableSelect").value === "true";
-            const solarGenerationKWh = parseFloat(document.getElementById("solarInput").value) || 0;
-            const gridElectricityPrice = parseFloat(document.getElementById("priceInput").value) || 0;
-            const jitter = Math.round((Math.random() - 0.5) * 14);
-            const buildings = buildFourBuildings(jitter);
-
-            const env = {
-                timestamp: new Date().toISOString(),
-                solarGenerationKWh,
-                isGridAvailable,
-                gridElectricityPrice,
-                priceThresholdCheap: 0.15,
-                battery: {
-                    currentCapacityKWh: 60.0,
-                    maxCapacityKWh: 120.0,
-                    minReservePercent: custom ? custom.config.minimumReservePercent : 20
-                },
-                buildings
-            };
-
-            const strategy = custom
-    ? "CUSTOM"
-    : document.getElementById("strategySelect").value;
-
-const payload = {
-    strategy,
-    environment: env,
-    ...(custom ? {
-        customStrategyConfig: custom.config
-    } : {})
-};
-            appendLog("INFO", `POST /api/energy/simulate-step [${strategy}] gönderiliyor...`);
+            const criticalList = getSelectedCriticalBuildings();
+            const criticalSet = new Set(criticalList);
 
             try {
-                const response = await fetch(`${API_BASE}/api/energy/simulate-step`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-                const json = await response.json();
-                if (!response.ok || !json.success) {
-                    throw new Error(json.message || "Simülasyon isteği başarısız.");
+                let buildings = [];
+                try {
+                    const slot = await fetchRealHourInput(dateStr, hour, criticalList);
+                    const solarVal = Number(slot.solarGenerationKwh ?? 0);
+                    const priceVal = Number(slot.gridPricePerKwh ?? 2.2);
+
+                    document.getElementById("solarInput").value = solarVal.toFixed(2);
+                    document.getElementById("priceInput").value = priceVal.toFixed(2);
+                    buildings = mapBuildingLoads(slot.buildingLoads, criticalSet);
+
+                    if (!opts.silentStepLog) {
+                        appendLog("INFO", `Veri okundu (${dateStr} ${String(hour).padStart(2, "0")}:00) -> Solar: ${solarVal.toFixed(1)} kWh, Tarife: ${priceVal.toFixed(2)}`);
+                    }
+                } catch (err) {
+                    stopAutoPlay();
+                    appendLog("ERROR", `Gerçek veri çekilemedi: ${err.message}`);
+                    return;
                 }
-                const decision = json.data;
-                appendLog("SUCCESS", `Adım tamamlandı [${strategy}] (DB Kayıt: ${json.persisted ? "OK" : "OFFLINE/SKIPPED"}).`);
-                if (Array.isArray(decision.notes)) {
-                    decision.notes.forEach(note => appendLog("INFO", note));
+
+                const solarGenerationKWh = parseFloat(document.getElementById("solarInput").value) || 0;
+                const gridElectricityPrice = parseFloat(document.getElementById("priceInput").value) || 0;
+
+                const env = {
+                    timestamp: `${dateStr}T${String(hour).padStart(2, "0")}:00:00`,
+                    solarGenerationKWh,
+                    isGridAvailable,
+                    gridElectricityPrice,
+                    priceThresholdCheap: PRICE_THRESHOLD_CHEAP,
+                    battery: {
+                        currentCapacityKWh: currentBatterySocKwh,
+                        maxCapacityKWh: batteryCapacityKwh,
+                        minReservePercent: custom ? custom.config.minimumReservePercent : 20
+                    },
+                    buildings
+                };
+
+                const strategy = custom ? "CUSTOM" : document.getElementById("strategySelect").value;
+                const displayLabel = custom ? `CUSTOM // ${custom.name}` : strategy;
+                const payload = {
+                    strategy,
+                    environment: env,
+                    ...(custom ? { customStrategyConfig: custom.config } : {})
+                };
+
+                if (!opts.silentStepLog) {
+                    appendLog("INFO", `POST /api/energy/simulate-step [${displayLabel}] gönderiliyor...`);
                 }
-                updateUIFromDecision(
-    decision,
-    custom ? `CUSTOM // ${custom.name}` : strategy
-);
-            } catch (err) {
-                appendLog("ERROR", "İstek hatası: " + err.message);
+
+                try {
+                    const response = await fetch(`${API_BASE}/api/energy/simulate-step`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    const json = await response.json();
+                    if (!response.ok || !json.success || !json.data) {
+                        throw new Error(json.message || "Simülasyon isteği başarısız.");
+                    }
+                    const decision = json.data;
+                    if (typeof decision.finalBatteryCapacityKWh === "number") {
+                        currentBatterySocKwh = decision.finalBatteryCapacityKWh;
+                    }
+                    if (!opts.silentStepLog) {
+                        appendLog("SUCCESS", `[${dateStr} ${String(hour).padStart(2, "0")}:00] Java Engine adımı tamamlandı [${displayLabel}] (DB: ${json.persisted ? "OK" : "OFFLINE"}).`);
+                        if (Array.isArray(decision.notes)) {
+                            decision.notes.forEach(note => appendLog("INFO", note));
+                        }
+                    }
+                    updateUIFromDecision(decision, displayLabel, dateStr, hour, opts);
+                    advanceSimulationClock(dateStr, hour);
+                } catch (err) {
+                    if (custom) {
+                        const fallbackDecision = runCustomStrategyFallback(custom, env, hour);
+                        currentBatterySocKwh = fallbackDecision.finalBatteryCapacityKWh;
+                        if (!opts.silentStepLog) {
+                            appendLog("INFO", `Backend CUSTOM yanıtı alınamadı (${err.message}); yerel yedek motorla hesaplandı.`);
+                            fallbackDecision.notes.forEach(n => appendLog("INFO", n));
+                        }
+                        updateUIFromDecision(fallbackDecision, displayLabel, dateStr, hour, opts);
+                        advanceSimulationClock(dateStr, hour);
+                    } else {
+                        stopAutoPlay();
+                        appendLog("ERROR", "İstek hatası: " + err.message);
+                    }
+                }
+            } finally {
+                isStepRunning = false;
             }
         };
 
         window.runComparisonScenario = async function () {
             const custom = getActiveCustomStrategy();
-
-if (custom) {
-    const gridAvailable =
-        document.getElementById("gridAvailableSelect").value === "true";
-
-    const payload = {
-        batteryCapacityKwh: 120,
-        initialBatterySocKwh: 60,
-        criticalBuildings: ["LABORATORY", "LIBRARY"],
-        scenarioConditions: gridAvailable ? [] : [
-            {
-                type: "GRID_OUTAGE",
-                startHour: 18,
-                endHour: 20
-            }
-        ],
-        customStrategyConfig: custom.config
-    };
-
-    try {
-        const response = await fetch(`${API_BASE}/api/simulation/run`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-        });
-
-        const json = await response.json();
-
-        if (!response.ok || !json.success || !json.result?.custom) {
-            throw new Error("Custom simulation failed");
-        }
-
-        const box = document.getElementById("scenarioReportBox");
-        box.classList.remove("hidden");
-
-        box.innerHTML = ["basic", "smart", "custom"].map(key => {
-            const s = json.result[key].summary;
-
-            return `
-                <div class="border-b p-3">
-                    <p class="font-black text-theme-accent">
-                        ${key.toUpperCase()} STRATEGY
-                    </p>
-                    <p>Total Cost: ${Number(s.totalCost).toFixed(2)}</p>
-                    <p>Grid Usage: ${Number(s.gridUsageKwh).toFixed(2)} kWh</p>
-                    <p>Battery Usage: ${Number(s.batteryUsageKwh).toFixed(2)} kWh</p>
-                    <p>Unserved Energy: ${Number(s.unservedEnergyKwh).toFixed(2)} kWh</p>
-                </div>
-            `;
-        }).join("");
-
-        appendLog("SUCCESS", "Java Custom simulation completed");
-
-    } catch (error) {
-        console.error(error);
-        appendLog("ERROR", "Custom simulation failed");
-    }
-
-    return;
-}
             const isGridAvailable = document.getElementById("gridAvailableSelect").value === "true";
-            const gridElectricityPrice = parseFloat(document.getElementById("priceInput").value) || 0.18;
+            const gridElectricityPrice = parseFloat(document.getElementById("priceInput").value) || 2.2;
+            const dateStr = document.getElementById("simDateInput").value || "2017-07-12";
+            const criticalBuildings = getSelectedCriticalBuildings();
+            const outageHour = custom && custom.config.outageStartHour >= 0 ? custom.config.outageStartHour : 18;
+
+            if (custom) {
+                const payload = {
+                    date: dateStr,
+                    source: "real",
+                    batteryCapacityKwh: batteryCapacityKwh,
+                    initialBatterySocKwh: currentBatterySocKwh,
+                    criticalBuildings,
+                    scenarioConditions: isGridAvailable ? [] : [
+                        {
+                            type: "GRID_OUTAGE",
+                            startHour: outageHour,
+                            endHour: Math.min(23, outageHour + 2)
+                        }
+                    ],
+                    customStrategyConfig: custom.config
+                };
+
+                appendLog("INFO", `POST /api/simulation/run [CUSTOM // ${custom.name}] başlatıldı...`);
+                try {
+                    const response = await fetch(`${API_BASE}/api/simulation/run`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    const json = await response.json();
+                    if (!response.ok || !json.success || !json.result?.custom) {
+                        throw new Error(json.message || "Java Custom 24 saatlik simülasyonu başarısız.");
+                    }
+
+                    const box = document.getElementById("scenarioReportBox");
+                    box.classList.remove("hidden");
+
+                    box.innerHTML = `
+                        <p class="font-black text-theme-accent uppercase mb-2">JAVA 24H STRATEGY COMPARISON (${dateStr} // ${custom.name})</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                            ${["basic", "smart", "custom"].map(key => {
+                                const s = json.result[key].summary;
+                                const label = key === "custom" ? `CUSTOM (${custom.name})` : `${key.toUpperCase()} STRATEGY`;
+                                return `
+                                    <div class="border border-slate-500/40 p-2.5">
+                                        <p class="font-black text-theme-accent">${label}</p>
+                                        <p class="mt-1">Total Cost: <span class="text-theme-primary font-bold">${Number(s.totalCost).toFixed(2)}</span></p>
+                                        <p>Grid Usage: <span class="text-theme-primary font-bold">${Number(s.gridUsageKwh).toFixed(2)} kWh</span></p>
+                                        <p>Battery Usage: <span class="text-theme-primary font-bold">${Number(s.batteryUsageKwh).toFixed(2)} kWh</span></p>
+                                        <p>Unserved: <span class="text-theme-primary font-bold">${Number(s.unservedEnergyKwh).toFixed(2)} kWh</span></p>
+                                    </div>
+                                `;
+                            }).join("")}
+                        </div>
+                    `;
+
+                    appendLog("SUCCESS", `Java Engine 24 saatlik BASIC / SMART / CUSTOM (${custom.name}) raporu tamamlandı.`);
+                } catch (err) {
+                    appendLog("ERROR", "Custom 24H rapor hatası: " + err.message);
+                }
+                return;
+            }
 
             const payload = {
                 scenarioName: "24-Saatlik Kampüs Kesinti ve Fiyat Arbitrajı",
                 durationHours: 24,
-                gridOutageStartHour: isGridAvailable ? undefined : 18,
+                gridOutageStartHour: isGridAvailable ? undefined : outageHour,
                 gridOutageDurationHours: isGridAvailable ? undefined : 3,
                 cloudyDayFactor: 0.85,
-                batteryCapacityKWh: 120,
-                initialBatteryKWh: 60,
-                priceModel: gridElectricityPrice <= 0.15 ? "FLAT" : "TIME_OF_USE",
+                batteryCapacityKWh: batteryCapacityKwh,
+                initialBatteryKWh: currentBatterySocKwh,
+                priceModel: gridElectricityPrice <= PRICE_THRESHOLD_CHEAP ? "FLAT" : "TIME_OF_USE",
                 saveToDatabase: false
             };
 
@@ -694,7 +1101,7 @@ if (custom) {
                 box.innerHTML = `
                     <p class="font-black text-theme-accent uppercase">${report.scenarioName}</p>
                     <p class="text-theme-secondary mt-1">${report.summaryVerdict}</p>
-                    <p class="text-theme-muted mt-1">Smart Maliyet: $${report.smartStrategyReport.totalElectricityCostUSD} | Basic Maliyet: $${report.basicStrategyReport.totalElectricityCostUSD}</p>
+                    <p class="text-theme-muted mt-1">Smart Maliyet: ${report.smartStrategyReport.totalElectricityCostUSD} birim | Basic Maliyet: ${report.basicStrategyReport.totalElectricityCostUSD} birim</p>
                 `;
                 appendLog("SUCCESS", `Senaryo raporu alındı: ${report.summaryVerdict}`);
             } catch (err) {
@@ -702,30 +1109,49 @@ if (custom) {
             }
         };
 
-        function updateUIFromDecision(decision, displayLabel) {
+        function updateUIFromDecision(decision, displayLabel, dateStr, hour, opts = {}) {
             const totalDemand = Number(decision.totalDemandKWh ?? 0);
             const batteryPct = Number(decision.finalBatteryPercentage ?? 0);
             const solarUsed = Number(decision.solarUsedKWh ?? 0);
+            const batteryUsed = Number(decision.batteryDischargedKWh ?? 0);
+            const batteryCharged = Number(decision.batteryChargedKWh ?? 0);
             const gridImport = Number(decision.gridImportKWh ?? 0);
             const unserved = Number(decision.unservedEnergyKWh ?? 0);
 
+            const denom = totalDemand > 0 ? totalDemand : 1;
+            const solarPct = Math.round((solarUsed / denom) * 100);
+            const battPct = Math.round((batteryUsed / denom) * 100);
+            const gridPct = Math.max(0, 100 - solarPct - battPct);
+
             document.getElementById("loadDisplay").innerText = totalDemand.toFixed(1);
             document.getElementById("loadSubtext").innerText =
-                `SOLAR: ${solarUsed.toFixed(1)} | GRID: ${gridImport.toFixed(1)} | UNSERVED: ${unserved.toFixed(1)}`;
+                `SOLAR: ${solarUsed.toFixed(1)} | BATTERY: ${batteryUsed.toFixed(1)} | GRID: ${gridImport.toFixed(1)} | UNSERVED: ${unserved.toFixed(1)}`;
             document.getElementById("batteryDisplay").innerText = batteryPct.toFixed(1);
             document.getElementById("batterySubtext").innerText =
-                `CAPACITY: ${Number(decision.finalBatteryCapacityKWh ?? 0).toFixed(1)} kWh`;
+                `CAPACITY: ${Number(decision.finalBatteryCapacityKWh ?? 0).toFixed(1)} / ${batteryCapacityKwh.toFixed(0)} kWh`;
             document.getElementById("algorithmBadge").innerText = displayLabel || decision.strategyUsed || "SMART";
             document.getElementById("systemStatusBadge").innerText = "SYNCED_OK";
 
+            document.getElementById("badgeSolarPct").innerText = `${solarPct}%`;
+            document.getElementById("badgeBatteryPct").innerText = `${battPct}%`;
+            document.getElementById("badgeGridPct").innerText = `${gridPct}%`;
+
+            const hourLabel = `${String(hour).padStart(2, "0")}:00`;
+            const noteText = Array.isArray(decision.notes) && decision.notes.length
+                ? decision.notes[0]
+                : `Solar ${solarUsed.toFixed(1)} kWh, Batarya Deşarj ${batteryUsed.toFixed(1)} kWh (Şarj: +${batteryCharged.toFixed(1)} kWh), Şebeke ${gridImport.toFixed(1)} kWh.`;
+            document.getElementById("hourlyDecisionSummary").innerText = `[${dateStr} ${hourLabel}] ${noteText}`;
+
             if (telemetryChart) {
-                const timeLabel = new Date().toTimeString().split(" ")[0];
-                if (telemetryChart.data.labels.length >= 8) {
+                if (telemetryChart.data.labels.length >= MAX_CHART_POINTS) {
                     telemetryChart.data.labels.shift();
-                    telemetryChart.data.datasets[0].data.shift();
+                    telemetryChart.data.datasets.forEach(ds => ds.data.shift());
                 }
-                telemetryChart.data.labels.push(timeLabel);
+                telemetryChart.data.labels.push(hourLabel);
                 telemetryChart.data.datasets[0].data.push(totalDemand);
+                telemetryChart.data.datasets[1].data.push(solarUsed);
+                telemetryChart.data.datasets[2].data.push(batteryUsed);
+                telemetryChart.data.datasets[3].data.push(gridImport);
                 telemetryChart.update();
             }
 
@@ -750,7 +1176,9 @@ if (custom) {
                 `;
             });
 
-            switchTab("telemetry");
+            if (!opts.stayOnTab && !autoPlayTimer) {
+                switchTab("telemetry");
+            }
         }
 
         function appendLog(type, text) {
@@ -775,12 +1203,14 @@ if (custom) {
             if (telemetryChart) {
                 const gridColor = isLightMode ? "rgba(92, 102, 71, 0.25)" : "rgba(74, 84, 56, 0.4)";
                 const tickColor = isLightMode ? "#525c40" : "#7a8563";
+                const legendColor = isLightMode ? "#2c3322" : "#c2cbaf";
                 const lineColor = isLightMode ? "#d97706" : "#f59e0b";
 
                 telemetryChart.options.scales.x.grid.color = gridColor;
                 telemetryChart.options.scales.y.grid.color = gridColor;
                 telemetryChart.options.scales.x.ticks.color = tickColor;
                 telemetryChart.options.scales.y.ticks.color = tickColor;
+                telemetryChart.options.plugins.legend.labels.color = legendColor;
                 telemetryChart.data.datasets[0].borderColor = lineColor;
                 telemetryChart.data.datasets[0].pointBackgroundColor = lineColor;
                 telemetryChart.update();
