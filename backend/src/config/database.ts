@@ -139,6 +139,46 @@ async function initTables(client: PoolClient): Promise<void> {
     CREATE UNIQUE INDEX IF NOT EXISTS sensor_telemetry_uq ON sensor_telemetry (time, event_id, building_id);
   `);
 
+  /* ---------- Canlı mod (EPİAŞ + hava): gerçek zaman damgalı (UTC) saatlik veriler ---------- */
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS live_price_hourly (
+      time TIMESTAMPTZ PRIMARY KEY,
+      ptf_tl_per_mwh DOUBLE PRECISION NOT NULL,
+      fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS live_generation_hourly (
+      time TIMESTAMPTZ PRIMARY KEY,
+      mix JSONB NOT NULL,
+      fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS live_weather_hourly (
+      time TIMESTAMPTZ PRIMARY KEY,
+      cloud_cover_percent DOUBLE PRECISION,
+      ghi_wm2 DOUBLE PRECISION NOT NULL,
+      temperature_c DOUBLE PRECISION,
+      fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS live_outages (
+      kind VARCHAR(12) NOT NULL,
+      epias_id BIGINT NOT NULL,
+      province VARCHAR(100) NOT NULL,
+      district VARCHAR(100),
+      start_time TIMESTAMPTZ NOT NULL,
+      end_time TIMESTAMPTZ NOT NULL,
+      reason TEXT,
+      affected_subscribers BIGINT,
+      fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (kind, epias_id)
+    );
+  `);
+
   for (const table of [
     'bdg2_electricity_readings',
     'building_demand_readings',

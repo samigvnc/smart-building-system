@@ -1,6 +1,7 @@
 import { createApp } from './app';
 import { ENV } from './config/env';
 import { dbPool, initDatabase } from './config/database';
+import { startLiveSync } from './live/live.container';
 import { RabbitMQService } from './message-brokers/rabbitmq.service';
 import { SensorTelemetryRepository } from './repositories/sensor-telemetry.repository';
 import { sensorDataEventSchema } from './validators/sensor.validator';
@@ -34,6 +35,9 @@ async function bootstrap() {
       rabbitmq.scheduleReconnect();
     }
   }
+
+  // 2b. Canlı mod: EPİAŞ + hava verisini açılışta ve düzenli aralıkla çek (hata sunucuyu düşürmez)
+  startLiveSync();
 
   // 3. HTTP Sunucusunu Başlat
   const server = app.listen(ENV.PORT, () => {
