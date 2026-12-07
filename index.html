@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,6 +22,23 @@
             --text-muted: #7a8563;
             --accent: #f59e0b;
             --accent-text: #000000;
+            --live-glow: rgba(245, 158, 11, 0.14);
+        }
+
+        body.live-mode {
+            --bg-main: #121c1d;
+            --bg-header: #0c1314;
+            --bg-box: rgba(16, 26, 28, 0.94);
+            --bg-inset: #080f10;
+            --border-main: #2d5a5e;
+            --border-header: #224447;
+            --shadow-color: #060b0c;
+            --text-primary: #f1fbfb;
+            --text-secondary: #b7d6d8;
+            --text-muted: #6f9498;
+            --accent: #14b8a6;
+            --accent-text: #041314;
+            --live-glow: rgba(20, 184, 166, 0.18);
         }
 
         body.light-mode {
@@ -37,19 +54,44 @@
             --text-muted: #525c40;
             --accent: #d97706;
             --accent-text: #ffffff;
+            --live-glow: rgba(217, 119, 6, 0.12);
+        }
+
+        body.live-mode.light-mode {
+            --bg-main: #e3efee;
+            --bg-header: #d0e3e1;
+            --bg-box: rgba(246, 251, 251, 0.96);
+            --bg-inset: #d8e8e7;
+            --border-main: #2b7a78;
+            --border-header: #5aa19e;
+            --shadow-color: #8fb3b1;
+            --text-primary: #0d2224;
+            --text-secondary: #1e4246;
+            --text-muted: #466e72;
+            --accent: #0d9488;
+            --accent-text: #ffffff;
+            --live-glow: rgba(13, 148, 136, 0.14);
         }
 
         body {
             background-color: var(--bg-main);
             color: var(--text-secondary);
-            transition: background-color 0.2s ease, color 0.2s ease;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        .reanimation-header,
+        .reanimation-box,
+        .reanimation-inset,
+        .mode-pill,
+        .mode-thumb {
+            transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .reanimation-header { background-color: var(--bg-header); border-color: var(--border-header); }
         .reanimation-box {
             background-color: var(--bg-box);
             border: 2px solid var(--border-main);
-            box-shadow: 4px 4px 0px 0px var(--shadow-color);
+            box-shadow: 4px 4px 0px 0px var(--shadow-color), 0 0 24px var(--live-glow);
             position: relative;
         }
         .reanimation-box::before {
@@ -63,278 +105,511 @@
         .bg-theme-accent { background-color: var(--accent); color: var(--accent-text); }
         .bracket-head::before { content: '['; color: var(--accent); font-weight: bold; }
         .bracket-head::after { content: ']'; color: var(--accent); font-weight: bold; }
+
+        .mode-switch {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px;
+            border-radius: 9999px;
+            border: 2px solid var(--accent);
+            background-color: var(--bg-inset);
+            gap: 2px;
+        }
+        .mode-opt {
+            padding: 5px 12px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 0.04em;
+        }
+        .mode-opt.active {
+            background-color: var(--accent);
+            color: var(--accent-text);
+            box-shadow: 0 0 12px var(--live-glow);
+        }
     </style>
 </head>
 <body class="font-mono antialiased min-h-screen flex flex-col selection:bg-amber-500 selection:text-black">
 
 <!-- Header / Tactical Banner -->
 <header class="reanimation-header border-b-4 px-6 py-4 flex flex-col lg:flex-row justify-between items-center gap-4">
-    <div class="flex items-center space-x-3">
+    <div class="flex flex-wrap items-center gap-3">
         <div id="healthIndicator" class="h-4 w-4 bg-red-500 border border-black animate-pulse" title="Backend Bağlantı Durumu"></div>
         <h1 class="text-2xl font-black tracking-widest text-theme-accent uppercase">
             <span class="bracket-head">GRIDGUARDIAN</span>
         </h1>
         <span class="text-xs reanimation-inset px-2 py-0.5 border font-bold">SYS//4-ZONE_LINK</span>
+        <span id="liveHeaderBadge" class="hidden text-xs font-black px-2.5 py-0.5 bg-theme-accent uppercase tracking-wider">
+            ● CANLI
+        </span>
+        <span id="liveHeaderUpdatedAt" class="hidden text-[11px] reanimation-inset px-2 py-0.5 border text-theme-secondary">
+            Son Güncelleme: --
+        </span>
     </div>
 
-    <!-- Stencil Navigation -->
-    <nav class="flex flex-wrap justify-center gap-1 reanimation-inset p-1.5 border">
-        <button onclick="switchTab('telemetry')" id="btn-telemetry" class="tab-btn px-4 py-1.5 text-xs font-black uppercase transition bg-amber-500 text-black shadow">[1: TELEMETRY]</button>
-        <button onclick="switchTab('subsystems')" id="btn-subsystems" class="tab-btn px-4 py-1.5 text-xs font-black uppercase transition text-theme-muted hover:opacity-80">[2: 4-BUILDINGS]</button>
-        <button onclick="switchTab('parameters')" id="btn-parameters" class="tab-btn px-4 py-1.5 text-xs font-black uppercase transition text-theme-muted hover:opacity-80">[3: SCENARIOS]</button>
-        <button onclick="switchTab('logs')" id="btn-logs" class="tab-btn px-4 py-1.5 text-xs font-black uppercase transition text-theme-muted hover:opacity-80">[4: ROUTING_LOGS]</button>
-    </nav>
+    <!-- B1: Sliding Mode Toggle (Geçmiş Veri <-> Bugün (Canlı)) -->
+    <div class="flex flex-wrap items-center gap-3">
+        <div class="mode-switch" role="group" aria-label="Simülasyon Modu">
+            <button type="button" id="toggleHistoricalBtn" onclick="setSimulationMode('historical')" class="mode-opt active">
+                Geçmiş Veri
+            </button>
+            <button type="button" id="toggleLiveBtn" onclick="setSimulationMode('live')" class="mode-opt text-theme-muted">
+                Bugün (Canlı)
+            </button>
+        </div>
 
-    <div class="flex items-center space-x-3">
         <div class="text-xs font-bold text-theme-accent tracking-wider">
             API_STATUS: <span id="systemStatusBadge" class="text-theme-primary reanimation-inset px-2 py-0.5 border">CHECKING...</span>
         </div>
-        <button onclick="toggleTheme()" id="themeToggleBtn" class="px-3 py-1.5 text-xs font-black uppercase border-2 border-amber-500 bg-amber-500/10 text-theme-accent hover:bg-amber-500 hover:text-black transition">[LIGHT_MODE]</button>
+        <button type="button" onclick="toggleTheme()" id="themeToggleBtn" class="px-3 py-1.5 text-xs font-black uppercase border-2 border-amber-500 bg-amber-500/10 text-theme-accent hover:opacity-85 transition">[LIGHT_MODE]</button>
     </div>
 </header>
 
 <!-- Main Content Grid -->
-<main class="flex-1 p-6 max-w-7xl mx-auto w-full">
+<main class="flex-1 p-6 max-w-7xl mx-auto w-full space-y-6">
 
-    <!-- TAB 1: TELEMETRY -->
-    <section id="tab-telemetry" class="tab-content space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="reanimation-box p-5">
-                <div class="flex justify-between items-center">
-                    <h3 class="text-theme-muted text-xs font-bold uppercase tracking-widest">// TOTAL_DEMAND</h3>
-                    <span id="telemetrySlotBadge" class="text-[10px] reanimation-inset px-2 py-0.5 border text-theme-accent font-bold">2017-07-12 00:00</span>
+    <!-- ==================== HISTORICAL MODE (UNCHANGED STRUCTURE) ==================== -->
+    <div id="historicalWorkspace" class="space-y-6">
+        <nav class="flex flex-wrap justify-start gap-1 reanimation-inset p-1.5 border w-fit">
+            <button onclick="switchTab('telemetry')" id="btn-telemetry" class="tab-btn px-4 py-1.5 text-xs font-black uppercase transition bg-amber-500 text-black shadow">[1: TELEMETRY]</button>
+            <button onclick="switchTab('subsystems')" id="btn-subsystems" class="tab-btn px-4 py-1.5 text-xs font-black uppercase transition text-theme-muted hover:opacity-80">[2: 4-BUILDINGS]</button>
+            <button onclick="switchTab('parameters')" id="btn-parameters" class="tab-btn px-4 py-1.5 text-xs font-black uppercase transition text-theme-muted hover:opacity-80">[3: SCENARIOS]</button>
+            <button onclick="switchTab('logs')" id="btn-logs" class="tab-btn px-4 py-1.5 text-xs font-black uppercase transition text-theme-muted hover:opacity-80">[4: ROUTING_LOGS]</button>
+        </nav>
+
+        <!-- TAB 1: TELEMETRY -->
+        <section id="tab-telemetry" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="reanimation-box p-5">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-theme-muted text-xs font-bold uppercase tracking-widest">// TOTAL_DEMAND</h3>
+                        <span id="telemetrySlotBadge" class="text-[10px] reanimation-inset px-2 py-0.5 border text-theme-accent font-bold">2017-07-12 00:00</span>
+                    </div>
+                    <p class="text-3xl font-black text-theme-primary mt-2"><span id="loadDisplay">--</span> <span class="text-sm font-normal text-theme-accent">kWh</span></p>
+                    <span id="loadSubtext" class="text-[10px] text-theme-accent mt-1 block uppercase font-bold">SOLAR: -- | BATTERY: -- | GRID: --</span>
                 </div>
-                <p class="text-3xl font-black text-theme-primary mt-2"><span id="loadDisplay">--</span> <span class="text-sm font-normal text-theme-accent">kWh</span></p>
-                <span id="loadSubtext" class="text-[10px] text-theme-accent mt-1 block uppercase font-bold">SOLAR: -- | BATTERY: -- | GRID: --</span>
+                <div class="reanimation-box p-5">
+                    <h3 class="text-theme-muted text-xs font-bold uppercase tracking-widest">// STORAGE_RESERVE</h3>
+                    <p class="text-3xl font-black text-theme-primary mt-2"><span id="batteryDisplay">--</span>%</p>
+                    <span id="batterySubtext" class="text-[10px] text-theme-secondary mt-1 block uppercase">BATTERY LEVEL</span>
+                </div>
+                <div class="reanimation-box p-5">
+                    <h3 class="text-theme-muted text-xs font-bold uppercase tracking-widest">// ROUTING_STRATEGY</h3>
+                    <p id="algorithmBadge" class="text-2xl font-black text-theme-accent mt-2 break-words">SMART</p>
+                    <span id="algorithmSubtext" class="text-[10px] text-theme-muted mt-1 block uppercase font-bold">ACTIVE ENGINE MODE</span>
+                </div>
             </div>
-            <div class="reanimation-box p-5">
-                <h3 class="text-theme-muted text-xs font-bold uppercase tracking-widest">// STORAGE_RESERVE</h3>
-                <p class="text-3xl font-black text-theme-primary mt-2"><span id="batteryDisplay">--</span>%</p>
-                <span id="batterySubtext" class="text-[10px] text-theme-secondary mt-1 block uppercase">BATTERY LEVEL</span>
-            </div>
-            <div class="reanimation-box p-5">
-                <h3 class="text-theme-muted text-xs font-bold uppercase tracking-widest">// ROUTING_STRATEGY</h3>
-                <p id="algorithmBadge" class="text-2xl font-black text-theme-accent mt-2 break-words">SMART</p>
-                <span id="algorithmSubtext" class="text-[10px] text-theme-muted mt-1 block uppercase font-bold">ACTIVE ENGINE MODE</span>
-            </div>
-        </div>
 
-        <!-- Hourly Decision Strip -->
-        <div class="reanimation-box p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-            <div>
-                <span class="text-[10px] font-bold uppercase text-theme-muted block">// HOURLY_ENERGY_DISPATCH_DECISION</span>
-                <p id="hourlyDecisionSummary" class="text-xs font-bold text-theme-primary mt-1">
-                    Simülasyon başlatıldığında seçili stratejiye göre saatlik kaynak dağılımı (Solar / Batarya / Şebeke) burada özetlenecek.
-                </p>
-            </div>
-            <div class="flex flex-wrap gap-2 text-[10px] font-bold uppercase">
-                <span class="px-2 py-1 reanimation-inset border border-amber-500/60 text-amber-500">SOLAR: <span id="badgeSolarPct">0%</span></span>
-                <span class="px-2 py-1 reanimation-inset border border-cyan-500/60 text-cyan-500">BATTERY: <span id="badgeBatteryPct">0%</span></span>
-                <span class="px-2 py-1 reanimation-inset border border-rose-500/60 text-rose-500">GRID: <span id="badgeGridPct">0%</span></span>
-            </div>
-        </div>
-
-        <!-- Graph Area -->
-        <div class="reanimation-box p-6">
-            <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b border-slate-500/30 pb-3">
+            <!-- Hourly Decision Strip -->
+            <div class="reanimation-box p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                 <div>
-                    <h2 class="text-sm font-black text-theme-accent uppercase tracking-widest">
-                        <span class="bracket-head">HOURLY_ENERGY_MIX_TELEMETRY</span>
-                    </h2>
-                    <p class="text-[10px] text-theme-muted mt-0.5 uppercase">
-                        2016-2017 Veri Seti Saatlik Tüketim ve Kaynak Dağılımı (Java Engine + Telemetry Feed)
+                    <span class="text-[10px] font-bold uppercase text-theme-muted block">// HOURLY_ENERGY_DISPATCH_DECISION</span>
+                    <p id="hourlyDecisionSummary" class="text-xs font-bold text-theme-primary mt-1">
+                        Simülasyon başlatıldığında seçili stratejiye göre saatlik kaynak dağılımı (Solar / Batarya / Şebeke) burada özetlenecek.
                     </p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="executeBackendSimulation()" class="bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black font-black text-xs uppercase px-3 py-2 border border-black shadow transition tracking-wider">
-                        NEXT HOUR (+1H)
-                    </button>
-                    <button onclick="toggleAutoPlay()" id="autoPlayBtn" class="reanimation-inset hover:opacity-90 text-theme-accent font-black text-xs uppercase px-3 py-2 border border-amber-500 transition tracking-wider">
-                        AUTO_STREAM: OFF
-                    </button>
-                    <button onclick="simulateFullDay24H()" class="reanimation-inset hover:opacity-90 text-theme-primary font-black text-xs uppercase px-3 py-2 border transition tracking-wider">
-                        RUN FULL 24H
-                    </button>
-                    <button onclick="resetTelemetryStream()" class="reanimation-inset hover:opacity-90 text-theme-muted font-black text-xs uppercase px-3 py-2 border transition tracking-wider">
-                        RESET
-                    </button>
+                <div class="flex flex-wrap gap-2 text-[10px] font-bold uppercase">
+                    <span class="px-2 py-1 reanimation-inset border border-amber-500/60 text-amber-500">SOLAR: <span id="badgeSolarPct">0%</span></span>
+                    <span class="px-2 py-1 reanimation-inset border border-cyan-500/60 text-cyan-500">BATTERY: <span id="badgeBatteryPct">0%</span></span>
+                    <span class="px-2 py-1 reanimation-inset border border-rose-500/60 text-rose-500">GRID: <span id="badgeGridPct">0%</span></span>
                 </div>
             </div>
-            <div class="h-80 w-full relative">
-                <canvas id="telemetryChart"></canvas>
-            </div>
-        </div>
-    </section>
 
-    <!-- TAB 2: 4 BUILDINGS -->
-    <section id="tab-subsystems" class="tab-content hidden space-y-6">
-        <h2 class="text-sm font-black text-amber-500 uppercase tracking-widest">// ZONE_DIAGNOSTICS (LABORATORY / LIBRARY / DORMITORIES / CAFETERIA)</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="buildingsContainer">
+            <!-- Graph Area -->
             <div class="reanimation-box p-6">
-                <h3 class="font-black text-theme-primary uppercase">Veriler Bekleniyor...</h3>
-                <p class="text-xs text-theme-secondary mt-2">Simülasyon adımı çalıştırdığınızda 4 bina dağıtımı burada görünecek.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- TAB 3: SCENARIOS & CUSTOM STRATEGY -->
-    <section id="tab-parameters" class="tab-content hidden space-y-6">
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            <!-- Left: Environment & Scenario Config -->
-            <div class="xl:col-span-5 space-y-4">
-                <h2 class="text-sm font-black text-amber-500 uppercase tracking-widest">// ENVIRONMENT_&_SCENARIO_CONFIG</h2>
-                <div class="reanimation-box p-6 space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">DATE (2016-01-02..2017-12-31)</label>
-                            <input type="date" id="simDateInput" min="2016-01-02" max="2017-12-31" value="2017-07-12" onchange="resetTelemetryStream()" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">NEXT HOUR (0-23)</label>
-                            <input type="number" id="simHourInput" min="0" max="23" step="1" value="0" onchange="updateNextSlotBadge()" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
-                        </div>
-                    </div>
-
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b border-slate-500/30 pb-3">
                     <div>
-                        <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">ACTIVE_STRATEGY</label>
-                        <select id="strategySelect" onchange="onStrategyChange()" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
-                            <option value="BASIC">BASIC (Sıralı Solar / Batarya / Şebeke)</option>
-                            <option value="SMART" selected>SMART (Öncelikli Yük Atma / Fiyat Arbitrajı)</option>
-                        </select>
-                        <p id="activeCustomSummary" class="text-[10px] text-theme-accent mt-1 hidden"></p>
+                        <h2 class="text-sm font-black text-theme-accent uppercase tracking-widest">
+                            <span class="bracket-head">HOURLY_ENERGY_MIX_TELEMETRY</span>
+                        </h2>
+                        <p class="text-[10px] text-theme-muted mt-0.5 uppercase">
+                            Saatlik Toplam Tüketim ve Kaynak Kullanımı (Solar / Battery / Grid)
+                        </p>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">GRID AVAILABILITY</label>
-                        <select id="gridAvailableSelect" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
-                            <option value="true">Şebeke Aktif (Normal Çalışma)</option>
-                            <option value="false">Şebeke Kesik (Outage / Ada Modu)</option>
-                        </select>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">SOLAR GEN (kWh)</label>
-                            <input type="number" step="0.1" id="solarInput" value="85.0" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">GRID PRICE (birim/kWh)</label>
-                            <input type="number" step="0.01" id="priceInput" value="2.20" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap gap-3 pt-2">
-                        <button onclick="executeBackendSimulation()" class="bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase px-4 py-2 border border-black transition tracking-wider">
-                            RUN NEXT HOUR (+1H)
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="executeBackendSimulation()" class="bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-black font-black text-xs uppercase px-3 py-2 border border-black shadow transition tracking-wider">
+                            NEXT HOUR (+1H)
                         </button>
-                        <button onclick="runComparisonScenario()" class="reanimation-inset hover:opacity-90 text-theme-accent font-black text-xs uppercase px-4 py-2 border border-amber-500 transition tracking-wider">
-                            RUN 24H REPORT (JAVA ENGINE)
+                        <button onclick="toggleAutoPlay()" id="autoPlayBtn" class="reanimation-inset hover:opacity-90 text-theme-accent font-black text-xs uppercase px-3 py-2 border border-amber-500 transition tracking-wider">
+                            AUTO_STREAM: OFF
+                        </button>
+                        <button onclick="simulateFullDay24H()" class="reanimation-inset hover:opacity-90 text-theme-primary font-black text-xs uppercase px-3 py-2 border transition tracking-wider">
+                            RUN FULL 24H
+                        </button>
+                        <button onclick="resetTelemetryStream()" class="reanimation-inset hover:opacity-90 text-theme-muted font-black text-xs uppercase px-3 py-2 border transition tracking-wider">
+                            RESET
                         </button>
                     </div>
-                    <div id="scenarioReportBox" class="hidden reanimation-inset border p-4 text-xs space-y-2 mt-4"></div>
+                </div>
+                <div class="h-80 w-full relative">
+                    <canvas id="telemetryChart"></canvas>
                 </div>
             </div>
+        </section>
 
-            <!-- Right: Custom Strategy Config Builder -->
-            <div class="xl:col-span-7 space-y-4">
-                <h2 class="text-sm font-black text-amber-500 uppercase tracking-widest">// CUSTOM_STRATEGY_CONFIG_BUILDER</h2>
-                <div class="reanimation-box p-6 space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">STRATEGY_NAME</label>
-                            <input type="text" id="customNameInput" placeholder="Örn: PEAK_SHAVE_CUSTOM" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">MINIMUM_RESERVE_PERCENT (%)</label>
-                            <input type="number" step="1" min="0" max="100" id="minimumReservePercentInput" value="25.0" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
-                        </div>
-                    </div>
+        <!-- TAB 2: 4 BUILDINGS -->
+        <section id="tab-subsystems" class="tab-content hidden space-y-6">
+            <h2 class="text-sm font-black text-amber-500 uppercase tracking-widest">// ZONE_DIAGNOSTICS (LABORATORY / LIBRARY / DORMITORIES / CAFETERIA)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="buildingsContainer">
+                <div class="reanimation-box p-6">
+                    <h3 class="font-black text-theme-primary uppercase">Veriler Bekleniyor...</h3>
+                    <p class="text-xs text-theme-secondary mt-2">Simülasyon adımı çalıştırdığınızda 4 bina dağıtımı burada görünecek.</p>
+                </div>
+            </div>
+        </section>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- TAB 3: SCENARIOS & CUSTOM STRATEGY -->
+        <section id="tab-parameters" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                <div class="xl:col-span-5 space-y-4">
+                    <h2 class="text-sm font-black text-amber-500 uppercase tracking-widest">// ENVIRONMENT_&_SCENARIO_CONFIG</h2>
+                    <div class="reanimation-box p-6 space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">DATE (2016-01-02..2017-12-31)</label>
+                                <input type="date" id="simDateInput" min="2016-01-02" max="2017-12-31" value="2017-07-12" onchange="resetTelemetryStream()" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">NEXT HOUR (0-23)</label>
+                                <input type="number" id="simHourInput" min="0" max="23" step="1" value="0" onchange="updateNextSlotBadge()" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+
                         <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">HIGH_PRICE_THRESHOLD (birim/kWh)</label>
-                            <input type="number" step="0.05" min="0" id="highPriceThresholdInput" value="2.5" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">ACTIVE_STRATEGY</label>
+                            <select id="strategySelect" onchange="onStrategyChange()" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
+                                <option value="BASIC">BASIC (Sıralı Solar / Batarya / Şebeke)</option>
+                                <option value="SMART" selected>SMART (Öncelikli Yük Atma / Fiyat Arbitrajı)</option>
+                            </select>
+                            <p id="activeCustomSummary" class="text-[10px] text-theme-accent mt-1 hidden"></p>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">OUTAGE_PREP_HOURS</label>
-                            <input type="number" step="1" min="0" id="outagePreparationHoursInput" value="3" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">OUTAGE_START_HOUR (0-23)</label>
-                            <select id="outageStartHourInput" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
-                                <option value="-1">YOK (-1)</option>
+                            <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">GRID AVAILABILITY</label>
+                            <select id="gridAvailableSelect" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
+                                <option value="true">Şebeke Aktif (Normal Çalışma)</option>
+                                <option value="false">Şebeke Kesik (Outage / Ada Modu)</option>
                             </select>
                         </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">SOLAR GEN (kWh)</label>
+                                <input type="number" step="0.1" id="solarInput" value="85.0" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">GRID PRICE (birim/kWh)</label>
+                                <input type="number" step="0.01" id="priceInput" value="2.20" class="w-full reanimation-inset border px-4 py-2 text-xs focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="executeBackendSimulation()" class="bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase px-4 py-2 border border-black transition tracking-wider">
+                                RUN NEXT HOUR (+1H)
+                            </button>
+                            <button onclick="runComparisonScenario()" class="reanimation-inset hover:opacity-90 text-theme-accent font-black text-xs uppercase px-4 py-2 border border-amber-500 transition tracking-wider">
+                                RUN 24H REPORT (/run-scenario)
+                            </button>
+                        </div>
+                        <div id="scenarioReportBox" class="hidden reanimation-inset border p-4 text-xs space-y-1 mt-4"></div>
                     </div>
+                </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 border-t border-slate-500/30 pt-3 text-xs">
-                        <label class="flex items-center space-x-2 cursor-pointer">
-                            <input type="checkbox" id="useBatteryForHighPriceInput" checked class="accent-amber-500">
-                            <span>useBatteryForHighPrice (Yüksek fiyatta batarya kullan)</span>
-                        </label>
-                        <label class="flex items-center space-x-2 cursor-pointer">
-                            <input type="checkbox" id="prioritizeCriticalBuildingsInput" checked class="accent-amber-500">
-                            <span>prioritizeCriticalBuildings (Kritik binalara öncelik ver)</span>
-                        </label>
-                    </div>
+                <div class="xl:col-span-7 space-y-4">
+                    <h2 class="text-sm font-black text-amber-500 uppercase tracking-widest">// CUSTOM_STRATEGY_CONFIG_BUILDER</h2>
+                    <div class="reanimation-box p-6 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">STRATEGY_NAME</label>
+                                <input type="text" id="customNameInput" placeholder="Örn: PEAK_SHAVE_CUSTOM" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">MINIMUM_RESERVE_PERCENT (%)</label>
+                                <input type="number" step="1" min="0" max="100" id="minimumReservePercentInput" value="25.0" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
 
-                    <div class="border-t border-slate-500/30 pt-3">
-                        <p class="text-[10px] font-bold text-theme-secondary uppercase mb-2">CRITICAL_BUILDINGS_SELECTION (KRİTİK BİNALAR):</p>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-                            <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
-                                <input type="checkbox" class="crit-building-cb accent-amber-500" value="LABORATORY" checked>
-                                <span>LABORATORY</span>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">HIGH_PRICE_THRESHOLD (birim/kWh)</label>
+                                <input type="number" step="0.05" min="0" id="highPriceThresholdInput" value="2.5" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">OUTAGE_PREP_HOURS</label>
+                                <input type="number" step="1" min="0" id="outagePreparationHoursInput" value="3" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-theme-secondary mb-1 uppercase">OUTAGE_START_HOUR (0-23)</label>
+                                <select id="outageStartHourInput" class="w-full reanimation-inset border px-3 py-2 text-xs focus:outline-none focus:border-amber-500">
+                                    <option value="-1">YOK (-1)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 border-t border-slate-500/30 pt-3 text-xs">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" id="useBatteryForHighPriceInput" checked class="accent-amber-500">
+                                <span>useBatteryForHighPrice (Yüksek fiyatta batarya kullan)</span>
                             </label>
-                            <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
-                                <input type="checkbox" class="crit-building-cb accent-amber-500" value="LIBRARY" checked>
-                                <span>LIBRARY</span>
-                            </label>
-                            <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
-                                <input type="checkbox" class="crit-building-cb accent-amber-500" value="DORMITORY">
-                                <span>DORMITORY</span>
-                            </label>
-                            <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
-                                <input type="checkbox" class="crit-building-cb accent-amber-500" value="CAFETERIA">
-                                <span>CAFETERIA</span>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" id="prioritizeCriticalBuildingsInput" checked class="accent-amber-500">
+                                <span>prioritizeCriticalBuildings (Kritik binalara öncelik ver)</span>
                             </label>
                         </div>
-                    </div>
 
-                    <div class="flex flex-wrap gap-3 pt-2">
-                        <button onclick="saveCustomStrategy()" class="bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase px-4 py-2 border border-black transition tracking-wider">
-                            SAVE_CUSTOM_STRATEGY
-                        </button>
-                        <button onclick="deleteSelectedCustomStrategy()" class="reanimation-inset hover:opacity-90 text-red-500 font-black text-xs uppercase px-4 py-2 border border-red-500/50 transition tracking-wider">
-                            DELETE_SELECTED
-                        </button>
-                    </div>
+                        <div class="border-t border-slate-500/30 pt-3">
+                            <p class="text-[10px] font-bold text-theme-secondary uppercase mb-2">CRITICAL_BUILDINGS_SELECTION (KRİTİK BİNALAR):</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                                <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
+                                    <input type="checkbox" class="crit-building-cb accent-amber-500" value="LABORATORY" checked>
+                                    <span>LABORATORY</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
+                                    <input type="checkbox" class="crit-building-cb accent-amber-500" value="LIBRARY" checked>
+                                    <span>LIBRARY</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
+                                    <input type="checkbox" class="crit-building-cb accent-amber-500" value="DORMITORY">
+                                    <span>DORMITORY</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer reanimation-inset border px-2.5 py-1.5">
+                                    <input type="checkbox" class="crit-building-cb accent-amber-500" value="CAFETERIA">
+                                    <span>CAFETERIA</span>
+                                </label>
+                            </div>
+                        </div>
 
-                    <div class="border-t border-slate-500/30 pt-3">
-                        <p class="text-[10px] font-bold text-theme-muted uppercase mb-2">SAVED_CUSTOM_STRATEGIES:</p>
-                        <div id="savedCustomList" class="space-y-1.5 text-xs">
-                            <p class="text-theme-muted text-[11px]">Henüz kayıtlı özel strateji yok.</p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="saveCustomStrategy()" class="bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase px-4 py-2 border border-black transition tracking-wider">
+                                SAVE_CUSTOM_STRATEGY
+                            </button>
+                            <button onclick="deleteSelectedCustomStrategy()" class="reanimation-inset hover:opacity-90 text-red-500 font-black text-xs uppercase px-4 py-2 border border-red-500/50 transition tracking-wider">
+                                DELETE_SELECTED
+                            </button>
+                        </div>
+
+                        <div class="border-t border-slate-500/30 pt-3">
+                            <p class="text-[10px] font-bold text-theme-muted uppercase mb-2">SAVED_CUSTOM_STRATEGIES:</p>
+                            <div id="savedCustomList" class="space-y-1.5 text-xs">
+                                <p class="text-theme-muted text-[11px]">Henüz kayıtlı özel strateji yok.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- TAB 4: ROUTING LOGS -->
-    <section id="tab-logs" class="tab-content hidden space-y-6">
-        <div class="flex justify-between items-center">
-            <h2 class="text-sm font-black text-amber-500 uppercase tracking-widest">// BACKEND_AUDIT_LOGS</h2>
-            <button onclick="document.getElementById('logConsole').innerHTML = ''" class="text-[10px] reanimation-inset text-theme-secondary px-3 py-1.5 border uppercase font-bold hover:opacity-80">CLEAR_LOG_BUFFER</button>
-        </div>
-        <div id="logConsole" class="reanimation-box p-4 space-y-2 text-xs max-h-96 overflow-y-auto">
-            <div class="p-2 reanimation-inset border text-theme-muted">
-                <span class="text-theme-accent font-bold">[INIT]</span> Frontend initialized. Target backend: http://localhost:5000
+        <!-- TAB 4: ROUTING LOGS -->
+        <section id="tab-logs" class="tab-content hidden space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="text-sm font-black text-amber-500 uppercase tracking-widest">// BACKEND_AUDIT_LOGS</h2>
+                <button onclick="document.getElementById('logConsole').innerHTML = ''" class="text-[10px] reanimation-inset text-theme-secondary px-3 py-1.5 border uppercase font-bold hover:opacity-80">CLEAR_LOG_BUFFER</button>
+            </div>
+            <div id="logConsole" class="reanimation-box p-4 space-y-2 text-xs max-h-96 overflow-y-auto">
+                <div class="p-2 reanimation-inset border text-theme-muted">
+                    <span class="text-theme-accent font-bold">[INIT]</span> Frontend initialized. Target backend: http://localhost:5000
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== LIVE MODE WORKSPACE (B1 - B7) ==================== -->
+    <div id="liveWorkspace" class="hidden space-y-6">
+
+        <!-- B6: Delay Note, Stale / Status / Error Banner & Sub-view Tabs (Bugün / Dün) -->
+        <div class="reanimation-box p-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-black text-theme-accent uppercase tracking-wider">
+                        <span class="bracket-head">BUGÜN (CANLI) // MANİSA / ALAŞEHİR</span>
+                    </span>
+                    <span id="liveDelayNote" class="text-[10px] reanimation-inset px-2 py-0.5 border text-theme-secondary font-bold">
+                        Veri yaklaşık 2 saat gecikmeli (son yayınlanan saat)
+                    </span>
+                    <span id="liveSourceBadge" class="text-[10px] reanimation-inset px-2 py-0.5 border text-theme-accent font-bold">
+                        Yükleniyor...
+                    </span>
+                </div>
+                <p id="liveAlertBanner" class="text-xs font-bold text-theme-secondary">
+                    Canlı durum ve 24 saatlik plan hazırlanıyor...
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="liveSubtabTodayBtn" onclick="switchLiveSubtab('today')" class="px-3.5 py-1.5 text-xs font-black uppercase bg-theme-accent border border-black">
+                    BUGÜN PLANI
+                </button>
+                <button type="button" id="liveSubtabYesterdayBtn" onclick="switchLiveSubtab('yesterday')" class="px-3.5 py-1.5 text-xs font-black uppercase reanimation-inset border text-theme-muted">
+                    DÜN (/yesterday)
+                </button>
+                <button type="button" onclick="refreshLiveAll()" class="px-3.5 py-1.5 text-xs font-black uppercase reanimation-inset border border-amber-500/60 text-theme-accent">
+                    YENİLE
+                </button>
             </div>
         </div>
-    </section>
+
+        <!-- B2: Live Status Cards (/api/live/status) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+            <!-- Price Card -->
+            <div class="reanimation-box p-4">
+                <div class="flex justify-between items-center gap-1">
+                    <span class="text-[10px] font-bold uppercase text-theme-muted">// GÜNCEL FİYAT</span>
+                    <span id="cardPriceKind" class="text-[10px] reanimation-inset px-1.5 py-0.5 border font-bold text-theme-accent">--</span>
+                </div>
+                <p id="cardPriceValue" class="text-2xl font-black text-theme-primary mt-2">-- <span class="text-xs font-normal text-theme-accent">TL/kWh</span></p>
+                <span id="cardPriceSub" class="text-[10px] text-theme-muted block mt-1">Kaynak: EPİAŞ-PTF</span>
+            </div>
+
+            <!-- Carbon Card -->
+            <div class="reanimation-box p-4">
+                <div class="flex justify-between items-center gap-1">
+                    <span class="text-[10px] font-bold uppercase text-theme-muted">// KARBON YOĞUNLUĞU</span>
+                    <span id="cardCarbonKind" class="text-[10px] reanimation-inset px-1.5 py-0.5 border font-bold text-theme-accent">--</span>
+                </div>
+                <p id="cardCarbonValue" class="text-2xl font-black text-theme-primary mt-2">-- <span class="text-xs font-normal text-theme-accent">kg CO₂/kWh</span></p>
+                <span id="cardCarbonSub" class="text-[10px] text-theme-muted block mt-1">Yenilenebilir payı: --</span>
+            </div>
+
+            <!-- Weather & Cloud Cover Card -->
+            <div class="reanimation-box p-4">
+                <div class="flex justify-between items-center gap-1">
+                    <span class="text-[10px] font-bold uppercase text-theme-muted">// ALAŞEHİR HAVA</span>
+                    <span id="cardWeatherKind" class="text-[10px] reanimation-inset px-1.5 py-0.5 border font-bold text-theme-accent">--</span>
+                </div>
+                <p id="cardWeatherValue" class="text-2xl font-black text-theme-primary mt-2">Bulut: <span id="cardCloudValue">--</span>%</p>
+                <span id="cardWeatherSub" class="text-[10px] text-theme-muted block mt-1">Sıcaklık: -- °C</span>
+            </div>
+
+            <!-- Solar Forecast Card -->
+            <div class="reanimation-box p-4">
+                <div class="flex justify-between items-center gap-1">
+                    <span class="text-[10px] font-bold uppercase text-theme-muted">// BUGÜNKÜ TAHMİNİ ÜRETİM</span>
+                    <span id="cardSolarKind" class="text-[10px] reanimation-inset px-1.5 py-0.5 border font-bold text-theme-accent">--</span>
+                </div>
+                <p id="cardSolarValue" class="text-2xl font-black text-theme-primary mt-2">-- <span class="text-xs font-normal text-theme-accent">kWh</span></p>
+                <span id="cardSolarSub" class="text-[10px] text-theme-muted block mt-1">Şu anki saat: -- kWh</span>
+            </div>
+
+            <!-- Last Update Card -->
+            <div class="reanimation-box p-4">
+                <div class="flex justify-between items-center gap-1">
+                    <span class="text-[10px] font-bold uppercase text-theme-muted">// SON GÜNCELLEME</span>
+                    <span id="cardStaleBadge" class="text-[10px] reanimation-inset px-1.5 py-0.5 border font-bold text-emerald-400">GÜNCEL</span>
+                </div>
+                <p id="cardUpdatedClock" class="text-xl font-black text-theme-primary mt-2">--:--</p>
+                <span id="cardUpdatedFull" class="text-[10px] text-theme-muted block mt-1">Tarih / Saat: --</span>
+            </div>
+        </div>
+
+        <!-- B4: Scenario Switch, Turkish Recommendation & Basic vs Smart Comparison -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <div class="xl:col-span-5 reanimation-box p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-theme-accent">// KESİNTİ SENARYOSU & ÖNERİ</h3>
+                    <span class="text-[10px] reanimation-inset px-2 py-0.5 border text-theme-secondary">Temsili (2016-2017 ölçümü)</span>
+                </div>
+
+                <label class="flex items-center justify-between p-3 reanimation-inset border cursor-pointer">
+                    <div>
+                        <span class="text-xs font-black text-theme-primary block">Kesinti senaryosu ekle</span>
+                        <span class="text-[10px] text-theme-muted block">Ek kesinti aralığı ekleyerek Smart kesinti güvencesi farkını gör</span>
+                    </div>
+                    <input type="checkbox" id="liveOutageToggle" onchange="onLiveOutageToggleChange()" class="w-4 h-4 accent-teal-500">
+                </label>
+
+                <div id="liveCustomOutageFields" class="hidden grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-theme-muted mb-1">Kesinti Başlangıç Saati</label>
+                        <input type="number" id="liveOutageStartInput" min="0" max="23" value="18" onchange="fetchAndRenderLivePlan()" class="w-full reanimation-inset border px-3 py-1.5 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-theme-muted mb-1">Süre (Saat)</label>
+                        <input type="number" id="liveOutageDurationInput" min="1" max="12" value="3" onchange="fetchAndRenderLivePlan()" class="w-full reanimation-inset border px-3 py-1.5 text-xs">
+                    </div>
+                </div>
+
+                <div class="p-3 reanimation-inset border border-amber-500/40 space-y-1">
+                    <span class="text-[10px] font-bold uppercase text-theme-accent block">// AKILLI ÖNERİ</span>
+                    <p id="liveRecommendationText" class="text-xs font-bold text-theme-primary">
+                        Plan verisi bekleniyor...
+                    </p>
+                    <p id="liveProfileMetaText" class="text-[10px] text-theme-muted">
+                        Talep profili: --
+                    </p>
+                </div>
+
+                <p class="text-[10px] text-theme-muted leading-relaxed">
+                    Not: Tutarlar gerçek elektrik faturası değil, temsili bina profilinin bugünkü koşullardaki tahmini maliyetidir. Smart stratejide ek maliyet, kesinti güvencesi içindir.
+                </p>
+            </div>
+
+            <div class="xl:col-span-7 reanimation-box p-5 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-theme-accent">// BASIC vs SMART KARŞILAŞTIRMA</h3>
+                    <span id="livePlanDateBadge" class="text-[10px] reanimation-inset px-2 py-0.5 border text-theme-secondary font-bold">Tarih: --</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 reanimation-inset border space-y-1">
+                        <span class="text-[10px] font-bold uppercase text-theme-muted">BASIC STRATEJİ</span>
+                        <p id="cmpBasicCost" class="text-xl font-black text-theme-primary">-- TL</p>
+                        <p id="cmpBasicCo2" class="text-xs text-theme-secondary">CO₂: -- kg</p>
+                        <p id="cmpBasicUnserved" class="text-xs text-theme-secondary">Karşılanamayan: -- kWh</p>
+                    </div>
+
+                    <div class="p-4 reanimation-inset border border-amber-500/50 space-y-1">
+                        <span class="text-[10px] font-bold uppercase text-theme-accent">SMART STRATEJİ</span>
+                        <p id="cmpSmartCost" class="text-xl font-black text-theme-primary">-- TL</p>
+                        <p id="cmpSmartCo2" class="text-xs text-theme-secondary">CO₂: -- kg</p>
+                        <p id="cmpSmartUnserved" class="text-xs text-theme-secondary">Karşılanamayan: -- kWh</p>
+                    </div>
+
+                    <div class="p-4 reanimation-inset border space-y-1">
+                        <span class="text-[10px] font-bold uppercase text-theme-muted">FARK / GÜVENCE NOTU</span>
+                        <p id="cmpDeltaCost" class="text-xl font-black text-theme-accent">-- TL</p>
+                        <p id="cmpDeltaCo2" class="text-xs text-theme-secondary">CO₂ Farkı: -- kg</p>
+                        <p id="cmpAssuranceNote" class="text-[11px] text-theme-secondary leading-snug mt-1">Ek maliyet = kesinti güvencesi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- B3: 24-Hour Live Chart + Outages & Hourly Action Strip -->
+        <div class="reanimation-box p-6 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-500/30 pb-3">
+                <div>
+                    <h2 class="text-sm font-black text-theme-accent uppercase tracking-widest">
+                        <span class="bracket-head">24 SAATLİK PLAN GRAFİĞİ (FİYAT / KARBON / GÜNEŞ / BATARYA SOC)</span>
+                    </h2>
+                    <p id="liveChartSubtitle" class="text-[10px] text-theme-muted mt-0.5 uppercase">
+                        00:00 - 23:00 saatlik seri, şarj/deşarj aksiyonları ve planlı kesinti penceresi
+                    </p>
+                </div>
+                <div id="liveOutagesBadges" class="flex flex-wrap gap-2 text-[10px] font-bold uppercase">
+                    <span class="px-2 py-1 reanimation-inset border text-theme-muted">Planlı Kesinti Yok</span>
+                </div>
+            </div>
+
+            <div class="h-80 w-full relative">
+                <canvas id="livePlanChart"></canvas>
+            </div>
+
+            <!-- Hourly Charge / Discharge / Outage Markers (0-23) -->
+            <div class="space-y-2 pt-2">
+                <div class="flex flex-wrap justify-between items-center gap-2 text-[10px] font-bold uppercase text-theme-muted">
+                    <span>SAATLİK AKSİYON VE KESİNTİ İŞARETLERİ (00 - 23)</span>
+                    <span>ŞARJ (CHARGE_GRID) • DEŞARJ (DISCHARGE) • KESİNTİ (OUTAGE)</span>
+                </div>
+                <div id="liveHourlyActionGrid" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-12 gap-1.5 text-[10px]">
+                </div>
+            </div>
+        </div>
+    </div>
 
 </main>
 
 <!-- Footer -->
 <footer class="reanimation-header border-t-4 text-center py-4 text-[10px] text-theme-muted uppercase tracking-widest font-bold">
-    GRIDGUARDIAN ENERGY MESH // 4-ZONE CUSTOM ENGINE &copy; 2026
+    GRIDGUARDIAN ENERGY MESH // 4-ZONE CUSTOM & LIVE ENGINE &copy; 2026
 </footer>
 
 <script>
@@ -353,8 +628,69 @@
             CAFETERIA: { id: "bld-caf-01", name: "Yemekhane", defaultCritical: false }
         };
 
+        // B7 Fallback sample payloads matching backend contract
+        const FALLBACK_LIVE_STATUS = {
+            success: true,
+            updatedAt: new Date().toISOString(),
+            date: new Date().toISOString().slice(0, 10),
+            hour: new Date().getHours(),
+            dataDelayHours: 2,
+            location: { name: "Manisa/Alaşehir", lat: 38.35, lon: 28.52 },
+            price: { tlPerKwh: 2.84, source: "EPIAS-PTF", kind: "real" },
+            carbon: { kgPerKwh: 0.41, renewableSharePercent: 38, asOfHour: 1, kind: "real" },
+            weather: { cloudCoverPercent: 70, temperatureC: 6.4, kind: "forecast" },
+            solar: { forecastKwhNow: 12.5, forecastKwhToday: 1420, kind: "forecast" },
+            stale: true
+        };
+
+        function buildFallbackPlan(isYesterday = false, outageEnabled = false, startHour = 18, duration = 3) {
+            const hours = Array.from({ length: 24 }, (_, h) => {
+                const isNight = h < 7 || h >= 19;
+                const solarKwh = isNight ? 0 : Math.round(Math.sin(((h - 6) / 12) * Math.PI) * 145 * 10) / 10;
+                const priceTlPerKwh = h <= 5 ? 1.5 : (h >= 17 && h <= 20 ? 3.1 : 2.1);
+                const carbonKgPerKwh = h >= 10 && h <= 15 ? 0.34 : 0.46;
+                const demandKwh = 460 + Math.round(Math.sin((h / 24) * Math.PI * 2) * 110);
+                const action = h >= 1 && h <= 4 ? "CHARGE_GRID" : (h >= 18 && h <= 20 ? "DISCHARGE" : "HOLD");
+                const batterySocKwh = action === "CHARGE_GRID"
+                    ? 1100 + h * 80
+                    : (action === "DISCHARGE" ? Math.max(400, 1300 - (h - 17) * 220) : 1150);
+                return {
+                    hour: h,
+                    priceTlPerKwh,
+                    priceKind: isYesterday ? "real" : "forecast",
+                    carbonKgPerKwh,
+                    carbonKind: isYesterday ? "real" : "estimated",
+                    cloudCoverPercent: isYesterday ? 82 : 55,
+                    temperatureC: 5.5,
+                    solarKwh,
+                    demandKwh,
+                    batterySocKwh,
+                    action
+                };
+            });
+
+            const outages = outageEnabled
+                ? [{ startHour, endHour: Math.min(23, startHour + duration), reason: "Kullanıcı Kesinti Senaryosu" }]
+                : [];
+
+            return {
+                success: true,
+                date: isYesterday ? "Dün" : new Date().toISOString().slice(0, 10),
+                demandProfile: { kind: "representative", basedOnDays: ["2017-12-06", "2017-12-13"] },
+                outages,
+                hours,
+                basic: { costTl: outageEnabled ? 21450 : 18420, co2Kg: outageEnabled ? 5690 : 5210, unservedKwh: outageEnabled ? 340 : 0 },
+                smart: { costTl: outageEnabled ? 19120 : 15980, co2Kg: outageEnabled ? 4980 : 4730, unservedKwh: 0 },
+                savings: { costTl: outageEnabled ? 2330 : 2440, co2Kg: outageEnabled ? 710 : 480 },
+                recommendation: null
+            };
+        }
+
         let isLightMode = false;
+        let isLiveMode = false;
+        let liveSubtab = "today"; // "today" | "yesterday"
         let telemetryChart = null;
+        let livePlanChart = null;
         let batteryCapacityKwh = DEFAULT_BATTERY_CAPACITY_KWH;
         let currentBatterySocKwh = DEFAULT_INITIAL_BATTERY_KWH;
         let autoPlayTimer = null;
@@ -364,12 +700,463 @@
         window.addEventListener("DOMContentLoaded", function () {
             populateOutageHours();
             initChart();
+            initLivePlanChart();
             checkBackendHealth();
             loadSimulationDefaults();
             renderCustomStrategies();
             updateNextSlotBadge();
         });
 
+        function formatKindLabel(kind) {
+            const k = String(kind || "").toLowerCase();
+            if (k === "real" || k === "observed") return "Gerçek";
+            if (k === "forecast" || k === "estimated") return "Tahmini";
+            if (k === "representative") return "Temsili (2016-2017 ölçümü)";
+            if (k === "fallback") return "Yedek";
+            if (k === "missing") return "Veri Yok";
+            return "Temsili (2016-2017 ölçümü)";
+        }
+
+        function formatTimestampTR(isoStr) {
+            if (!isoStr) return "--";
+            const d = new Date(isoStr);
+            if (Number.isNaN(d.getTime())) return String(isoStr);
+            return d.toLocaleString("tr-TR", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        function formatClockTR(isoStr) {
+            if (!isoStr) return "--:--";
+            const d = new Date(isoStr);
+            if (Number.isNaN(d.getTime())) return "--:--";
+            return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        }
+
+        // B1: Mode Toggle between Historical ("Geçmiş Veri") and Live ("Bugün (Canlı)")
+        window.setSimulationMode = function (mode) {
+            const targetLive = mode === "live";
+            if (targetLive === isLiveMode) return;
+            isLiveMode = targetLive;
+
+            if (isLiveMode) {
+                stopAutoPlay();
+            }
+
+            document.body.classList.toggle("live-mode", isLiveMode);
+            document.getElementById("toggleHistoricalBtn").classList.toggle("active", !isLiveMode);
+            document.getElementById("toggleHistoricalBtn").classList.toggle("text-theme-muted", isLiveMode);
+            document.getElementById("toggleLiveBtn").classList.toggle("active", isLiveMode);
+            document.getElementById("toggleLiveBtn").classList.toggle("text-theme-muted", !isLiveMode);
+
+            document.getElementById("historicalWorkspace").classList.toggle("hidden", isLiveMode);
+            document.getElementById("liveWorkspace").classList.toggle("hidden", !isLiveMode);
+
+            document.getElementById("liveHeaderBadge").classList.toggle("hidden", !isLiveMode);
+            document.getElementById("liveHeaderUpdatedAt").classList.toggle("hidden", !isLiveMode);
+
+            if (isLiveMode) {
+                if (livePlanChart) livePlanChart.resize();
+                refreshLiveAll();
+            } else if (telemetryChart) {
+                telemetryChart.resize();
+            }
+        };
+
+        window.switchLiveSubtab = function (subtab) {
+            liveSubtab = subtab === "yesterday" ? "yesterday" : "today";
+            const todayBtn = document.getElementById("liveSubtabTodayBtn");
+            const yestBtn = document.getElementById("liveSubtabYesterdayBtn");
+
+            if (liveSubtab === "today") {
+                todayBtn.className = "px-3.5 py-1.5 text-xs font-black uppercase bg-theme-accent border border-black";
+                yestBtn.className = "px-3.5 py-1.5 text-xs font-black uppercase reanimation-inset border text-theme-muted";
+            } else {
+                yestBtn.className = "px-3.5 py-1.5 text-xs font-black uppercase bg-theme-accent border border-black";
+                todayBtn.className = "px-3.5 py-1.5 text-xs font-black uppercase reanimation-inset border text-theme-muted";
+            }
+
+            if (liveSubtab === "yesterday") {
+                fetchAndRenderLiveYesterday();
+            } else {
+                fetchAndRenderLivePlan();
+            }
+        };
+
+        window.onLiveOutageToggleChange = function () {
+            const checked = document.getElementById("liveOutageToggle").checked;
+            const fields = document.getElementById("liveCustomOutageFields");
+            fields.classList.toggle("hidden", !checked);
+            fields.classList.toggle("grid", checked);
+            if (liveSubtab === "today") {
+                fetchAndRenderLivePlan();
+            }
+        };
+
+        window.refreshLiveAll = async function () {
+            await fetchAndRenderLiveStatus();
+            if (liveSubtab === "yesterday") {
+                await fetchAndRenderLiveYesterday();
+            } else {
+                await fetchAndRenderLivePlan();
+            }
+        };
+
+        // B2 & B6: GET /api/live/status
+        async function fetchAndRenderLiveStatus() {
+            const alertBanner = document.getElementById("liveAlertBanner");
+            const sourceBadge = document.getElementById("liveSourceBadge");
+            alertBanner.textContent = "Canlı durum verileri (/api/live/status) yükleniyor...";
+
+            let statusData = null;
+            try {
+                const res = await fetch(`${API_BASE}/api/live/status`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                statusData = json?.data || json;
+                if (!statusData || typeof statusData !== "object") throw new Error("Geçersiz durum yanıtı");
+                sourceBadge.textContent = "Backend Bağlı";
+            } catch (err) {
+                statusData = { ...FALLBACK_LIVE_STATUS, updatedAt: new Date().toISOString(), stale: true };
+                sourceBadge.textContent = "Örnek Veri (Bağlantı Yok)";
+                alertBanner.textContent = `Canlı API yanıtı alınamadı (${err.message}); örnek veriler gösteriliyor.`;
+            }
+
+            const delayHours = Number(statusData.dataDelayHours ?? 2);
+            document.getElementById("liveDelayNote").textContent =
+                `Veri yaklaşık ${delayHours} saat gecikmeli (son yayınlanan saat)`;
+            document.getElementById("liveHeaderUpdatedAt").textContent =
+                `Son Güncelleme: ${formatTimestampTR(statusData.updatedAt)}`;
+
+            // Price
+            const tlPerKwh = statusData.price?.tlPerKwh;
+            document.getElementById("cardPriceValue").innerHTML = (typeof tlPerKwh === "number" && Number.isFinite(tlPerKwh))
+                ? `${tlPerKwh.toFixed(2)} <span class="text-xs font-normal text-theme-accent">TL/kWh</span>`
+                : `Veri Yok <span class="text-xs font-normal text-theme-muted">(TL/kWh)</span>`;
+            document.getElementById("cardPriceKind").textContent = formatKindLabel(statusData.price?.kind);
+            document.getElementById("cardPriceSub").textContent = `Kaynak: ${statusData.price?.source || "EPİAŞ-PTF"}`;
+
+            // Carbon
+            const kgPerKwh = statusData.carbon?.kgPerKwh;
+            const renShare = statusData.carbon?.renewableSharePercent;
+            document.getElementById("cardCarbonValue").innerHTML = (typeof kgPerKwh === "number" && Number.isFinite(kgPerKwh))
+                ? `${kgPerKwh.toFixed(2)} <span class="text-xs font-normal text-theme-accent">kg CO₂/kWh</span>`
+                : `Veri Yok <span class="text-xs font-normal text-theme-muted">(kg CO₂/kWh)</span>`;
+            document.getElementById("cardCarbonKind").textContent = formatKindLabel(statusData.carbon?.kind);
+            document.getElementById("cardCarbonSub").textContent = (typeof renShare === "number" && Number.isFinite(renShare))
+                ? `Yenilenebilir payı: %${renShare}`
+                : "Yenilenebilir payı: Veri Yok";
+
+            // Weather
+            const cloud = statusData.weather?.cloudCoverPercent;
+            const temp = statusData.weather?.temperatureC;
+            document.getElementById("cardCloudValue").textContent = (typeof cloud === "number" && Number.isFinite(cloud)) ? cloud : "--";
+            document.getElementById("cardWeatherKind").textContent = formatKindLabel(statusData.weather?.kind);
+            document.getElementById("cardWeatherSub").textContent = (typeof temp === "number" && Number.isFinite(temp))
+                ? `${statusData.location?.name || "Manisa/Alaşehir"} • Sıcaklık: ${temp}°C`
+                : `${statusData.location?.name || "Manisa/Alaşehir"}`;
+
+            // Solar
+            const solarToday = statusData.solar?.forecastKwhToday;
+            const solarNow = statusData.solar?.forecastKwhNow;
+            document.getElementById("cardSolarValue").innerHTML = (typeof solarToday === "number" && Number.isFinite(solarToday))
+                ? `${solarToday.toFixed(1)} <span class="text-xs font-normal text-theme-accent">kWh</span>`
+                : `-- <span class="text-xs font-normal text-theme-accent">kWh</span>`;
+            document.getElementById("cardSolarKind").textContent = formatKindLabel(statusData.solar?.kind);
+            document.getElementById("cardSolarSub").textContent = `Şu anki saat: ${typeof solarNow === "number" ? solarNow : "--"} kWh`;
+
+            // Last Update & Stale Warning
+            const isStale = Boolean(statusData.stale);
+            const staleBadge = document.getElementById("cardStaleBadge");
+            staleBadge.textContent = isStale ? "GÜNCEL DEĞİL" : "GÜNCEL";
+            staleBadge.className = isStale
+                ? "text-[10px] px-1.5 py-0.5 border font-bold bg-amber-500 text-black"
+                : "text-[10px] reanimation-inset px-1.5 py-0.5 border font-bold text-emerald-400";
+
+            document.getElementById("cardUpdatedClock").textContent = formatClockTR(statusData.updatedAt);
+            document.getElementById("cardUpdatedFull").textContent = formatTimestampTR(statusData.updatedAt);
+
+            const missingParts = [];
+            if (typeof tlPerKwh !== "number") missingParts.push("PTF fiyatı");
+            if (typeof kgPerKwh !== "number") missingParts.push("karbon yoğunluğu");
+
+            if (isStale) {
+                alertBanner.textContent = "Uyarı: Veriler güncel değil (stale) — son kayıtlı/yedek veriler görüntüleniyor.";
+            } else if (missingParts.length > 0) {
+                alertBanner.textContent = `Not: ${missingParts.join(" ve ")} henüz yayınlanmamış (son yayınlanan saat gecikmesi uygulanıyor); hava ve güneş tahmini aktif.`;
+            } else {
+                alertBanner.textContent = `Konum: ${statusData.location?.name || "Manisa/Alaşehir"} • Canlı veriler senkronize.`;
+            }
+        }
+
+        function buildTurkishRecommendation(planData, outageEnabled) {
+            const hours = Array.isArray(planData.hours) ? planData.hours : [];
+            const chargeHours = hours.filter(h => String(h.action || "").toUpperCase().includes("CHARGE")).map(h => `${String(h.hour).padStart(2, "0")}:00`);
+            const dischargeHours = hours.filter(h => String(h.action || "").toUpperCase().includes("DISCHARGE")).map(h => `${String(h.hour).padStart(2, "0")}:00`);
+            const basicCost = Number(planData.basic?.costTl ?? 0);
+            const smartCost = Number(planData.smart?.costTl ?? 0);
+            const smartUnserved = Number(planData.smart?.unservedKwh ?? 0);
+            const basicUnserved = Number(planData.basic?.unservedKwh ?? 0);
+
+            if (outageEnabled) {
+                return `Kesinti senaryosu aktif: Smart strateji kritik yükleri koruyarak karşılanamayan enerjiyi ${smartUnserved.toFixed(1)} kWh düzeyinde tutar (Basic: ${basicUnserved.toFixed(1)} kWh). Ek maliyet = kesinti güvencesi.`;
+            }
+            if (chargeHours.length > 0) {
+                return `Şimdi bataryayı şarj et — düşük fiyat/uygun saatler (${chargeHours.slice(0, 4).join(", ")}) batarya dolumu için öne çıkıyor.`;
+            }
+            if (dischargeHours.length > 0) {
+                return `Yüksek tüketim/fiyat saatlerinde (${dischargeHours.slice(0, 4).join(", ")}) batarya deşarjını devreye al; Smart maliyet ${smartCost.toFixed(0)} TL, Basic ${basicCost.toFixed(0)} TL.`;
+            }
+            if (smartCost > basicCost) {
+                return `Smart strateji kesinti güvencesi nedeniyle Basic'e göre +${(smartCost - basicCost).toFixed(0)} TL ek maliyet öngörüyor; mevcut plan dengeli.`;
+            }
+            return `Güneş ve şebeke dengesi izleniyor; Smart plan toplam maliyeti ${smartCost.toFixed(0)} TL olarak hesapladı.`;
+        }
+
+        function initLivePlanChart() {
+            const canvas = document.getElementById("livePlanChart");
+            if (!canvas || typeof Chart === "undefined") return;
+            const ctx = canvas.getContext("2d");
+            livePlanChart = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: "Fiyat (TL/kWh)",
+                            data: [],
+                            yAxisID: "yPriceCarbon",
+                            borderColor: "#f59e0b",
+                            backgroundColor: "rgba(245, 158, 11, 0.08)",
+                            borderWidth: 2,
+                            tension: 0.25,
+                            pointRadius: 2
+                        },
+                        {
+                            label: "Karbon (kg CO₂/kWh)",
+                            data: [],
+                            yAxisID: "yPriceCarbon",
+                            borderColor: "#a855f7",
+                            backgroundColor: "rgba(168, 85, 247, 0.08)",
+                            borderWidth: 2,
+                            borderDash: [4, 3],
+                            tension: 0.25,
+                            pointRadius: 2
+                        },
+                        {
+                            label: "Tahmini Güneş (kWh)",
+                            data: [],
+                            yAxisID: "yEnergy",
+                            borderColor: "#10b981",
+                            backgroundColor: "rgba(16, 185, 129, 0.14)",
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.25,
+                            pointRadius: 2
+                        },
+                        {
+                            label: "Batarya SOC (kWh)",
+                            data: [],
+                            yAxisID: "yEnergy",
+                            borderColor: "#14b8a6",
+                            backgroundColor: "rgba(20, 184, 166, 0.12)",
+                            borderWidth: 2.5,
+                            tension: 0.25,
+                            pointRadius: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    scales: {
+                        x: {
+                            grid: { color: "rgba(111, 148, 152, 0.25)" },
+                            ticks: { color: "#6f9498", font: { family: "monospace", size: 10 } }
+                        },
+                        yEnergy: {
+                            type: "linear",
+                            position: "left",
+                            beginAtZero: true,
+                            grid: { color: "rgba(111, 148, 152, 0.25)" },
+                            ticks: { color: "#14b8a6", font: { family: "monospace", size: 10 } }
+                        },
+                        yPriceCarbon: {
+                            type: "linear",
+                            position: "right",
+                            beginAtZero: true,
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: "#f59e0b", font: { family: "monospace", size: 10 } }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { color: "#b7d6d8", font: { family: "monospace", size: 11, weight: "bold" } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderPlanIntoLiveUI(planData, modeLabel, outageEnabled) {
+            const hours = Array.isArray(planData.hours) ? planData.hours : [];
+            const outages = Array.isArray(planData.outages) ? planData.outages : [];
+
+            document.getElementById("livePlanDateBadge").textContent =
+                `${modeLabel}: ${planData.date || "--"} • ${formatKindLabel(planData.demandProfile?.kind)}`;
+
+            const basedDays = Array.isArray(planData.demandProfile?.basedOnDays) ? planData.demandProfile.basedOnDays.join(", ") : "--";
+            document.getElementById("liveProfileMetaText").textContent =
+                `Talep profili: ${formatKindLabel(planData.demandProfile?.kind)} (Baz günler: ${basedDays})`;
+
+            document.getElementById("liveRecommendationText").textContent =
+                buildTurkishRecommendation(planData, outageEnabled);
+
+            // B4 Comparison
+            const basicCost = Number(planData.basic?.costTl ?? 0);
+            const smartCost = Number(planData.smart?.costTl ?? 0);
+            const basicCo2 = Number(planData.basic?.co2Kg ?? 0);
+            const smartCo2 = Number(planData.smart?.co2Kg ?? 0);
+            const basicUnserved = Number(planData.basic?.unservedKwh ?? 0);
+            const smartUnserved = Number(planData.smart?.unservedKwh ?? 0);
+
+            document.getElementById("cmpBasicCost").textContent = `${basicCost.toFixed(2)} TL`;
+            document.getElementById("cmpBasicCo2").textContent = `CO₂: ${basicCo2.toFixed(1)} kg`;
+            document.getElementById("cmpBasicUnserved").textContent = `Karşılanamayan: ${basicUnserved.toFixed(1)} kWh`;
+
+            document.getElementById("cmpSmartCost").textContent = `${smartCost.toFixed(2)} TL`;
+            document.getElementById("cmpSmartCo2").textContent = `CO₂: ${smartCo2.toFixed(1)} kg`;
+            document.getElementById("cmpSmartUnserved").textContent = `Karşılanamayan: ${smartUnserved.toFixed(1)} kWh`;
+
+            const costDiff = smartCost - basicCost;
+            const co2Diff = smartCo2 - basicCo2;
+            document.getElementById("cmpDeltaCost").textContent =
+                `${costDiff >= 0 ? "+" : ""}${costDiff.toFixed(2)} TL`;
+            document.getElementById("cmpDeltaCo2").textContent =
+                `CO₂ Farkı: ${co2Diff >= 0 ? "+" : ""}${co2Diff.toFixed(1)} kg`;
+            document.getElementById("cmpAssuranceNote").textContent = costDiff > 0
+                ? "Ek maliyet = kesinti güvencesi ve öncelikli yük koruması."
+                : "Smart plan bu koşulda maliyet ve güvenceyi birlikte optimize etti.";
+
+            // Outages Badges
+            const outagesBox = document.getElementById("liveOutagesBadges");
+            const outageHourSet = new Set();
+            if (outages.length === 0) {
+                outagesBox.innerHTML = `<span class="px-2 py-1 reanimation-inset border text-theme-muted">Planlı Kesinti Yok</span>`;
+            } else {
+                outagesBox.innerHTML = outages.map(o => {
+                    const s = Number(o.startHour ?? 0);
+                    const e = Number(o.endHour ?? s);
+                    for (let h = s; h <= e; h++) outageHourSet.add(h);
+                    return `<span class="px-2 py-1 border border-rose-500 bg-rose-500/15 text-rose-400">
+                        Kesinti ${String(s).padStart(2, "0")}:00-${String(e).padStart(2, "0")}:00 (${o.reason || "Kesinti"})
+                    </span>`;
+                }).join("");
+            }
+
+            // B3 Chart
+            if (livePlanChart) {
+                livePlanChart.data.labels = hours.map(h => `${String(h.hour).padStart(2, "0")}:00`);
+                livePlanChart.data.datasets[0].data = hours.map(h => Number(h.priceTlPerKwh ?? 0));
+                livePlanChart.data.datasets[1].data = hours.map(h => Number(h.carbonKgPerKwh ?? 0));
+                livePlanChart.data.datasets[2].data = hours.map(h => Number(h.solarKwh ?? 0));
+                livePlanChart.data.datasets[3].data = hours.map(h => Number(h.batterySocKwh ?? 0));
+                livePlanChart.update();
+            }
+
+            // Hourly Action & Outage Grid (0-23)
+            const actionGrid = document.getElementById("liveHourlyActionGrid");
+            actionGrid.innerHTML = hours.map(h => {
+                const act = String(h.action || "HOLD").toUpperCase();
+                const isOutage = outageHourSet.has(Number(h.hour));
+                let badgeClass = "reanimation-inset text-theme-muted";
+                if (isOutage) {
+                    badgeClass = "border-rose-500 bg-rose-500/20 text-rose-400 font-black";
+                } else if (act.includes("CHARGE")) {
+                    badgeClass = "border-teal-400 bg-teal-500/20 text-teal-300 font-black";
+                } else if (act.includes("DISCHARGE")) {
+                    badgeClass = "border-amber-400 bg-amber-500/20 text-amber-300 font-black";
+                }
+                return `
+                    <div class="p-1.5 border ${badgeClass} text-center">
+                        <div class="font-bold">${String(h.hour).padStart(2, "0")}:00</div>
+                        <div class="truncate">${isOutage ? "KESİNTİ" : act}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // B3 & B4: POST /api/live/plan
+
+        function getManualOutageRange() {
+            const enabled = document.getElementById("liveOutageToggle")?.checked;
+            if (!enabled) return null;
+            const startHour = Math.min(23, Math.max(0, parseInt(document.getElementById("liveOutageStartInput")?.value, 10) || 0));
+            const duration = Math.min(24, Math.max(1, parseInt(document.getElementById("liveOutageDurationInput")?.value, 10) || 1));
+            const endHour = Math.min(23, startHour + duration - 1);
+            return { startHour, endHour, duration };
+        }
+
+        async function fetchAndRenderLivePlan() {
+            const manualOutage = getManualOutageRange();
+            const body = manualOutage
+                ? { outage: { startHour: manualOutage.startHour, durationHours: manualOutage.duration } }
+                : {};
+
+            let planData = null;
+            try {
+                const res = await fetch(`${API_BASE}/api/live/plan`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                planData = json?.data || json;
+                if (!Array.isArray(planData?.hours)) throw new Error("Saatlik plan dizisi eksik");
+            } catch (err) {
+                planData = buildFallbackPlan(
+                    false,
+                    Boolean(manualOutage),
+                    manualOutage ? manualOutage.startHour : 18,
+                    manualOutage ? manualOutage.duration : 3
+                );
+                appendLog("INFO", `Canlı plan (/api/live/plan) yedek veriyle gösterildi: ${err.message}`);
+            }
+
+            if (typeof renderPlanIntoLiveUI === "function") {
+                renderPlanIntoLiveUI(planData, "BUGÜN PLANI", manualOutage);
+            }
+        }
+
+        window.fetchAndRenderLivePlan = fetchAndRenderLivePlan;
+        window.fetchAndRenderLiveYesterday = fetchAndRenderLiveYesterday;
+        window.refreshLiveAll = refreshLiveAll;
+
+        // B5: GET /api/live/yesterday
+        async function fetchAndRenderLiveYesterday() {
+            let yestData = null;
+            try {
+                const res = await fetch(`${API_BASE}/api/live/yesterday`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                yestData = json?.data || json;
+                if (!Array.isArray(yestData?.hours)) throw new Error("Dün verisi eksik");
+            } catch (err) {
+                yestData = buildFallbackPlan(true, false);
+                appendLog("INFO", `Dün verisi (/api/live/yesterday) yedek veriyle gösterildi: ${err.message}`);
+            }
+
+            renderPlanIntoLiveUI(yestData, "DÜN (GERÇEKLEŞEN)", false);
+        }
+
+        // ==================== EXISTING HISTORICAL LOGIC ====================
         function populateOutageHours() {
             const sel = document.getElementById("outageStartHourInput");
             if (!sel) return;
@@ -439,10 +1226,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    interaction: {
-                        mode: "index",
-                        intersect: false
-                    },
+                    interaction: { mode: "index", intersect: false },
                     scales: {
                         x: {
                             grid: { color: "rgba(74, 84, 56, 0.4)" },
@@ -457,10 +1241,7 @@
                     plugins: {
                         legend: {
                             display: true,
-                            labels: {
-                                color: "#c2cbaf",
-                                font: { family: "monospace", size: 11, weight: "bold" }
-                            }
+                            labels: { color: "#c2cbaf", font: { family: "monospace", size: 11, weight: "bold" } }
                         }
                     }
                 }
@@ -495,7 +1276,7 @@
             document.getElementById("batteryDisplay").innerText = ((currentBatterySocKwh / batteryCapacityKwh) * 100).toFixed(1);
             document.getElementById("batterySubtext").innerText = `CAPACITY: ${currentBatterySocKwh.toFixed(1)} / ${batteryCapacityKwh.toFixed(0)} kWh`;
             document.getElementById("hourlyDecisionSummary").innerText =
-                "Telemetri akışı sıfırlandı. 00:00 saatinden itibaren adım adım veya otomatik akış başlatabilirsiniz.";
+                "Simülasyon başlatıldığında seçili stratejiye göre saatlik kaynak dağılımı (Solar / Batarya / Şebeke) burada özetlenecek.";
             document.getElementById("badgeSolarPct").innerText = "0%";
             document.getElementById("badgeBatteryPct").innerText = "0%";
             document.getElementById("badgeGridPct").innerText = "0%";
@@ -559,7 +1340,7 @@
                     appendLog("INFO", `Varsayılan batarya kapasitesi alındı: ${batteryCapacityKwh} kWh (SOC: ${currentBatterySocKwh} kWh).`);
                 }
             } catch (e) {
-                // Backend erişilemezse 2000 / 1000 varsayılanlarıyla devam et
+                // Backend offline ise varsayılanlarla devam et
             }
         }
 
@@ -630,10 +1411,7 @@
 
             document.getElementById("customNameInput").value = "";
             renderCustomStrategies("CUSTOM:" + strategyObj.id);
-            appendLog(
-                "SUCCESS",
-                `Özel strateji kaydedildi: ${strategyObj.name} (Reserve: %${minimumReservePercent}, HighPrice: ${highPriceThreshold}, Prep: ${outagePreparationHours}h, OutageStart: ${strategyObj.config.outageStartHour >= 0 ? strategyObj.config.outageStartHour + ":00" : "NONE"}, Crit: [${criticalBuildings.join(",")}])`
-            );
+            appendLog("SUCCESS", `Özel strateji kaydedildi: ${strategyObj.name}`);
         };
 
         window.deleteSelectedCustomStrategy = function () {
@@ -739,7 +1517,7 @@
             return hour >= startPrep || hour <= cfg.outageStartHour;
         }
 
-        function runCustomStrategyFallback(custom, env, hour) {
+        function runCustomStrategyEngine(custom, env, hour) {
             const cfg = custom.config;
             const notes = [];
             const maxCap = env.battery.maxCapacityKWh;
@@ -806,6 +1584,8 @@
                     isShedded: unserved > 0.01
                 };
             });
+
+            currentBatterySocKwh = currentSoc;
 
             return {
                 timestamp: env.timestamp,
@@ -952,17 +1732,29 @@
                     buildings
                 };
 
-                const strategy = custom ? "CUSTOM" : document.getElementById("strategySelect").value;
-                const displayLabel = custom ? `CUSTOM // ${custom.name}` : strategy;
-                const payload = {
-                    strategy,
-                    environment: env,
-                    ...(custom ? { customStrategyConfig: custom.config } : {})
-                };
+                if (custom) {
+                    const decision = runCustomStrategyEngine(custom, env, hour);
+                    if (!opts.silentStepLog) {
+                        appendLog("SUCCESS", `[${dateStr} ${String(hour).padStart(2, "0")}:00] Custom strateji hesaplandı: ${custom.name}`);
+                        decision.notes.forEach(n => appendLog("INFO", n));
+                    }
+                    updateUIFromDecision(decision, `CUSTOM // ${custom.name}`, dateStr, hour, opts);
+                    advanceSimulationClock(dateStr, hour);
 
-                if (!opts.silentStepLog) {
-                    appendLog("INFO", `POST /api/energy/simulate-step [${displayLabel}] gönderiliyor...`);
+                    try {
+                        await fetch(`${API_BASE}/api/energy/simulate-step`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ strategy: "SMART", environment: env })
+                        });
+                    } catch (e) {
+                        // Backend offline ise sessiz devam et
+                    }
+                    return;
                 }
+
+                const strategy = document.getElementById("strategySelect").value;
+                const payload = { strategy, environment: env };
 
                 try {
                     const response = await fetch(`${API_BASE}/api/energy/simulate-step`, {
@@ -971,7 +1763,7 @@
                         body: JSON.stringify(payload)
                     });
                     const json = await response.json();
-                    if (!response.ok || !json.success || !json.data) {
+                    if (!response.ok || !json.success) {
                         throw new Error(json.message || "Simülasyon isteği başarısız.");
                     }
                     const decision = json.data;
@@ -979,27 +1771,16 @@
                         currentBatterySocKwh = decision.finalBatteryCapacityKWh;
                     }
                     if (!opts.silentStepLog) {
-                        appendLog("SUCCESS", `[${dateStr} ${String(hour).padStart(2, "0")}:00] Java Engine adımı tamamlandı [${displayLabel}] (DB: ${json.persisted ? "OK" : "OFFLINE"}).`);
+                        appendLog("SUCCESS", `[${dateStr} ${String(hour).padStart(2, "0")}:00] Adım tamamlandı [${strategy}] (DB: ${json.persisted ? "OK" : "OFFLINE"}).`);
                         if (Array.isArray(decision.notes)) {
                             decision.notes.forEach(note => appendLog("INFO", note));
                         }
                     }
-                    updateUIFromDecision(decision, displayLabel, dateStr, hour, opts);
+                    updateUIFromDecision(decision, strategy, dateStr, hour, opts);
                     advanceSimulationClock(dateStr, hour);
                 } catch (err) {
-                    if (custom) {
-                        const fallbackDecision = runCustomStrategyFallback(custom, env, hour);
-                        currentBatterySocKwh = fallbackDecision.finalBatteryCapacityKWh;
-                        if (!opts.silentStepLog) {
-                            appendLog("INFO", `Backend CUSTOM yanıtı alınamadı (${err.message}); yerel yedek motorla hesaplandı.`);
-                            fallbackDecision.notes.forEach(n => appendLog("INFO", n));
-                        }
-                        updateUIFromDecision(fallbackDecision, displayLabel, dateStr, hour, opts);
-                        advanceSimulationClock(dateStr, hour);
-                    } else {
-                        stopAutoPlay();
-                        appendLog("ERROR", "İstek hatası: " + err.message);
-                    }
+                    stopAutoPlay();
+                    appendLog("ERROR", "İstek hatası: " + err.message);
                 }
             } finally {
                 isStepRunning = false;
@@ -1007,70 +1788,10 @@
         };
 
         window.runComparisonScenario = async function () {
-            const custom = getActiveCustomStrategy();
             const isGridAvailable = document.getElementById("gridAvailableSelect").value === "true";
             const gridElectricityPrice = parseFloat(document.getElementById("priceInput").value) || 2.2;
-            const dateStr = document.getElementById("simDateInput").value || "2017-07-12";
-            const criticalBuildings = getSelectedCriticalBuildings();
+            const custom = getActiveCustomStrategy();
             const outageHour = custom && custom.config.outageStartHour >= 0 ? custom.config.outageStartHour : 18;
-
-            if (custom) {
-                const payload = {
-                    date: dateStr,
-                    source: "real",
-                    batteryCapacityKwh: batteryCapacityKwh,
-                    initialBatterySocKwh: currentBatterySocKwh,
-                    criticalBuildings,
-                    scenarioConditions: isGridAvailable ? [] : [
-                        {
-                            type: "GRID_OUTAGE",
-                            startHour: outageHour,
-                            endHour: Math.min(23, outageHour + 2)
-                        }
-                    ],
-                    customStrategyConfig: custom.config
-                };
-
-                appendLog("INFO", `POST /api/simulation/run [CUSTOM // ${custom.name}] başlatıldı...`);
-                try {
-                    const response = await fetch(`${API_BASE}/api/simulation/run`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload)
-                    });
-                    const json = await response.json();
-                    if (!response.ok || !json.success || !json.result?.custom) {
-                        throw new Error(json.message || "Java Custom 24 saatlik simülasyonu başarısız.");
-                    }
-
-                    const box = document.getElementById("scenarioReportBox");
-                    box.classList.remove("hidden");
-
-                    box.innerHTML = `
-                        <p class="font-black text-theme-accent uppercase mb-2">JAVA 24H STRATEGY COMPARISON (${dateStr} // ${custom.name})</p>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-                            ${["basic", "smart", "custom"].map(key => {
-                                const s = json.result[key].summary;
-                                const label = key === "custom" ? `CUSTOM (${custom.name})` : `${key.toUpperCase()} STRATEGY`;
-                                return `
-                                    <div class="border border-slate-500/40 p-2.5">
-                                        <p class="font-black text-theme-accent">${label}</p>
-                                        <p class="mt-1">Total Cost: <span class="text-theme-primary font-bold">${Number(s.totalCost).toFixed(2)}</span></p>
-                                        <p>Grid Usage: <span class="text-theme-primary font-bold">${Number(s.gridUsageKwh).toFixed(2)} kWh</span></p>
-                                        <p>Battery Usage: <span class="text-theme-primary font-bold">${Number(s.batteryUsageKwh).toFixed(2)} kWh</span></p>
-                                        <p>Unserved: <span class="text-theme-primary font-bold">${Number(s.unservedEnergyKwh).toFixed(2)} kWh</span></p>
-                                    </div>
-                                `;
-                            }).join("")}
-                        </div>
-                    `;
-
-                    appendLog("SUCCESS", `Java Engine 24 saatlik BASIC / SMART / CUSTOM (${custom.name}) raporu tamamlandı.`);
-                } catch (err) {
-                    appendLog("ERROR", "Custom 24H rapor hatası: " + err.message);
-                }
-                return;
-            }
 
             const payload = {
                 scenarioName: "24-Saatlik Kampüs Kesinti ve Fiyat Arbitrajı",
@@ -1214,6 +1935,17 @@
                 telemetryChart.data.datasets[0].borderColor = lineColor;
                 telemetryChart.data.datasets[0].pointBackgroundColor = lineColor;
                 telemetryChart.update();
+            }
+
+            if (livePlanChart) {
+                const lGrid = isLightMode ? "rgba(70, 110, 114, 0.25)" : "rgba(111, 148, 152, 0.25)";
+                const lTick = isLightMode ? "#466e72" : "#6f9498";
+                const lLegend = isLightMode ? "#0d2224" : "#b7d6d8";
+                livePlanChart.options.scales.x.grid.color = lGrid;
+                livePlanChart.options.scales.yEnergy.grid.color = lGrid;
+                livePlanChart.options.scales.x.ticks.color = lTick;
+                livePlanChart.options.plugins.legend.labels.color = lLegend;
+                livePlanChart.update();
             }
         };
 
