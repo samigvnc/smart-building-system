@@ -209,7 +209,7 @@ export class LivePlanService {
     const { summary, hourlyResults } = strategy;
     return {
       costTl: round(summary.totalCost),
-      co2Kg: round(sum(hourlyResults.map((h) => h.gridToLoadKwh * carbon[h.hour]!))),
+      co2Kg: round(sum(hourlyResults.map((h) => (h.gridToLoadKwh + (h.gridToBatteryKwh ?? 0)) * carbon[h.hour]!))),
       gridKwh: round(summary.gridUsageKwh),
       solarUsedKwh: round(summary.solarUsageKwh),
       batteryUsedKwh: round(summary.batteryUsageKwh),
@@ -268,6 +268,7 @@ export class LivePlanService {
         minimumReservePercent: smartConfig.minimumReservePercent,
         highPriceThreshold: smartConfig.highPriceThreshold,
         outageLookAheadHours: smartConfig.outageLookAheadHours,
+        gridChargingEnabled: true,
       },
       hourlyInputs,
     };
@@ -279,7 +280,13 @@ export class LivePlanService {
     const { basic, smart } = response.result;
 
     const hours = smart.hourlyResults.map((h) => {
-      const action = h.solarToBatteryKwh > 0.01 ? 'CHARGE' : h.batteryToLoadKwh > 0.01 ? 'DISCHARGE' : 'HOLD';
+      const action = (h.gridToBatteryKwh ?? 0) > 0.01
+        ? 'CHARGE_GRID'
+        : h.solarToBatteryKwh > 0.01
+          ? 'CHARGE'
+          : h.batteryToLoadKwh > 0.01
+            ? 'DISCHARGE'
+            : 'HOLD';
       return {
         hour: h.hour,
         priceTlPerKwh: round(inputs.prices[h.hour]!, 4),
@@ -292,7 +299,8 @@ export class LivePlanService {
         demandKwh: round(h.demandKwh),
         batterySocKwh: round(h.batterySocEndKwh),
         basicGridKwh: round(basic.hourlyResults[h.hour]!.gridToLoadKwh),
-        smartGridKwh: round(h.gridToLoadKwh),
+        smartGridKwh: round(h.gridToLoadKwh + (h.gridToBatteryKwh ?? 0)),
+        gridToBatteryKwh: round(h.gridToBatteryKwh ?? 0),
         action,
       };
     });

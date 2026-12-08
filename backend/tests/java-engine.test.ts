@@ -108,3 +108,47 @@ describe('Java simülasyon motoru entegrasyonu', () => {
     assert.strictEqual(response.result.smart.summary.unservedEnergyKwh, 230);
   });
 });
+it('Smart grid charging works through the Java bridge', async () => {
+  const request = await devRequest();
+
+  const response = await engine.run({
+    ...request,
+    batteryCapacityKwh: 1000,
+    initialBatterySocKwh: 250,
+    smartStrategyConfig: {
+      minimumReservePercent: 25,
+      highPriceThreshold: 3,
+      outageLookAheadHours: 3,
+      gridChargingEnabled: true
+    },
+    hourlyInputs: Array.from({ length: 24 }, (_, hour) => ({
+      hour,
+      demandKwh: hour === 18 ? 500 : 100,
+      buildingLoads: [{
+        buildingType: BuildingType.LABORATORY,
+        critical: true,
+        demandKwh: hour === 18 ? 500 : 100
+      }],
+      solarGenerationKwh: 0,
+      gridAvailable: true,
+      batteryAvailable: true,
+      gridPricePerKwh: hour < 6 ? 1 : hour < 18 ? 2 : 4
+    }))
+  });
+
+  assert.strictEqual(response.status, 'OK', response.errorMessage);
+
+  const smart = response.result!.smart;
+
+  assert.strictEqual(smart.hourlyResults[0]!.gridToBatteryKwh, 750);
+  assert.strictEqual(smart.hourlyResults[0]!.cost, 850);
+  assert.strictEqual(smart.hourlyResults[18]!.batteryToLoadKwh, 500);
+  assert.strictEqual(smart.hourlyResults[18]!.gridToLoadKwh, 0);
+  assert.strictEqual(response.result!.basic.hourlyResults[0]!.gridToBatteryKwh, 0);
+
+  const totalGrid = smart.hourlyResults.reduce(
+    (sum, h) => sum + h.gridToLoadKwh + (h.gridToBatteryKwh ?? 0), 0
+  );
+
+  assert.ok(Math.abs(smart.summary.gridUsageKwh - totalGrid) < 0.0001);
+});

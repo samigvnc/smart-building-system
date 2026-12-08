@@ -38,6 +38,7 @@ export const scenarioConditionSchema = z
     minimumReservePercent: z.number().min(0).max(100).default(ENV.STRATEGY_DEFAULTS.BATTERY_MIN_RESERVE_PERCENT),
     highPriceThreshold: z.number().finite().min(0).default(ENV.SIMULATION.HIGH_PRICE_THRESHOLD),
     outageLookAheadHours: z.number().int().min(0).max(24).default(ENV.SIMULATION.OUTAGE_LOOKAHEAD_HOURS),
+    gridChargingEnabled: z.boolean().optional(),
   });
   
   export const customStrategyConfigSchema = z.object({
@@ -104,6 +105,7 @@ export const hourlyResultSchema = z.object({
   solarToBatteryKwh: z.number(),
   batteryToLoadKwh: z.number(),
   gridToLoadKwh: z.number(),
+  gridToBatteryKwh: z.number().min(0).default(0),
   unservedEnergyKwh: z.number(),
   curtailedSolarKwh: z.number(),
   batterySocEndKwh: z.number(),

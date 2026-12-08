@@ -47,7 +47,8 @@ Alan adları Java record'larıyla **birebir** aynıdır (Jackson varsayılan cam
   "smartStrategyConfig": {
     "minimumReservePercent": 25,
     "highPriceThreshold": 2.5,
-    "outageLookAheadHours": 3
+    "outageLookAheadHours": 3,
+    "gridChargingEnabled": false
   },
   "hourlyInputs": [
     {
@@ -96,7 +97,7 @@ StrategyComparisonResult r = simulationService.run(request, () -> hourlyInputs);
                             "solarUsageKwh": 0, "batteryUsageKwh": 0, "unservedEnergyKwh": 0,
                             "renewableUtilizationPercent": 0, "finalBatterySocKwh": 0 },
                "hourlyResults": [ { "hour": 0, "demandKwh": 0, "solarAvailableKwh": 0, "solarToLoadKwh": 0,
-                                    "solarToBatteryKwh": 0, "batteryToLoadKwh": 0, "gridToLoadKwh": 0,
+                                    "solarToBatteryKwh": 0, "batteryToLoadKwh": 0, "gridToLoadKwh": 0, "gridToBatteryKwh": 0,
                                     "unservedEnergyKwh": 0, "curtailedSolarKwh": 0, "batterySocEndKwh": 0,
                                     "cost": 0,
                                     "buildingResults": [ { "buildingType": "LABORATORY", "critical": true,
