@@ -30,6 +30,7 @@ export interface SmartStrategyConfig {
   minimumReservePercent: number;
   highPriceThreshold: number;
   outageLookAheadHours: number;
+  gridChargingEnabled?: boolean;
 }
 
 export interface CustomStrategyConfig {
@@ -87,6 +88,7 @@ export interface HourlyResult {
   solarToBatteryKwh: number;
   batteryToLoadKwh: number;
   gridToLoadKwh: number;
+  gridToBatteryKwh?: number;
   unservedEnergyKwh: number;
   curtailedSolarKwh: number;
   batterySocEndKwh: number;

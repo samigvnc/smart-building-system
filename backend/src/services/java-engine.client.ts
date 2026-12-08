@@ -22,7 +22,7 @@ export function encodeEngineRequest(request: SimulationEngineRequest): string {
   const lines = [
     `task ${request.taskId}`,
     `battery ${request.batteryCapacityKwh} ${request.initialBatterySocKwh}`,
-    `smart ${smart.minimumReservePercent} ${smart.highPriceThreshold} ${smart.outageLookAheadHours}`,
+    `smart ${smart.minimumReservePercent} ${smart.highPriceThreshold} ${smart.outageLookAheadHours} ${smart.gridChargingEnabled ?? false}`,
     ...request.criticalBuildings.map((type) => `critical ${type}`),
     ...request.scenarioConditions.map((c) => `scenario ${c.type} ${c.startHour} ${c.endHour} ${c.factor}`),
   ];
@@ -71,7 +71,7 @@ export function encodeStepRequest(request: EngineStepRequest): string {
     `task ${request.taskId}`,
     `step ${request.strategy}`,
     `battery ${request.batteryCapacityKwh} ${request.batterySocKwh}`,
-    `smart ${smart.minimumReservePercent} ${smart.highPriceThreshold} ${smart.outageLookAheadHours}`,
+    `smart ${smart.minimumReservePercent} ${smart.highPriceThreshold} ${smart.outageLookAheadHours} ${smart.gridChargingEnabled ?? false}`,
     ...(custom ? [
       `custom ${custom.minimumReservePercent} ${custom.highPriceThreshold} ${custom.outagePreparationHours} ${custom.useBatteryForHighPrice} ${custom.prioritizeCriticalBuildings}`
     ] : []),

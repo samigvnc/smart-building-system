@@ -10,6 +10,7 @@ public record HourlyResult(
         double solarToBatteryKwh,
         double batteryToLoadKwh,
         double gridToLoadKwh,
+        double gridToBatteryKwh,
         double unservedEnergyKwh,
         double curtailedSolarKwh,
         double batterySocEndKwh,
@@ -18,9 +19,10 @@ public record HourlyResult(
 ) {
 
     public HourlyResult {
-
         if (buildingResults == null) {
-            throw new IllegalArgumentException("Building results cannot be null.");
+            throw new IllegalArgumentException(
+                "Building results cannot be null."
+            );
         }
 
         buildingResults = List.copyOf(buildingResults);
@@ -37,21 +39,53 @@ public record HourlyResult(
             double unservedEnergyKwh,
             double curtailedSolarKwh,
             double batterySocEndKwh,
+            double cost,
+            List<BuildingEnergyResult> buildingResults
+    ) {
+        this(
+            hour,
+            demandKwh,
+            solarAvailableKwh,
+            solarToLoadKwh,
+            solarToBatteryKwh,
+            batteryToLoadKwh,
+            gridToLoadKwh,
+            0.0,
+            unservedEnergyKwh,
+            curtailedSolarKwh,
+            batterySocEndKwh,
+            cost,
+            buildingResults
+        );
+    }
+
+    public HourlyResult(
+            int hour,
+            double demandKwh,
+            double solarAvailableKwh,
+            double solarToLoadKwh,
+            double solarToBatteryKwh,
+            double batteryToLoadKwh,
+            double gridToLoadKwh,
+            double unservedEnergyKwh,
+            double curtailedSolarKwh,
+            double batterySocEndKwh,
             double cost
     ) {
         this(
-                hour,
-                demandKwh,
-                solarAvailableKwh,
-                solarToLoadKwh,
-                solarToBatteryKwh,
-                batteryToLoadKwh,
-                gridToLoadKwh,
-                unservedEnergyKwh,
-                curtailedSolarKwh,
-                batterySocEndKwh,
-                cost,
-                List.of()
+            hour,
+            demandKwh,
+            solarAvailableKwh,
+            solarToLoadKwh,
+            solarToBatteryKwh,
+            batteryToLoadKwh,
+            gridToLoadKwh,
+            0.0,
+            unservedEnergyKwh,
+            curtailedSolarKwh,
+            batterySocEndKwh,
+            cost,
+            List.of()
         );
     }
 }

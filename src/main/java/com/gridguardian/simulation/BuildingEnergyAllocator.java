@@ -31,7 +31,7 @@ public class BuildingEnergyAllocator {
             double served = totalDemand == 0.0
                     ? 0.0
                     : energyToDistribute * load.demandKwh() / totalDemand;
-
+                    served = Math.max(0.0, Math.min(load.demandKwh(), served));
             results.add(
                     new BuildingEnergyResult(
                             load.buildingType(),
@@ -93,7 +93,7 @@ public class BuildingEnergyAllocator {
                             load.buildingType(),
                             0.0
                     );
-
+                    served = Math.max(0.0, Math.min(load.demandKwh(), served));
             results.add(
                     new BuildingEnergyResult(
                             load.buildingType(),

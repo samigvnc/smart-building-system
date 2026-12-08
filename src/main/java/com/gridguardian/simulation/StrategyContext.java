@@ -4,8 +4,16 @@ import java.util.List;
 
 public record StrategyContext(
         HourlyInput input,
-        List<ScenarioCondition> conditions
+        List<ScenarioCondition> conditions,
+        List<HourlyInput> dailyInputs
 ) {
+
+    public StrategyContext(
+            HourlyInput input,
+            List<ScenarioCondition> conditions
+    ) {
+        this(input, conditions, List.of());
+    }
 
     public StrategyContext {
         if (input == null) {
@@ -17,6 +25,7 @@ public record StrategyContext(
         }
 
         conditions = List.copyOf(conditions);
+        dailyInputs = List.copyOf(dailyInputs);
     }
 
     public boolean hasGridOutageStartingWithin(int hours) {

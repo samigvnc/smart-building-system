@@ -7,6 +7,7 @@ public class SmartStrategy implements EnergyManagementStrategy {
     private final double minimumReservePercent;
     private final double highPriceThreshold;
     private final int outageLookAheadHours;
+    private final boolean gridChargingEnabled;
 
     private final BuildingEnergyAllocator allocator =
             new BuildingEnergyAllocator();
@@ -33,6 +34,9 @@ public class SmartStrategy implements EnergyManagementStrategy {
 
         this.outageLookAheadHours =
                 config.outageLookAheadHours();
+
+        this.gridChargingEnabled =
+                config.gridChargingEnabled();
     }
 
     public SmartStrategy(
@@ -139,8 +143,23 @@ public class SmartStrategy implements EnergyManagementStrategy {
         double unservedEnergy =
                 remainingDemand;
 
+        double gridToBattery = 0.0;
+
+        if (gridChargingEnabled
+                && input.gridAvailable()
+                && input.batteryAvailable()
+                && batteryToLoad == 0.0
+                && isCheapHour(context)) {
+
+            double target = gridChargeTarget(context, battery);
+
+            gridToBattery = battery.charge(
+                    Math.max(0.0, target - battery.getSocKwh())
+            );
+        }
+
         double cost =
-                gridToLoad
+                (gridToLoad + gridToBattery)
                         * input.gridPricePerKwh();
 
         double servedEnergy =
@@ -170,11 +189,71 @@ public class SmartStrategy implements EnergyManagementStrategy {
                 solarToBattery,
                 batteryToLoad,
                 gridToLoad,
+                gridToBattery,
                 unservedEnergy,
                 curtailedSolar,
                 battery.getSocKwh(),
                 cost,
                 buildingResults
         );
+    }
+
+    private boolean isCheapHour(StrategyContext context) {
+        if (context.dailyInputs().isEmpty()) {
+            return false;
+        }
+
+        double[] prices = context.dailyInputs().stream()
+                .mapToDouble(HourlyInput::gridPricePerKwh)
+                .sorted()
+                .toArray();
+
+        double index = (prices.length - 1) * 0.25;
+        int lower = (int) Math.floor(index);
+        int upper = (int) Math.ceil(index);
+
+        double cheapThreshold = prices[lower]
+                + (prices[upper] - prices[lower]) * (index - lower);
+
+        double price = context.input().gridPricePerKwh();
+
+        return price <= cheapThreshold
+                && price < highPriceThreshold;
+    }
+
+    private double gridChargeTarget(
+            StrategyContext context,
+            Battery battery
+    ) {
+        double expectedSolarSurplus = 0.0;
+
+        for (HourlyInput future : context.dailyInputs()) {
+            if (future.hour() <= context.input().hour()
+                    || !future.batteryAvailable()) {
+                continue;
+            }
+
+            double remainingDemand = Math.max(
+                    0.0,
+                    future.demandKwh() - future.solarGenerationKwh()
+            );
+
+            if (remainingDemand > 0
+                    && (!future.gridAvailable()
+                    || future.gridPricePerKwh() >= highPriceThreshold)) {
+
+                return Math.max(
+                        0.0,
+                        battery.getCapacityKwh() - expectedSolarSurplus
+                );
+            }
+
+            expectedSolarSurplus += Math.max(
+                    0.0,
+                    future.solarGenerationKwh() - future.demandKwh()
+            );
+        }
+
+        return 0.0;
     }
 }

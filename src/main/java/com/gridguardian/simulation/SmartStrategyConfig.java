@@ -3,8 +3,18 @@ package com.gridguardian.simulation;
 public record SmartStrategyConfig(
         double minimumReservePercent,
         double highPriceThreshold,
-        int outageLookAheadHours
+        int outageLookAheadHours,
+        boolean gridChargingEnabled
 ) {
+
+    public SmartStrategyConfig(
+            double minimumReservePercent,
+            double highPriceThreshold,
+            int outageLookAheadHours
+    ) {
+        this(minimumReservePercent, highPriceThreshold,
+                outageLookAheadHours, false);
+    }
 
     public SmartStrategyConfig {
 

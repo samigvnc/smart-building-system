@@ -94,7 +94,8 @@ public final class BackendEngineBridge {
                     case "smart" -> smartConfig = new SmartStrategyConfig(
                             Double.parseDouble(p[1]),
                             Double.parseDouble(p[2]),
-                            Integer.parseInt(p[3]));
+                            Integer.parseInt(p[3]),
+                            p.length > 4 && Boolean.parseBoolean(p[4]));
                             case "custom" -> customConfig = new CustomStrategyConfig(
                                 Double.parseDouble(p[1]),
                                 Double.parseDouble(p[2]),

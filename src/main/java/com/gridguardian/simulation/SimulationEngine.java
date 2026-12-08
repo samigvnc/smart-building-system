@@ -50,15 +50,17 @@ public class SimulationEngine {
 
         List<HourlyResult> results = new ArrayList<>();
 
-        for (HourlyInput input : hourlyInputs) {
+        List<HourlyInput> processedInputs = hourlyInputs.stream()
+                .map(input -> scenarioProcessor.apply(input, conditions))
+                .toList();
 
-            HourlyInput processedInput =
-                    scenarioProcessor.apply(input, conditions);
+        for (HourlyInput processedInput : processedInputs) {
 
             StrategyContext context =
         new StrategyContext(
                 processedInput,
-                conditions
+                conditions,
+                processedInputs
         );
 
 HourlyResult result =
