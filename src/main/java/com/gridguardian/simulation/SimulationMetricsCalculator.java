@@ -22,7 +22,8 @@ public class SimulationMetricsCalculator {
 
         for (HourlyResult result : results) {
             totalCost += result.cost();
-            gridUsage += result.gridToLoadKwh();
+            gridUsage += result.gridToLoadKwh()
+                    + result.gridToBatteryKwh();
 
             solarUsage +=
                     result.solarToLoadKwh()
