@@ -10,6 +10,7 @@ import { DayValues } from '../repositories/simulation-data.repository';
 import { BuildingType } from '../types/energy.types';
 import {
   BuildingLoad,
+  CustomStrategyConfig,
   HourlyInput,
   ScenarioCondition,
   SimulationEngineRequest,
@@ -37,6 +38,7 @@ export interface LivePlanOptions {
   initialSocPercent?: number;
   /** Elle eklenen kesinti senaryosu ("ya kesinti olsaydı"). EPİAŞ kesintilerine eklenir. */
   outage?: { startHour: number; durationHours: number };
+  customStrategyConfig?: CustomStrategyConfig;
   now?: Date;
 }
 
@@ -257,7 +259,16 @@ export class LivePlanService {
 
     const capacity = options.batteryCapacityKwh ?? this.config.batteryCapacityKwh;
     const socPercent = options.initialSocPercent ?? 50;
+    const customConfig: CustomStrategyConfig = options.customStrategyConfig ?? {
+      minimumReservePercent: 25,
+      highPriceThreshold: 2.5,
+      outagePreparationHours: 3,
+      useBatteryForHighPrice: true,
+      prioritizeCriticalBuildings: true,
+    };
+
     const request: SimulationEngineRequest = {
+      customStrategyConfig: customConfig,
       taskId: randomUUID(),
       requestedAt: now.toISOString(),
       batteryCapacityKwh: capacity,
@@ -277,7 +288,11 @@ export class LivePlanService {
     if (response.status === 'ERROR' || !response.result) {
       throw new AppError(`Core Engine simülasyonu reddetti: ${response.errorMessage ?? 'sonuç yok'}`, 422);
     }
-    const { basic, smart } = response.result;
+    const { basic, smart, custom } = response.result;
+
+    if (!custom) {
+      throw new AppError('Custom strateji sonucu bulunamadi.', 502);
+    }
 
     const hours = smart.hourlyResults.map((h) => {
       const action = (h.gridToBatteryKwh ?? 0) > 0.01
@@ -337,6 +352,29 @@ export class LivePlanService {
       hours,
       basic: basicM,
       smart: smartM,
+      custom: {
+        ...this.metrics(custom, inputs.carbon),
+        config: customConfig,
+        hours: custom.hourlyResults.map((h) => ({
+          hour: h.hour,
+          priceTlPerKwh: round(inputs.prices[h.hour]!, 4),
+          carbonKgPerKwh: round(inputs.carbon[h.hour]!, 4),
+          solarKwh: round(h.solarAvailableKwh),
+          demandKwh: round(h.demandKwh),
+          batterySocKwh: round(h.batterySocEndKwh),
+          customGridKwh: round(h.gridToLoadKwh + (h.gridToBatteryKwh ?? 0)),
+          gridToBatteryKwh: round(h.gridToBatteryKwh ?? 0),
+          unservedKwh: round(h.unservedEnergyKwh),
+          buildingResults: h.buildingResults,
+          action: (h.gridToBatteryKwh ?? 0) > 0.01
+            ? 'CHARGE_GRID'
+            : h.solarToBatteryKwh > 0.01
+              ? 'CHARGE'
+              : h.batteryToLoadKwh > 0.01
+                ? 'DISCHARGE'
+                : 'HOLD',
+        })),
+      },
       savings: {
         costTl: round(basicM.costTl - smartM.costTl),
         co2Kg: round(basicM.co2Kg - smartM.co2Kg),
