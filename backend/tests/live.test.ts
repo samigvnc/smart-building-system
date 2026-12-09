@@ -330,6 +330,47 @@ describe('Canlı plan (gerçek Java motoruyla)', () => {
     assert.deepStrictEqual(manual.outages.map((o) => [o.source, o.startHour, o.endHour]), [['manual', 10, 11]]);
   });
 
+  it('Custom strategy uses Java and respects critical building priority', async () => {
+    const repo = await filled(23);
+    const options = {
+      date: DATE,
+      now: new Date(hourInstant(DATE, 14).getTime()),
+      batteryCapacityKwh: 10,
+      initialSocPercent: 50,
+      outage: { startHour: 0, durationHours: 2 },
+      customStrategyConfig: {
+        minimumReservePercent: 25,
+        highPriceThreshold: 2.5,
+        outagePreparationHours: 3,
+        useBatteryForHighPrice: true,
+        prioritizeCriticalBuildings: true,
+      },
+    };
+
+    const prioritized = await service(repo).plan(options);
+
+    const proportional = await service(repo).plan({
+      ...options,
+      customStrategyConfig: {
+        ...options.customStrategyConfig,
+        prioritizeCriticalBuildings: false,
+      },
+    });
+
+    assert.strictEqual(prioritized.custom.hours.length, 24);
+    assert.strictEqual(prioritized.custom.hours[0]!.customGridKwh, 0);
+
+    const critical = prioritized.custom.hours[0]!.buildingResults.find(
+      (b) => b.buildingType === BuildingType.LABORATORY
+    )!;
+
+    const normal = proportional.custom.hours[0]!.buildingResults.find(
+      (b) => b.buildingType === BuildingType.LABORATORY
+    )!;
+
+    assert.ok(critical.servedEnergyKwh > normal.servedEnergyKwh);
+  });
+
   it('durum kartları şu anki saati ve en son yayınlanmış karışımı verir', async () => {
     const now = new Date(hourInstant(DATE, 14).getTime() + 60000);
     const repo = await filled(12);
