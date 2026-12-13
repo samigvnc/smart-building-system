@@ -50,6 +50,12 @@ export const scenarioConditionSchema = z
   });
 
 /** POST /api/simulation/run gövdesi. Verilmeyen alanlar ortak varsayılanlardan (ENV) gelir. */
+export const batteryConfigSchema = z.object({
+  maxChargePowerKw: z.number().finite().positive(),
+  maxDischargePowerKw: z.number().finite().positive(),
+  chargeEfficiency: z.number().gt(0).max(1),
+  dischargeEfficiency: z.number().gt(0).max(1),
+});
 export const simulationRunSchema = z
   .object({
     batteryCapacityKwh: z.number().finite().positive().default(ENV.STRATEGY_DEFAULTS.BATTERY_MAX_CAPACITY_KWH),
@@ -58,6 +64,7 @@ export const simulationRunSchema = z
     scenarioConditions: z.array(scenarioConditionSchema).max(50).default([]),
     smartStrategyConfig: smartStrategyConfigSchema.default({}),
     customStrategyConfig: customStrategyConfigSchema.optional(),
+    batteryConfig: batteryConfigSchema.optional(),
     date: dateSchema.optional(),
     source: z.string().min(1).max(50).optional(),
   })
@@ -110,6 +117,7 @@ export const hourlyResultSchema = z.object({
   curtailedSolarKwh: z.number(),
   batterySocEndKwh: z.number(),
   cost: z.number(),
+  batteryLossKwh: z.number().min(0).default(0),
   buildingResults: z.array(buildingResultSchema),
 });
 
@@ -122,6 +130,7 @@ const summarySchema = z.object({
   unservedEnergyKwh: z.number(),
   renewableUtilizationPercent: z.number(),
   finalBatterySocKwh: z.number(),
+  totalBatteryLossKwh: z.number().min(0).default(0),
 });
 
 const strategyResultSchema = z.object({

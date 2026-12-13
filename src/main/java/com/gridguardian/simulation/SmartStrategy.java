@@ -119,10 +119,10 @@ public class SmartStrategy implements EnergyManagementStrategy {
 
                     batteryToLoad =
                             battery.discharge(
-                                    Math.min(
-                                            remainingDemand,
-                                            availableAboveReserve
-                                    )
+                                Math.min(
+                                        remainingDemand,
+                                        availableAboveReserve * battery.getDischargeEfficiency()
+                                )
                             );
                 }
             }
@@ -154,8 +154,9 @@ public class SmartStrategy implements EnergyManagementStrategy {
             double target = gridChargeTarget(context, battery);
 
             gridToBattery = battery.charge(
-                    Math.max(0.0, target - battery.getSocKwh())
-            );
+                Math.max(0.0, target - battery.getSocKwh())
+                        / battery.getChargeEfficiency()
+        );
         }
 
         double cost =
@@ -194,7 +195,8 @@ public class SmartStrategy implements EnergyManagementStrategy {
                 curtailedSolar,
                 battery.getSocKwh(),
                 cost,
-                buildingResults
+                buildingResults,
+                battery.getEnergyLossThisHour()
         );
     }
 
@@ -248,10 +250,13 @@ public class SmartStrategy implements EnergyManagementStrategy {
                 );
             }
 
-            expectedSolarSurplus += Math.max(
-                    0.0,
-                    future.solarGenerationKwh() - future.demandKwh()
-            );
+            expectedSolarSurplus += Math.min(
+                battery.getMaxChargePowerKw(),
+                Math.max(
+                        0.0,
+                        future.solarGenerationKwh() - future.demandKwh()
+                )
+        ) * battery.getChargeEfficiency();
         }
 
         return 0.0;

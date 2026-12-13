@@ -4,9 +4,10 @@ import { z } from 'zod';
 import { getLiveServices } from '../live/live.container';
 import { addDays, trDateString } from '../live/time';
 
-import { customStrategyConfigSchema } from '../validators/simulation.validator';
+import { batteryConfigSchema, customStrategyConfigSchema } from '../validators/simulation.validator';
 
 const planSchema = z.object({
+  batteryConfig: batteryConfigSchema.optional(),
   customStrategyConfig: customStrategyConfigSchema.optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tarih YYYY-MM-DD biçiminde olmalıdır.').optional(),
   batteryCapacityKwh: z.number().finite().positive().optional(),

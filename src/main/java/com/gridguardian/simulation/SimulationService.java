@@ -58,7 +58,8 @@ public class SimulationService {
                 request.batteryCapacityKwh(),
                 request.initialBatterySocKwh(),
                 request.smartStrategyConfig(),
-                request.customStrategyConfig()
+                request.customStrategyConfig(),
+                request.batteryConfig()
         );
     }
 }

@@ -26,9 +26,16 @@ export function encodeEngineRequest(request: SimulationEngineRequest): string {
     ...request.criticalBuildings.map((type) => `critical ${type}`),
     ...request.scenarioConditions.map((c) => `scenario ${c.type} ${c.startHour} ${c.endHour} ${c.factor}`),
   ];
+  if (request.batteryConfig) {
+    const battery = request.batteryConfig;
+
+    lines.push(
+      `batteryConfig ${battery.maxChargePowerKw} ${battery.maxDischargePowerKw} ${battery.chargeEfficiency} ${battery.dischargeEfficiency}`
+    );
+  }
   if (request.customStrategyConfig) {
     const custom = request.customStrategyConfig;
-  
+
     lines.push(
       `custom ${custom.minimumReservePercent} ${custom.highPriceThreshold} ${custom.outagePreparationHours} ${custom.useBatteryForHighPrice} ${custom.prioritizeCriticalBuildings}`
     );
