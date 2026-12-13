@@ -1,3 +1,4 @@
+
 package com.gridguardian.simulation;
 
 import java.util.List;
@@ -9,21 +10,24 @@ public record SimulationRequest(
         Set<BuildingType> criticalBuildings,
         List<ScenarioCondition> scenarioConditions,
         SmartStrategyConfig smartStrategyConfig,
-        CustomStrategyConfig customStrategyConfig
+        CustomStrategyConfig customStrategyConfig,
+        BatteryConfig batteryConfig
 ) {
 
     public SimulationRequest {
 
-        if (batteryCapacityKwh <= 0) {
+        if (!Double.isFinite(batteryCapacityKwh)
+                || batteryCapacityKwh <= 0) {
             throw new IllegalArgumentException(
                     "Battery capacity must be greater than zero."
             );
         }
 
-        if (initialBatterySocKwh < 0
+        if (!Double.isFinite(initialBatterySocKwh)
+                || initialBatterySocKwh < 0
                 || initialBatterySocKwh > batteryCapacityKwh) {
             throw new IllegalArgumentException(
-                    "Initial battery SoC must be between 0 and battery capacity."
+                    "Invalid initial battery SoC."
             );
         }
 
@@ -51,11 +55,33 @@ public record SimulationRequest(
             );
         }
 
-        criticalBuildings =
-                Set.copyOf(criticalBuildings);
+        if (batteryConfig == null) {
+            throw new IllegalArgumentException(
+                    "Battery config cannot be null."
+            );
+        }
 
-        scenarioConditions =
-                List.copyOf(scenarioConditions);
+        criticalBuildings = Set.copyOf(criticalBuildings);
+        scenarioConditions = List.copyOf(scenarioConditions);
+    }
+
+    public SimulationRequest(
+            double batteryCapacityKwh,
+            double initialBatterySocKwh,
+            Set<BuildingType> criticalBuildings,
+            List<ScenarioCondition> scenarioConditions,
+            SmartStrategyConfig smartStrategyConfig,
+            CustomStrategyConfig customStrategyConfig
+    ) {
+        this(
+                batteryCapacityKwh,
+                initialBatterySocKwh,
+                criticalBuildings,
+                scenarioConditions,
+                smartStrategyConfig,
+                customStrategyConfig,
+                BatteryConfig.ideal()
+        );
     }
 
     public SimulationRequest(

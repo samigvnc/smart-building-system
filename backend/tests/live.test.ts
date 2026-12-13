@@ -330,6 +330,48 @@ describe('Canlı plan (gerçek Java motoruyla)', () => {
     assert.deepStrictEqual(manual.outages.map((o) => [o.source, o.startHour, o.endHour]), [['manual', 10, 11]]);
   });
 
+  it('applies battery power limits and reports energy losses', async () => {
+    const repo = await filled(23);
+
+    const batteryConfig = {
+      maxChargePowerKw: 10,
+      maxDischargePowerKw: 10,
+      chargeEfficiency: 0.95,
+      dischargeEfficiency: 0.95,
+    };
+
+    const plan = await service(repo).plan({
+      date: DATE,
+      now: new Date(hourInstant(DATE, 14).getTime()),
+      batteryCapacityKwh: 100,
+      initialSocPercent: 50,
+      batteryConfig,
+      outage: { startHour: 0, durationHours: 2 },
+    });
+
+    assert.deepStrictEqual(plan.battery.config, batteryConfig);
+
+    for (const hour of [...plan.hours, ...plan.custom.hours]) {
+      assert.ok(hour.solarToBatteryKwh + hour.gridToBatteryKwh <= 10.01);
+      assert.ok(hour.batteryToLoadKwh <= 10.01);
+      assert.ok(hour.batteryLossKwh >= 0);
+      assert.ok(hour.batterySocKwh >= 0);
+      assert.ok(hour.batterySocKwh <= 100);
+    }
+
+    const smartLoss = plan.hours.reduce(
+      (total, hour) => total + hour.batteryLossKwh, 0
+    );
+
+    assert.ok(Math.abs(smartLoss - plan.smart.totalBatteryLossKwh) < 0.14);
+
+    for (const strategy of [plan.basic, plan.smart, plan.custom]) {
+      assert.ok(strategy.totalBatteryLossKwh >= 0);
+    }
+
+    assert.ok(plan.basic.totalBatteryLossKwh > 0);
+  });
+
   it('Custom strategy uses Java and respects critical building priority', async () => {
     const repo = await filled(23);
     const options = {

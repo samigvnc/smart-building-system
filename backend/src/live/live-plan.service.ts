@@ -9,6 +9,7 @@ import { AppError } from '../middlewares/error.middleware';
 import { DayValues } from '../repositories/simulation-data.repository';
 import { BuildingType } from '../types/energy.types';
 import {
+  BatteryConfig,
   BuildingLoad,
   CustomStrategyConfig,
   HourlyInput,
@@ -31,6 +32,7 @@ const round = (v: number, digits = 2): number => Number(v.toFixed(digits));
 const sum = (values: number[]): number => values.reduce((a, b) => a + b, 0);
 
 export interface LivePlanOptions {
+  batteryConfig?: BatteryConfig;
   /** YYYY-MM-DD (Türkiye günü). Verilmezse bugün. */
   date?: string;
   batteryCapacityKwh?: number;
@@ -215,6 +217,7 @@ export class LivePlanService {
       gridKwh: round(summary.gridUsageKwh),
       solarUsedKwh: round(summary.solarUsageKwh),
       batteryUsedKwh: round(summary.batteryUsageKwh),
+      totalBatteryLossKwh: round(summary.totalBatteryLossKwh ?? 0),
       unservedKwh: round(summary.unservedEnergyKwh),
       renewableUtilizationPercent: round(summary.renewableUtilizationPercent),
     };
@@ -272,6 +275,7 @@ export class LivePlanService {
       taskId: randomUUID(),
       requestedAt: now.toISOString(),
       batteryCapacityKwh: capacity,
+      batteryConfig: options.batteryConfig,
       initialBatterySocKwh: (capacity * socPercent) / 100,
       criticalBuildings: this.config.criticalBuildings,
       scenarioConditions,
@@ -313,6 +317,9 @@ export class LivePlanService {
         solarKwh: round(inputs.solarKwh[h.hour]!),
         demandKwh: round(h.demandKwh),
         batterySocKwh: round(h.batterySocEndKwh),
+        batteryLossKwh: round(h.batteryLossKwh ?? 0),
+        solarToBatteryKwh: round(h.solarToBatteryKwh),
+        batteryToLoadKwh: round(h.batteryToLoadKwh),
         basicGridKwh: round(basic.hourlyResults[h.hour]!.gridToLoadKwh),
         smartGridKwh: round(h.gridToLoadKwh + (h.gridToBatteryKwh ?? 0)),
         gridToBatteryKwh: round(h.gridToBatteryKwh ?? 0),
@@ -331,7 +338,12 @@ export class LivePlanService {
       mode: date === today ? 'live' : 'realized',
       location: { name: ENV.LIVE.LOCATION_NAME, lat: ENV.LIVE.LAT, lon: ENV.LIVE.LON },
       demandProfile: { kind: 'representative', basedOnDays: profile.basedOnDays, source: ENV.LIVE.DEMAND_SOURCE },
-      battery: { capacityKwh: capacity, initialSocPercent: socPercent },
+      battery: {
+        capacityKwh: capacity,
+        initialSocPercent: socPercent,
+        model: options.batteryConfig ? 'configured' : 'ideal',
+        config: options.batteryConfig ?? null,
+      },
       strategyConfig: smartConfig,
       outages,
       sources: {
@@ -362,6 +374,9 @@ export class LivePlanService {
           solarKwh: round(h.solarAvailableKwh),
           demandKwh: round(h.demandKwh),
           batterySocKwh: round(h.batterySocEndKwh),
+          batteryLossKwh: round(h.batteryLossKwh ?? 0),
+          solarToBatteryKwh: round(h.solarToBatteryKwh),
+          batteryToLoadKwh: round(h.batteryToLoadKwh),
           customGridKwh: round(h.gridToLoadKwh + (h.gridToBatteryKwh ?? 0)),
           gridToBatteryKwh: round(h.gridToBatteryKwh ?? 0),
           unservedKwh: round(h.unservedEnergyKwh),

@@ -3,9 +3,6 @@ package com.gridguardian.simulation;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.gridguardian.simulation.HourlyInput;
-import com.gridguardian.simulation.HourlyResult;
-
 public class SimulationEngine {
 
     private final ScenarioProcessor scenarioProcessor;
@@ -55,6 +52,7 @@ public class SimulationEngine {
                 .toList();
 
         for (HourlyInput processedInput : processedInputs) {
+            battery.beginHour();
 
             StrategyContext context =
         new StrategyContext(

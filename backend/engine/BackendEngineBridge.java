@@ -17,6 +17,7 @@ import com.gridguardian.simulation.BackendHourlyData;
 import com.gridguardian.simulation.BackendSimulationInputProvider;
 import com.gridguardian.simulation.BasicStrategy;
 import com.gridguardian.simulation.Battery;
+import com.gridguardian.simulation.BatteryConfig;
 import com.gridguardian.simulation.BuildingType;
 import com.gridguardian.simulation.CustomStrategy;
 import com.gridguardian.simulation.CustomStrategyConfig;
@@ -70,6 +71,7 @@ public final class BackendEngineBridge {
 
             double capacity = 0;
             double initialSoc = 0;
+            BatteryConfig batteryConfig = BatteryConfig.ideal();
             SmartStrategyConfig smartConfig = null;
             CustomStrategyConfig customConfig =
         CustomStrategyConfig.defaultConfig();
@@ -91,6 +93,12 @@ public final class BackendEngineBridge {
                         capacity = Double.parseDouble(p[1]);
                         initialSoc = Double.parseDouble(p[2]);
                     }
+                    case "batteryConfig" -> batteryConfig = new BatteryConfig(
+                        Double.parseDouble(p[1]),
+                        Double.parseDouble(p[2]),
+                        Double.parseDouble(p[3]),
+                        Double.parseDouble(p[4])
+                );
                     case "smart" -> smartConfig = new SmartStrategyConfig(
                             Double.parseDouble(p[1]),
                             Double.parseDouble(p[2]),
@@ -150,7 +158,14 @@ public final class BackendEngineBridge {
             }
 
             SimulationRequest request = new SimulationRequest(
-                capacity, initialSoc, critical, conditions, smartConfig, customConfig);
+                capacity,
+                initialSoc,
+                critical,
+                conditions,
+                smartConfig,
+                customConfig,
+                batteryConfig
+        );
             StrategyComparisonResult result =
                     new SimulationService().run(request, new BackendSimulationInputProvider(backendData));
 

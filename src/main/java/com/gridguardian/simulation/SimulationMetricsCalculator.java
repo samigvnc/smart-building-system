@@ -19,9 +19,11 @@ public class SimulationMetricsCalculator {
         double batteryUsage = 0.0;
         double unservedEnergy = 0.0;
         double totalAvailableSolar = 0.0;
+        double totalBatteryLoss = 0.0;
 
         for (HourlyResult result : results) {
             totalCost += result.cost();
+            totalBatteryLoss += result.batteryLossKwh();
             gridUsage += result.gridToLoadKwh()
                     + result.gridToBatteryKwh();
 
@@ -55,7 +57,8 @@ public class SimulationMetricsCalculator {
                 batteryUsage,
                 unservedEnergy,
                 renewableUtilization,
-                finalBatterySoc
+                finalBatterySoc,
+                totalBatteryLoss
         );
     }
 }

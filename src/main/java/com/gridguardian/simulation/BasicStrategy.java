@@ -80,11 +80,13 @@ public class BasicStrategy implements EnergyManagementStrategy {
                 solarToBattery,
                 batteryToLoad,
                 gridToLoad,
+                0.0,
                 unservedEnergy,
                 curtailedSolar,
                 battery.getSocKwh(),
                 cost,
-                buildingResults
+                buildingResults,
+                battery.getEnergyLossThisHour()
         );
     }
 }

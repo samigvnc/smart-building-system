@@ -1,3 +1,4 @@
+
 package com.gridguardian.simulation;
 
 import java.util.List;
@@ -8,11 +9,8 @@ public class StrategyComparisonService {
     private final SimulationMetricsCalculator metricsCalculator;
 
     public StrategyComparisonService() {
-        this.simulationEngine =
-                new SimulationEngine();
-
-        this.metricsCalculator =
-                new SimulationMetricsCalculator();
+        this.simulationEngine = new SimulationEngine();
+        this.metricsCalculator = new SimulationMetricsCalculator();
     }
 
     public StrategyComparisonResult compare(
@@ -56,79 +54,80 @@ public class StrategyComparisonService {
             SmartStrategyConfig smartStrategyConfig,
             CustomStrategyConfig customStrategyConfig
     ) {
+        return compare(
+                inputs,
+                conditions,
+                batteryCapacityKwh,
+                initialBatterySocKwh,
+                smartStrategyConfig,
+                customStrategyConfig,
+                BatteryConfig.ideal()
+        );
+    }
 
-        Battery basicBattery =
-                new Battery(
-                        batteryCapacityKwh,
-                        initialBatterySocKwh
-                );
+    public StrategyComparisonResult compare(
+            List<HourlyInput> inputs,
+            List<ScenarioCondition> conditions,
+            double batteryCapacityKwh,
+            double initialBatterySocKwh,
+            SmartStrategyConfig smartStrategyConfig,
+            CustomStrategyConfig customStrategyConfig,
+            BatteryConfig batteryConfig
+    ) {
+        if (batteryConfig == null) {
+            throw new IllegalArgumentException("Battery config cannot be null.");
+        }
 
-        Battery smartBattery =
-                new Battery(
-                        batteryCapacityKwh,
-                        initialBatterySocKwh
-                );
+        Battery basicBattery = batteryConfig.createBattery(
+                batteryCapacityKwh,
+                initialBatterySocKwh
+        );
 
-        Battery customBattery =
-                new Battery(
-                        batteryCapacityKwh,
-                        initialBatterySocKwh
-                );
+        Battery smartBattery = batteryConfig.createBattery(
+                batteryCapacityKwh,
+                initialBatterySocKwh
+        );
 
-        BasicStrategy basicStrategy =
-                new BasicStrategy();
+        Battery customBattery = batteryConfig.createBattery(
+                batteryCapacityKwh,
+                initialBatterySocKwh
+        );
 
-        SmartStrategy smartStrategy =
-                new SmartStrategy(
-                        smartStrategyConfig
-                );
+        List<HourlyResult> basicResults = simulationEngine.run(
+                inputs,
+                basicBattery,
+                new BasicStrategy(),
+                conditions
+        );
 
-        CustomStrategy customStrategy =
-                new CustomStrategy(
-                        customStrategyConfig
-                );
+        List<HourlyResult> smartResults = simulationEngine.run(
+                inputs,
+                smartBattery,
+                new SmartStrategy(smartStrategyConfig),
+                conditions
+        );
 
-        List<HourlyResult> basicResults =
-                simulationEngine.run(
-                        inputs,
-                        basicBattery,
-                        basicStrategy,
-                        conditions
-                );
+        List<HourlyResult> customResults = simulationEngine.run(
+                inputs,
+                customBattery,
+                new CustomStrategy(customStrategyConfig),
+                conditions
+        );
 
-        List<HourlyResult> smartResults =
-                simulationEngine.run(
-                        inputs,
-                        smartBattery,
-                        smartStrategy,
-                        conditions
-                );
+        SimulationSummary basicSummary = metricsCalculator.calculate(
+                "Basic Strategy",
+                basicResults
+        );
 
-        List<HourlyResult> customResults =
-                simulationEngine.run(
-                        inputs,
-                        customBattery,
-                        customStrategy,
-                        conditions
-                );
+        SimulationSummary smartSummary = metricsCalculator.calculate(
+                "Smart Strategy",
+                smartResults
+        );
 
-        SimulationSummary basicSummary =
-                metricsCalculator.calculate(
-                        "Basic Strategy",
-                        basicResults
-                );
-
-        SimulationSummary smartSummary =
-                metricsCalculator.calculate(
-                        "Smart Strategy",
-                        smartResults
-                );
-
-        SimulationSummary customSummary =
-                metricsCalculator.calculate(
-                        "Custom Strategy",
-                        customResults
-                );
+        SimulationSummary customSummary = metricsCalculator.calculate(
+                "Custom Strategy",
+                customResults
+        );
 
         return new StrategyComparisonResult(
                 new StrategySimulationResult(

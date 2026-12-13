@@ -25,7 +25,12 @@ export interface ScenarioCondition {
   endHour: number; // 0-23, startHour <= endHour
   factor: number; // CLOUDY_DAY: 0..1 (güneş çarpanı), DEMAND_SPIKE: >=1 (talep çarpanı), diğerleri: 1
 }
-
+export interface BatteryConfig {
+  maxChargePowerKw: number;
+  maxDischargePowerKw: number;
+  chargeEfficiency: number;
+  dischargeEfficiency: number;
+}
 export interface SmartStrategyConfig {
   minimumReservePercent: number;
   highPriceThreshold: number;
@@ -64,6 +69,7 @@ export interface SimulationEngineRequest {
   requestedAt: string;
   batteryCapacityKwh: number;
   initialBatterySocKwh: number;
+  batteryConfig?: BatteryConfig;
   criticalBuildings: BuildingType[];
   scenarioConditions: ScenarioCondition[];
   smartStrategyConfig: SmartStrategyConfig;
@@ -93,6 +99,7 @@ export interface HourlyResult {
   curtailedSolarKwh: number;
   batterySocEndKwh: number;
   cost: number;
+  batteryLossKwh?: number;
   buildingResults: BuildingEnergyResult[];
 }
 
@@ -105,6 +112,7 @@ export interface SimulationSummary {
   unservedEnergyKwh: number;
   renewableUtilizationPercent: number;
   finalBatterySocKwh: number;
+  totalBatteryLossKwh?: number;
 }
 
 export interface StrategySimulationResult {

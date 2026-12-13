@@ -43,6 +43,7 @@ export class SimulationService {
       scenarioConditions: params.scenarioConditions,
       smartStrategyConfig: params.smartStrategyConfig,
       customStrategyConfig: params.customStrategyConfig,
+      batteryConfig: params.batteryConfig,
       hourlyInputs,
     };
 

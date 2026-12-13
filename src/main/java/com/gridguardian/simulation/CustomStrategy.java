@@ -96,10 +96,10 @@ public class CustomStrategy implements EnergyManagementStrategy {
 
                     batteryToLoad =
                             battery.discharge(
-                                    Math.min(
-                                            remainingDemand,
-                                            availableAboveReserve
-                                    )
+                                Math.min(
+                                    remainingDemand,
+                                    availableAboveReserve * battery.getDischargeEfficiency()
+                            )
                             );
                 }
             }
@@ -156,11 +156,13 @@ public class CustomStrategy implements EnergyManagementStrategy {
                 solarToBattery,
                 batteryToLoad,
                 gridToLoad,
+                0.0,
                 unservedEnergy,
                 curtailedSolar,
                 battery.getSocKwh(),
                 cost,
-                buildingResults
+                buildingResults,
+                battery.getEnergyLossThisHour()
         );
     }
 }

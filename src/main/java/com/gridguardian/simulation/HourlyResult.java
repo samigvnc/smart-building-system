@@ -15,8 +15,34 @@ public record HourlyResult(
         double curtailedSolarKwh,
         double batterySocEndKwh,
         double cost,
-        List<BuildingEnergyResult> buildingResults
+        List<BuildingEnergyResult> buildingResults,
+        double batteryLossKwh
 ) {
+
+    public HourlyResult(
+            int hour,
+            double demandKwh,
+            double solarAvailableKwh,
+            double solarToLoadKwh,
+            double solarToBatteryKwh,
+            double batteryToLoadKwh,
+            double gridToLoadKwh,
+            double gridToBatteryKwh,
+            double unservedEnergyKwh,
+            double curtailedSolarKwh,
+            double batterySocEndKwh,
+            double cost,
+            List<BuildingEnergyResult> buildingResults
+    ) {
+        this(
+                hour, demandKwh, solarAvailableKwh,
+                solarToLoadKwh, solarToBatteryKwh,
+                batteryToLoadKwh, gridToLoadKwh,
+                gridToBatteryKwh, unservedEnergyKwh,
+                curtailedSolarKwh, batterySocEndKwh,
+                cost, buildingResults, 0.0
+        );
+    }
 
     public HourlyResult {
         if (buildingResults == null) {
