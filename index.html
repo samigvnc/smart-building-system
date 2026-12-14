@@ -524,7 +524,7 @@
                 </div>
 
                 <p class="text-[10px] text-theme-muted leading-relaxed">
-                    Not: Tutarlar gerçek elektrik faturası değil, temsili bina profilinin bugünkü koşullardaki tahmini maliyetidir. Smart ve Custom stratejilerde ek maliyet, kesinti güvencesi içindir.
+                    Not: Tutarlar gerçek elektrik faturası değil, temsili bina profilinin bugünkü koşullardaki tahmini maliyetidir. Kesinti senaryosu seçildiğinde Smart ve Custom'daki ek maliyet, kesinti güvencesi içindir.
                 </p>
             </div>
 
@@ -570,7 +570,7 @@
             </div>
         </div>
 
-        <!-- LIVE CUSTOM STRATEGY PANEL (Matches Java CustomStrategyConfig) -->
+        <!-- LIVE CUSTOM STRATEGY PANEL (Backend /api/live/plan -> json.custom) -->
         <div class="reanimation-box p-5 space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-3 border-b border-teal-500/20 pb-3">
                 <div>
@@ -578,7 +578,7 @@
                         <span class="bracket-head">CUSTOM_STRATEGY // CANLI SİMÜLASYON PARAMETRELERİ</span>
                     </h3>
                     <p class="text-[10px] text-theme-muted mt-0.5">
-                        Java Core Engine (CustomStrategyConfig) kurallarıyla birebir uyumlu anlık 24 saatlik özel strateji simülasyonu
+                        Parametreler değiştiğinde /api/live/plan (customStrategyConfig) çağrılır ve sonuçlar json.custom üzerinden gösterilir
                     </p>
                 </div>
 
@@ -596,35 +596,35 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-theme-secondary mb-1">MINIMUM_RESERVE (%)</label>
-                    <input type="number" id="liveCustomReserveInput" min="0" max="100" step="1" value="25" onchange="recomputeLiveCustomStrategy()" class="w-full reanimation-inset border px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
+                    <input type="number" id="liveCustomReserveInput" min="0" max="100" step="1" value="25" onchange="onLiveCustomConfigChange()" class="w-full reanimation-inset border px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
                 </div>
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-theme-secondary mb-1">HIGH_PRICE_THRESHOLD (TL/kWh)</label>
-                    <input type="number" id="liveCustomHighPriceInput" min="0" step="0.05" value="2.50" onchange="recomputeLiveCustomStrategy()" class="w-full reanimation-inset border px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
+                    <input type="number" id="liveCustomHighPriceInput" min="0" step="0.05" value="2.50" onchange="onLiveCustomConfigChange()" class="w-full reanimation-inset border px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
                 </div>
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-theme-secondary mb-1">OUTAGE_PREP_HOURS (Saat)</label>
-                    <input type="number" id="liveCustomPrepHoursInput" min="0" max="12" step="1" value="3" onchange="recomputeLiveCustomStrategy()" class="w-full reanimation-inset border px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
+                    <input type="number" id="liveCustomPrepHoursInput" min="0" max="12" step="1" value="3" onchange="onLiveCustomConfigChange()" class="w-full reanimation-inset border px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
                 </div>
                 <div class="space-y-1.5 text-[11px]">
                     <label class="flex items-center space-x-2 cursor-pointer">
-                        <input type="checkbox" id="liveCustomUseHighPriceCb" checked onchange="recomputeLiveCustomStrategy()" class="accent-teal-500">
+                        <input type="checkbox" id="liveCustomUseHighPriceCb" checked onchange="onLiveCustomConfigChange()" class="accent-teal-500">
                         <span>Yüksek fiyatta batarya kullan</span>
                     </label>
                     <label class="flex items-center space-x-2 cursor-pointer">
-                        <input type="checkbox" id="liveCustomCritPriorityCb" checked onchange="recomputeLiveCustomStrategy()" class="accent-teal-500">
+                        <input type="checkbox" id="liveCustomCritPriorityCb" checked onchange="onLiveCustomConfigChange()" class="accent-teal-500">
                         <span>Kritik binalara öncelik ver</span>
                     </label>
                 </div>
                 <div class="flex gap-2">
-                    <button type="button" onclick="recomputeLiveCustomStrategy(true)" class="w-full bg-theme-accent hover:opacity-90 font-black text-xs uppercase px-3 py-2 border border-black transition tracking-wider">
+                    <button type="button" onclick="applyLiveCustomConfig()" class="w-full bg-theme-accent hover:opacity-90 font-black text-xs uppercase px-3 py-2 border border-black transition tracking-wider">
                         CUSTOM UYGULA
                     </button>
                 </div>
             </div>
 
             <div id="liveCustomSummaryStrip" class="p-3 reanimation-inset border border-amber-500/40 text-xs text-theme-secondary">
-                Custom strateji özeti plan verisi yüklendiğinde hesaplanacak.
+                Custom strateji özeti plan verisi yüklendiğinde gösterilecek.
             </div>
         </div>
 
@@ -655,6 +655,37 @@
                     <span>ŞARJ (CHARGE) • DEŞARJ (DISCHARGE) • KESİNTİ (OUTAGE)</span>
                 </div>
                 <div id="liveHourlyActionGrid" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-12 gap-1.5 text-[10px]">
+                </div>
+            </div>
+        </div>
+
+        <!-- B6: Ek grafikler (saatlik şebeke çekişi + talep/güneş) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="reanimation-box p-6 space-y-3">
+                <div class="border-b border-teal-500/20 pb-3">
+                    <h2 class="text-sm font-black text-theme-accent uppercase tracking-widest">
+                        <span class="bracket-head">SAATLİK ŞEBEKE ÇEKİŞİ (BASIC VS SMART)</span>
+                    </h2>
+                    <p id="liveGridChartNote" class="text-[10px] text-theme-muted mt-0.5 uppercase">
+                        Şebekeden çekilen enerji (kWh) • Fareyle üzerine gelince Smart − Basic farkı görünür
+                    </p>
+                </div>
+                <div class="h-72 w-full relative">
+                    <canvas id="liveGridChart"></canvas>
+                </div>
+            </div>
+
+            <div class="reanimation-box p-6 space-y-3">
+                <div class="border-b border-teal-500/20 pb-3">
+                    <h2 class="text-sm font-black text-theme-accent uppercase tracking-widest">
+                        <span class="bracket-head">TALEP VS GÜNEŞ ÜRETİMİ</span>
+                    </h2>
+                    <p id="liveDemandChartNote" class="text-[10px] text-theme-muted mt-0.5 uppercase">
+                        Bina talebi ve tahmini güneş üretimi (kWh)
+                    </p>
+                </div>
+                <div class="h-72 w-full relative">
+                    <canvas id="liveDemandSolarChart"></canvas>
                 </div>
             </div>
         </div>
@@ -698,7 +729,7 @@
             stale: true
         };
 
-        function buildFallbackPlan(isYesterday = false, outageEnabled = false, startHour = 18, duration = 3) {
+        function buildFallbackPlan(isYesterday = false, outageEnabled = false, startHour = 18, duration = 3, customCfg = null) {
             const hours = Array.from({ length: 24 }, (_, h) => {
                 const isNight = h < 7 || h >= 19;
                 const solarKwh = isNight ? 0 : Math.round(Math.sin(((h - 6) / 12) * Math.PI) * 145 * 10) / 10;
@@ -728,8 +759,11 @@
                 ? [{ startHour, endHour: Math.min(23, startHour + duration - 1), reason: "Kullanıcı Kesinti Senaryosu" }]
                 : [];
 
+            const activeCfg = customCfg || getLiveCustomStrategyConfig();
+
             return {
                 success: true,
+                isSample: true,
                 date: isYesterday ? "Dün" : new Date().toISOString().slice(0, 10),
                 battery: { capacityKwh: DEFAULT_BATTERY_CAPACITY_KWH, initialSocPercent: 50 },
                 demandProfile: { kind: "representative", basedOnDays: ["2017-12-06", "2017-12-13"] },
@@ -737,6 +771,13 @@
                 hours,
                 basic: { costTl: outageEnabled ? 21450 : 18420, co2Kg: outageEnabled ? 5690 : 5210, unservedKwh: outageEnabled ? 340 : 0 },
                 smart: { costTl: outageEnabled ? 19120 : 15980, co2Kg: outageEnabled ? 4980 : 4730, unservedKwh: 0 },
+                custom: {
+                    costTl: outageEnabled ? 19540 : 16210,
+                    co2Kg: outageEnabled ? 5040 : 4790,
+                    unservedKwh: outageEnabled ? 45 : 0,
+                    config: activeCfg,
+                    hours
+                },
                 savings: { costTl: outageEnabled ? 2330 : 2440, co2Kg: outageEnabled ? 710 : 480 },
                 recommendation: null
             };
@@ -747,8 +788,18 @@
         let liveSubtab = "today"; // "today" | "yesterday"
         let liveChartStrategyView = "smart"; // "smart" | "custom"
         let lastLivePlanState = null; // { planData, modeLabel, manualOutage }
+        let liveHealthState = {
+            statusOk: true,
+            planOk: true,
+            yesterdayOk: true,
+            stale: false,
+            locationName: "Manisa/Alaşehir",
+            missingParts: []
+        };
         let telemetryChart = null;
         let livePlanChart = null;
+        let liveGridChart = null;
+        let liveDemandSolarChart = null;
         let batteryCapacityKwh = DEFAULT_BATTERY_CAPACITY_KWH;
         let currentBatterySocKwh = DEFAULT_INITIAL_BATTERY_KWH;
         let autoPlayTimer = null;
@@ -759,6 +810,7 @@
             populateOutageHours();
             initChart();
             initLivePlanChart();
+            initLiveExtraCharts();
             checkBackendHealth();
             loadSimulationDefaults();
             renderCustomStrategies();
@@ -795,6 +847,63 @@
             return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
         }
 
+        function formatHourRanges(hourNums) {
+            const sorted = [...new Set((hourNums || []).map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 23))].sort((a, b) => a - b);
+            if (sorted.length === 0) return [];
+            const ranges = [];
+            let start = sorted[0];
+            let prev = sorted[0];
+
+            for (let i = 1; i < sorted.length; i++) {
+                const curr = sorted[i];
+                if (curr === prev + 1) {
+                    prev = curr;
+                } else {
+                    ranges.push(start === prev
+                        ? `${String(start).padStart(2, "0")}:00`
+                        : `${String(start).padStart(2, "0")}:00-${String(prev).padStart(2, "0")}:00`);
+                    start = curr;
+                    prev = curr;
+                }
+            }
+            ranges.push(start === prev
+                ? `${String(start).padStart(2, "0")}:00`
+                : `${String(start).padStart(2, "0")}:00-${String(prev).padStart(2, "0")}:00`);
+            return ranges;
+        }
+
+        function syncLiveDataHealthBanner() {
+            const alertBanner = document.getElementById("liveAlertBanner");
+            const sourceBadge = document.getElementById("liveSourceBadge");
+            if (!alertBanner || !sourceBadge) return;
+
+            const activePlanOk = liveSubtab === "yesterday" ? liveHealthState.yesterdayOk : liveHealthState.planOk;
+            const usingFallback = !liveHealthState.statusOk || !activePlanOk;
+
+            if (usingFallback) {
+                sourceBadge.textContent = "Örnek Veri (Bağlantı Yok)";
+                sourceBadge.className = "text-[10px] px-2 py-0.5 border font-bold bg-amber-500/20 border-amber-500 text-amber-300";
+                const missingSources = [];
+                if (!liveHealthState.statusOk) missingSources.push("anlık durum (/api/live/status)");
+                if (!activePlanOk) {
+                    missingSources.push(liveSubtab === "yesterday" ? "dün verisi (/api/live/yesterday)" : "24 saatlik plan (/api/live/plan)");
+                }
+                alertBanner.textContent = `Uyarı: Canlı backend bağlantısı alınamadığı için ${missingSources.join(" ve ")} için örnek veri gösteriliyor.`;
+                return;
+            }
+
+            sourceBadge.textContent = "Backend Bağlı";
+            sourceBadge.className = "text-[10px] reanimation-inset px-2 py-0.5 border text-theme-accent font-bold";
+
+            if (liveHealthState.stale) {
+                alertBanner.textContent = "Uyarı: Canlı veriler güncel değil (stale) — son yayınlanan/kayıtlı değerler gösteriliyor.";
+            } else if (liveHealthState.missingParts.length > 0) {
+                alertBanner.textContent = `Not: ${liveHealthState.missingParts.join(" ve ")} henüz yayınlanmamış (son yayınlanan saat gecikmesi uygulanıyor); hava ve güneş tahmini aktif.`;
+            } else {
+                alertBanner.textContent = `Konum: ${liveHealthState.locationName} • Canlı veriler senkronize.`;
+            }
+        }
+
         // B1: Mode Toggle between Historical ("Geçmiş Veri") and Live ("Bugün (Canlı)")
         window.setSimulationMode = function (mode) {
             const targetLive = mode === "live";
@@ -819,6 +928,8 @@
 
             if (isLiveMode) {
                 if (livePlanChart) livePlanChart.resize();
+                if (liveGridChart) liveGridChart.resize();
+                if (liveDemandSolarChart) liveDemandSolarChart.resize();
                 refreshLiveAll();
             } else if (telemetryChart) {
                 telemetryChart.resize();
@@ -838,6 +949,8 @@
                 todayBtn.className = "px-3.5 py-1.5 text-xs font-black uppercase reanimation-inset border text-theme-muted";
             }
 
+            syncLiveDataHealthBanner();
+
             if (liveSubtab === "yesterday") {
                 fetchAndRenderLiveYesterday();
             } else {
@@ -845,10 +958,10 @@
             }
         };
 
-        window.setLiveChartStrategyView = function (viewMode) {
-            liveChartStrategyView = viewMode === "custom" ? "custom" : "smart";
+        function syncLiveStrategyViewButtons() {
             const smartBtn = document.getElementById("liveViewSmartBtn");
             const customBtn = document.getElementById("liveViewCustomBtn");
+            if (!smartBtn || !customBtn) return;
 
             if (liveChartStrategyView === "smart") {
                 smartBtn.className = "px-3 py-1 text-[11px] font-black uppercase bg-theme-accent border border-black";
@@ -857,6 +970,11 @@
                 customBtn.className = "px-3 py-1 text-[11px] font-black uppercase bg-amber-500 text-black border border-black";
                 smartBtn.className = "px-3 py-1 text-[11px] font-black uppercase reanimation-inset border text-theme-muted";
             }
+        }
+
+        window.setLiveChartStrategyView = function (viewMode) {
+            liveChartStrategyView = viewMode === "custom" ? "custom" : "smart";
+            syncLiveStrategyViewButtons();
 
             if (lastLivePlanState) {
                 renderPlanIntoLiveUI(
@@ -867,15 +985,18 @@
             }
         };
 
-        window.recomputeLiveCustomStrategy = function (switchToCustomView = false) {
-            if (switchToCustomView) {
-                liveChartStrategyView = "custom";
-                const smartBtn = document.getElementById("liveViewSmartBtn");
-                const customBtn = document.getElementById("liveViewCustomBtn");
-                customBtn.className = "px-3 py-1 text-[11px] font-black uppercase bg-amber-500 text-black border border-black";
-                smartBtn.className = "px-3 py-1 text-[11px] font-black uppercase reanimation-inset border text-theme-muted";
+        window.onLiveCustomConfigChange = function () {
+            if (liveSubtab === "today") {
+                fetchAndRenderLivePlan();
             }
-            if (lastLivePlanState) {
+        };
+
+        window.applyLiveCustomConfig = function () {
+            liveChartStrategyView = "custom";
+            syncLiveStrategyViewButtons();
+            if (liveSubtab === "today") {
+                fetchAndRenderLivePlan();
+            } else if (lastLivePlanState) {
                 renderPlanIntoLiveUI(
                     lastLivePlanState.planData,
                     lastLivePlanState.modeLabel,
@@ -905,10 +1026,6 @@
 
         // B2 & B6: GET /api/live/status
         async function fetchAndRenderLiveStatus() {
-            const alertBanner = document.getElementById("liveAlertBanner");
-            const sourceBadge = document.getElementById("liveSourceBadge");
-            alertBanner.textContent = "Canlı durum verileri (/api/live/status) yükleniyor...";
-
             let statusData = null;
             try {
                 const res = await fetch(`${API_BASE}/api/live/status`);
@@ -916,11 +1033,11 @@
                 const json = await res.json();
                 statusData = json?.data || json;
                 if (!statusData || typeof statusData !== "object") throw new Error("Geçersiz durum yanıtı");
-                sourceBadge.textContent = "Backend Bağlı";
+                liveHealthState.statusOk = true;
             } catch (err) {
-                statusData = { ...FALLBACK_LIVE_STATUS, updatedAt: new Date().toISOString(), stale: true };
-                sourceBadge.textContent = "Örnek Veri (Bağlantı Yok)";
-                alertBanner.textContent = `Canlı API yanıtı alınamadı (${err.message}); örnek veriler gösteriliyor.`;
+                statusData = { ...FALLBACK_LIVE_STATUS, updatedAt: null, stale: true };
+                liveHealthState.statusOk = false;
+                appendLog("INFO", `Canlı durum (/api/live/status) örnek veriyle gösterildi: ${err.message}`);
             }
 
             const delayHours = Number(statusData.dataDelayHours ?? 2);
@@ -981,13 +1098,10 @@
             if (typeof tlPerKwh !== "number") missingParts.push("PTF fiyatı");
             if (typeof kgPerKwh !== "number") missingParts.push("karbon yoğunluğu");
 
-            if (isStale) {
-                alertBanner.textContent = "Uyarı: Veriler güncel değil (stale) — son kayıtlı/yedek veriler görüntüleniyor.";
-            } else if (missingParts.length > 0) {
-                alertBanner.textContent = `Not: ${missingParts.join(" ve ")} henüz yayınlanmamış (son yayınlanan saat gecikmesi uygulanıyor); hava ve güneş tahmini aktif.`;
-            } else {
-                alertBanner.textContent = `Konum: ${statusData.location?.name || "Manisa/Alaşehir"} • Canlı veriler senkronize.`;
-            }
+            liveHealthState.stale = isStale;
+            liveHealthState.locationName = statusData.location?.name || "Manisa/Alaşehir";
+            liveHealthState.missingParts = missingParts;
+            syncLiveDataHealthBanner();
         }
 
         function getLiveCustomStrategyConfig() {
@@ -1005,111 +1119,43 @@
             };
         }
 
-        // Mirrors Java CustomStrategy.java execution on live 24h series
-        function computeCustomLivePlan(planData, outageHourSet) {
-            const cfg = getLiveCustomStrategyConfig();
-            const capacityKwh = Number(planData?.battery?.capacityKwh ?? batteryCapacityKwh ?? DEFAULT_BATTERY_CAPACITY_KWH);
-            const initialSocPercent = Number(planData?.battery?.initialSocPercent ?? 50);
-            let socKwh = (capacityKwh * initialSocPercent) / 100.0;
-
-            let totalCostTl = 0;
-            let totalCo2Kg = 0;
-            let totalUnservedKwh = 0;
-            let prepHoldCount = 0;
-
-            const rawHours = Array.isArray(planData?.hours) ? planData.hours : [];
-            const customHours = rawHours.map(h => {
-                const hour = Number(h.hour ?? 0);
-                const demand = Number(h.demandKwh ?? 0);
-                const solar = Number(h.solarKwh ?? 0);
-                const price = Number(h.priceTlPerKwh ?? 0);
-                const carbon = Number(h.carbonKgPerKwh ?? DEFAULT_CARBON_KG_PER_KWH);
-                const gridAvailable = !outageHourSet.has(hour);
-
-                const solarToLoad = Math.min(demand, solar);
-                let remainingDemand = demand - solarToLoad;
-                const remainingSolar = solar - solarToLoad;
-
-                const space = Math.max(0, capacityKwh - socKwh);
-                const solarToBattery = Math.min(remainingSolar, space);
-                socKwh += solarToBattery;
-
-                // Java context.hasGridOutageStartingWithin(outagePreparationHours)
-                let outageIsNear = false;
-                if (gridAvailable && cfg.outagePreparationHours > 0) {
-                    for (let offset = 1; offset <= cfg.outagePreparationHours; offset++) {
-                        if (outageHourSet.has(hour + offset)) {
-                            outageIsNear = true;
-                            break;
-                        }
-                    }
-                }
-
-                let batteryToLoad = 0;
-                if (!gridAvailable) {
-                    batteryToLoad = Math.min(remainingDemand, socKwh);
-                    socKwh -= batteryToLoad;
-                    remainingDemand -= batteryToLoad;
-                } else if (outageIsNear) {
-                    prepHoldCount++;
-                } else if (cfg.useBatteryForHighPrice && price >= cfg.highPriceThreshold) {
-                    const reserveKwh = (capacityKwh * cfg.minimumReservePercent) / 100.0;
-                    const availableAboveReserve = Math.max(0, socKwh - reserveKwh);
-                    batteryToLoad = Math.min(remainingDemand, availableAboveReserve);
-                    socKwh -= batteryToLoad;
-                    remainingDemand -= batteryToLoad;
-                }
-
-                let gridToLoad = 0;
-                if (gridAvailable) {
-                    gridToLoad = remainingDemand;
-                    remainingDemand = 0;
-                }
-
-                totalUnservedKwh += remainingDemand;
-                totalCostTl += gridToLoad * price;
-                totalCo2Kg += gridToLoad * carbon;
-
-                const action = solarToBattery > 0.01
-                    ? "CHARGE"
-                    : (batteryToLoad > 0.01 ? "DISCHARGE" : "HOLD");
-
-                return {
-                    ...h,
-                    batterySocKwh: Number(socKwh.toFixed(1)),
-                    customGridKwh: Number(gridToLoad.toFixed(1)),
-                    action
-                };
-            });
-
-            return {
-                config: cfg,
-                prepHoldCount,
-                costTl: Number(totalCostTl.toFixed(2)),
-                co2Kg: Number(totalCo2Kg.toFixed(2)),
-                unservedKwh: Number(totalUnservedKwh.toFixed(2)),
-                hours: customHours
-            };
+        // "DISCHARGE" metni "CHARGE" içerdiği için includes() ile ayırmak hatalıydı.
+        // Önce deşarj, sonra şarj kontrol edilir; NO_CHARGE / HOLD bekleme sayılır.
+        function classifyAction(action) {
+            const act = String(action || "HOLD").toUpperCase();
+            if (act.startsWith("NO_") || act.includes("HOLD") || act.includes("IDLE")) return "hold";
+            if (act.includes("DISCHARGE")) return "discharge";
+            if (act.includes("CHARGE")) return "charge";
+            return "hold";
         }
 
-        function buildTurkishRecommendation(planData, activeHours, hasOutage, outageHourSet = new Set(), customResult = null) {
+        function buildTurkishRecommendation(planData, activeHours, hasOutage, outageHourSet = new Set(), customPlan = null) {
             const hours = Array.isArray(activeHours) ? activeHours : [];
-            const chargeHours = hours
-                .filter(h => !outageHourSet.has(Number(h.hour)) && String(h.action || "").toUpperCase().includes("CHARGE"))
-                .map(h => `${String(h.hour).padStart(2, "0")}:00`);
+            const nonOutageHours = hours.filter(h => !outageHourSet.has(Number(h.hour)));
 
-            const dischargeHours = hours
-                .filter(h => !outageHourSet.has(Number(h.hour)) && String(h.action || "").toUpperCase().includes("DISCHARGE"))
-                .map(h => `${String(h.hour).padStart(2, "0")}:00`);
+            // Şarj saatleri: CHARGE içeren ancak DISCHARGE içermeyen aksiyonlar
+            const chargeHours = nonOutageHours
+                .filter(h => classifyAction(h.action) === "charge")
+                .map(h => Number(h.hour));
+
+            // Deşarj saatleri: DISCHARGE içeren ancak CHARGE içermeyen aksiyonlar
+            const dischargeHours = nonOutageHours
+                .filter(h => classifyAction(h.action) === "discharge")
+                .map(h => Number(h.hour));
+
+            const chargeRanges = formatHourRanges(chargeHours);
+            const dischargeRanges = formatHourRanges(dischargeHours);
 
             const basicUnserved = Number(planData?.basic?.unservedKwh ?? 0);
             const smartUnserved = Number(planData?.smart?.unservedKwh ?? 0);
 
             const parts = [];
             if (hasOutage) {
-                if (liveChartStrategyView === "custom" && customResult) {
+                if (liveChartStrategyView === "custom" && customPlan) {
+                    const critActive = Boolean(customPlan.config?.prioritizeCriticalBuildings ?? getLiveCustomStrategyConfig().prioritizeCriticalBuildings);
+                    const customUnserved = Number(customPlan.unservedKwh ?? 0);
                     parts.push(
-                        `Kesinti senaryosu aktif (Custom): Kritik bina önceliği ${customResult.config.prioritizeCriticalBuildings ? "açık" : "kapalı"}, karşılanamayan enerji ${customResult.unservedKwh.toFixed(1)} kWh (Basic: ${basicUnserved.toFixed(1)} kWh).`
+                        `Kesinti senaryosu aktif (Custom): Kritik bina önceliği ${critActive ? "açık" : "kapalı"}, karşılanamayan enerji ${customUnserved.toFixed(1)} kWh (Basic: ${basicUnserved.toFixed(1)} kWh).`
                     );
                 } else {
                     parts.push(
@@ -1117,16 +1163,141 @@
                     );
                 }
             }
-            if (chargeHours.length > 0) {
-                parts.push(`Batarya şarjı (güneş/fazla enerji) için aktif kesintisiz saatler: ${chargeHours.slice(0, 4).join(", ")}.`);
+            if (chargeRanges.length > 0) {
+                parts.push(`Şarj (batarya doldurma): ${chargeRanges.join(", ")}.`);
             }
-            if (dischargeHours.length > 0) {
-                parts.push(`Bataryadan yük besleme (deşarj) saatleri: ${dischargeHours.slice(0, 4).join(", ")}.`);
+            if (dischargeRanges.length > 0) {
+                parts.push(`Deşarj (bataryadan yük besleme): ${dischargeRanges.join(", ")}.`);
             }
             if (parts.length === 0) {
-                return "Mevcut koşullar altında batarya bekleme (HOLD) modunda tutuluyor.";
+                return "Mevcut koşullar altında ayrı şarj veya deşarj penceresi oluşmadı; batarya bekleme (HOLD) modunda tutuluyor.";
             }
             return parts.join(" ");
+        }
+
+        function getChartThemeColors() {
+            return isLightMode
+                ? { grid: "rgba(70, 110, 114, 0.25)", tick: "#466e72", legend: "#0d2224" }
+                : { grid: "rgba(111, 148, 152, 0.25)", tick: "#6f9498", legend: "#b7d6d8" };
+        }
+
+        function initLiveExtraCharts() {
+            if (typeof Chart === "undefined") return;
+            const c = getChartThemeColors();
+            const baseOptions = () => ({
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                scales: {
+                    x: {
+                        grid: { color: c.grid },
+                        ticks: { color: c.tick, font: { family: "monospace", size: 10 } }
+                    },
+                    y: {
+                        grid: { color: c.grid },
+                        ticks: { color: c.tick, font: { family: "monospace", size: 10 } },
+                        title: { display: true, text: "kWh", color: c.tick, font: { family: "monospace", size: 10 } }
+                    }
+                },
+                plugins: {
+                    legend: { display: true, labels: { color: c.legend, font: { family: "monospace", size: 11, weight: "bold" } } }
+                }
+            });
+
+            const gridCanvas = document.getElementById("liveGridChart");
+            if (gridCanvas) {
+                const opts = baseOptions();
+                opts.scales.y.beginAtZero = false;
+                opts.plugins.tooltip = {
+                    callbacks: {
+                        footer: (items) => {
+                            const byLabel = {};
+                            items.forEach(i => { byLabel[i.dataset.label] = i.parsed.y; });
+                            const basic = byLabel["Basic"];
+                            const smart = byLabel["Smart"];
+                            if (Number.isFinite(basic) && Number.isFinite(smart)) {
+                                const d = smart - basic;
+                                return `Smart − Basic: ${d >= 0 ? "+" : ""}${d.toFixed(1)} kWh`;
+                            }
+                            return "";
+                        }
+                    }
+                };
+                liveGridChart = new Chart(gridCanvas.getContext("2d"), {
+                    type: "line",
+                    data: {
+                        labels: [],
+                        datasets: [
+                            { label: "Basic", data: [], borderColor: "#94a3b8", backgroundColor: "rgba(148,163,184,0.10)", borderWidth: 2, borderDash: [5, 3], tension: 0.2, pointRadius: 2, spanGaps: true },
+                            { label: "Smart", data: [], borderColor: "#14b8a6", backgroundColor: "rgba(20,184,166,0.12)", borderWidth: 2.5, tension: 0.2, pointRadius: 2, spanGaps: true },
+                            { label: "Custom", data: [], borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.12)", borderWidth: 2, tension: 0.2, pointRadius: 2, spanGaps: true, hidden: true }
+                        ]
+                    },
+                    options: opts
+                });
+            }
+
+            const demandCanvas = document.getElementById("liveDemandSolarChart");
+            if (demandCanvas) {
+                liveDemandSolarChart = new Chart(demandCanvas.getContext("2d"), {
+                    type: "line",
+                    data: {
+                        labels: [],
+                        datasets: [
+                            { label: "Talep (kWh)", data: [], borderColor: "#f43f5e", backgroundColor: "rgba(244,63,94,0.08)", borderWidth: 2.5, tension: 0.25, pointRadius: 2 },
+                            { label: "Güneş Üretimi (kWh)", data: [], borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.18)", borderWidth: 2, fill: true, tension: 0.25, pointRadius: 2 }
+                        ]
+                    },
+                    options: (() => { const o = baseOptions(); o.scales.y.beginAtZero = true; return o; })()
+                });
+            }
+        }
+
+        function readHourNumber(h, keys) {
+            for (const k of keys) {
+                const v = h?.[k];
+                if (v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v))) return Number(v);
+            }
+            return null;
+        }
+
+        function updateLiveExtraCharts(planData, smartHours, customPlan) {
+            const labels = smartHours.map(h => `${String(h.hour).padStart(2, "0")}:00`);
+
+            if (liveGridChart) {
+                const basic = smartHours.map(h => readHourNumber(h, ["basicGridKwh"]));
+                const smart = smartHours.map(h => readHourNumber(h, ["smartGridKwh"]));
+                const hasGridData = basic.some(v => v !== null) || smart.some(v => v !== null);
+
+                let custom = [];
+                let hasCustom = false;
+                if (Array.isArray(customPlan?.hours) && customPlan.hours.length > 0) {
+                    const byHour = new Map(customPlan.hours.map(h => [Number(h.hour), h]));
+                    custom = smartHours.map(h => readHourNumber(byHour.get(Number(h.hour)), ["customGridKwh", "smartGridKwh", "gridKwh"]));
+                    hasCustom = custom.some(v => v !== null);
+                }
+
+                liveGridChart.data.labels = labels;
+                liveGridChart.data.datasets[0].data = basic;
+                liveGridChart.data.datasets[1].data = smart;
+                liveGridChart.data.datasets[2].data = hasCustom ? custom : [];
+                liveGridChart.data.datasets[2].hidden = !hasCustom;
+                liveGridChart.update();
+
+                const note = document.getElementById("liveGridChartNote");
+                if (note) {
+                    note.textContent = hasGridData
+                        ? "Şebekeden çekilen enerji (kWh) • Fareyle üzerine gelince Smart − Basic farkı görünür"
+                        : "Bu plan yanıtında saatlik şebeke verisi (basicGridKwh / smartGridKwh) yok.";
+                }
+            }
+
+            if (liveDemandSolarChart) {
+                liveDemandSolarChart.data.labels = labels;
+                liveDemandSolarChart.data.datasets[0].data = smartHours.map(h => readHourNumber(h, ["demandKwh"]));
+                liveDemandSolarChart.data.datasets[1].data = smartHours.map(h => readHourNumber(h, ["solarKwh"]));
+                liveDemandSolarChart.update();
+            }
         }
 
         function initLivePlanChart() {
@@ -1220,6 +1391,11 @@
             lastLivePlanState = { planData, modeLabel, manualOutage };
 
             const smartHours = Array.isArray(planData?.hours) ? planData.hours : [];
+            const customPlan = planData?.custom && typeof planData.custom === "object" ? planData.custom : null;
+            const hasCustomHours = Array.isArray(customPlan?.hours) && customPlan.hours.length > 0;
+            const customHours = hasCustomHours ? customPlan.hours : smartHours;
+            const customMissing = !customPlan || !hasCustomHours;
+
             const apiOutages = Array.isArray(planData?.outages) ? planData.outages : [];
             const effectiveOutages = [...apiOutages];
 
@@ -1236,8 +1412,14 @@
                 }
             }
 
-            document.getElementById("livePlanDateBadge").textContent =
-                `${modeLabel}: ${planData?.date || "--"} • ${formatKindLabel(planData?.demandProfile?.kind)}`;
+            const isSample = Boolean(planData?.isSample);
+            const dateBadge = document.getElementById("livePlanDateBadge");
+            dateBadge.textContent = isSample
+                ? `ÖRNEK VERİ • ${modeLabel}`
+                : `${modeLabel}: ${planData?.date || "--"} • ${formatKindLabel(planData?.demandProfile?.kind)}`;
+            dateBadge.className = isSample
+                ? "text-[10px] px-2 py-0.5 border font-bold bg-amber-500/20 border-amber-500 text-amber-300"
+                : "text-[10px] reanimation-inset px-2 py-0.5 border text-theme-secondary font-bold";
 
             const basedDays = Array.isArray(planData?.demandProfile?.basedOnDays) ? planData.demandProfile.basedOnDays.join(", ") : "--";
             document.getElementById("liveProfileMetaText").textContent =
@@ -1259,10 +1441,7 @@
                 }).join("");
             }
 
-            // Compute Custom Strategy Plan
-            const customResult = computeCustomLivePlan(planData, outageHourSet);
-
-            // B4 Comparison (Basic vs Smart vs Custom)
+            // B4 Comparison (Basic vs Smart vs Custom from backend json.custom)
             const basicCost = Number(planData?.basic?.costTl ?? 0);
             const smartCost = Number(planData?.smart?.costTl ?? 0);
             const basicCo2 = Number(planData?.basic?.co2Kg ?? 0);
@@ -1278,9 +1457,19 @@
             document.getElementById("cmpSmartCo2").textContent = `CO₂: ${smartCo2.toFixed(1)} kg`;
             document.getElementById("cmpSmartUnserved").textContent = `Karşılanamayan: ${smartUnserved.toFixed(1)} kWh`;
 
-            document.getElementById("cmpCustomCost").textContent = `${customResult.costTl.toFixed(2)} TL`;
-            document.getElementById("cmpCustomCo2").textContent = `CO₂: ${customResult.co2Kg.toFixed(1)} kg`;
-            document.getElementById("cmpCustomUnserved").textContent = `Karşılanamayan: ${customResult.unservedKwh.toFixed(1)} kWh`;
+            if (customPlan) {
+                const customCost = Number(customPlan.costTl ?? 0);
+                const customCo2 = Number(customPlan.co2Kg ?? 0);
+                const customUnserved = Number(customPlan.unservedKwh ?? 0);
+                document.getElementById("cmpCustomCost").textContent = `${customCost.toFixed(2)} TL`;
+                document.getElementById("cmpCustomCo2").textContent = `CO₂: ${customCo2.toFixed(1)} kg`;
+                document.getElementById("cmpCustomUnserved").textContent = `Karşılanamayan: ${customUnserved.toFixed(1)} kWh`;
+            } else {
+                appendLog("ERROR", "Backend yanıtında json.custom yok; Custom sonuçları gösterilemiyor.");
+                document.getElementById("cmpCustomCost").textContent = "-- TL";
+                document.getElementById("cmpCustomCo2").textContent = "CO₂: -- kg";
+                document.getElementById("cmpCustomUnserved").textContent = "Karşılanamayan: -- kWh";
+            }
 
             const costDiff = smartCost - basicCost;
             const co2Diff = smartCo2 - basicCo2;
@@ -1288,24 +1477,43 @@
                 `${costDiff >= 0 ? "+" : ""}${costDiff.toFixed(2)} TL`;
             document.getElementById("cmpDeltaCo2").textContent =
                 `CO₂ Farkı: ${co2Diff >= 0 ? "+" : ""}${co2Diff.toFixed(1)} kg`;
-            document.getElementById("cmpAssuranceNote").textContent = costDiff > 0
-                ? "Ek maliyet = kesinti güvencesi ve öncelikli yük koruması."
-                : "Smart plan bu koşulda maliyet ve güvenceyi birlikte optimize etti.";
+            const outageInPlan = Boolean(manualOutage) || effectiveOutages.length > 0;
+            let assuranceText;
+            if (costDiff <= 0) {
+                assuranceText = "Smart plan bu koşulda Basic'ten daha ucuz veya eşit maliyetle çalıştı.";
+            } else if (outageInPlan) {
+                assuranceText = "Ek maliyet = kesinti güvencesi ve öncelikli yük koruması.";
+            } else {
+                assuranceText = "Kesinti senaryosu yok: Smart bu koşulda Basic'ten pahalı. Avantajı kesinti eklenince görülür.";
+            }
+            document.getElementById("cmpAssuranceNote").textContent = assuranceText;
 
+            const cfg = customPlan?.config || getLiveCustomStrategyConfig();
             document.getElementById("liveCustomSummaryStrip").innerHTML =
-                `<span class="font-bold text-amber-400">[CUSTOM_PARAM]</span> Rezerv: <strong>%${customResult.config.minimumReservePercent}</strong> • ` +
-                `Yüksek Fiyat Eşiği: <strong>${customResult.config.highPriceThreshold.toFixed(2)} TL/kWh</strong> • ` +
-                `Kesinti Hazırlığı: <strong>${customResult.config.outagePreparationHours} saat</strong> (${customResult.prepHoldCount} saat koruma) • ` +
-                `Kritik Bina Önceliği: <strong>${customResult.config.prioritizeCriticalBuildings ? "AKTİF" : "PASİF"}</strong>`;
+                `<span class="font-bold text-amber-400">[CUSTOM_PARAM]</span> Rezerv: <strong>%${Number(cfg.minimumReservePercent ?? 0)}</strong> • ` +
+                `Yüksek Fiyat Eşiği: <strong>${Number(cfg.highPriceThreshold ?? 0).toFixed(2)} TL/kWh</strong> • ` +
+                `Kesinti Hazırlığı: <strong>${Number(cfg.outagePreparationHours ?? 0)} saat</strong> • ` +
+                `Yüksek Fiyat Batarya: <strong>${cfg.useBatteryForHighPrice ? "AÇIK" : "KAPALI"}</strong> • ` +
+                `Kritik Bina Önceliği: <strong>${cfg.prioritizeCriticalBuildings ? "AKTİF" : "PASİF"}</strong>`;
 
-            const activeHours = liveChartStrategyView === "custom" ? customResult.hours : smartHours;
+            if (customMissing && !isSample) {
+                document.getElementById("liveCustomSummaryStrip").innerHTML =
+                    `<span class="font-bold text-rose-400">[CUSTOM_VERİ_YOK]</span> Backend /api/live/plan yanıtında <strong>custom</strong> ` +
+                    `${customPlan ? "(hours alanı boş)" : "alanı"} dönmedi. Custom karşılaştırması ve grafiği bu yüzden gösterilemiyor; ` +
+                    `Custom görünümünde şu an Smart verisi çizilir.`;
+            }
+
+            const activeHours = liveChartStrategyView === "custom" ? customHours : smartHours;
             const hasAnyOutage = Boolean(manualOutage) || effectiveOutages.length > 0;
 
             document.getElementById("liveRecommendationText").textContent =
-                buildTurkishRecommendation(planData, activeHours, hasAnyOutage, outageHourSet, customResult);
+                (isSample ? "(Örnek veri) " : "") +
+                buildTurkishRecommendation(planData, activeHours, hasAnyOutage, outageHourSet, customPlan);
 
             document.getElementById("liveActionStrategyTag").textContent =
-                liveChartStrategyView === "custom" ? "CUSTOM STRATEJİ" : "SMART STRATEJİ";
+                liveChartStrategyView === "custom"
+                    ? (customMissing ? "CUSTOM VERİSİ YOK (SMART GÖSTERİLİYOR)" : "CUSTOM STRATEJİ")
+                    : "SMART STRATEJİ";
 
             // B3 Chart
             if (livePlanChart) {
@@ -1314,12 +1522,14 @@
                 livePlanChart.data.datasets[1].data = activeHours.map(h => Number(h.carbonKgPerKwh ?? 0));
                 livePlanChart.data.datasets[2].data = activeHours.map(h => Number(h.solarKwh ?? 0));
                 livePlanChart.data.datasets[3].label = liveChartStrategyView === "custom"
-                    ? "Batarya SOC - Custom (kWh)"
+                    ? (customMissing ? "Batarya SOC - Custom verisi yok (Smart)" : "Batarya SOC - Custom (kWh)")
                     : "Batarya SOC - Smart (kWh)";
                 livePlanChart.data.datasets[3].borderColor = liveChartStrategyView === "custom" ? "#f59e0b" : "#14b8a6";
                 livePlanChart.data.datasets[3].data = activeHours.map(h => Number(h.batterySocKwh ?? 0));
                 livePlanChart.update();
             }
+
+            updateLiveExtraCharts(planData, smartHours, customPlan);
 
             // Hourly Action & Outage Grid (0-23)
             const actionGrid = document.getElementById("liveHourlyActionGrid");
@@ -1329,9 +1539,9 @@
                 let badgeClass = "reanimation-inset text-theme-muted";
                 if (isOutage) {
                     badgeClass = "border-rose-500 bg-rose-500/20 text-rose-400 font-black";
-                } else if (act.includes("CHARGE")) {
+                } else if (classifyAction(act) === "charge") {
                     badgeClass = "border-teal-400 bg-teal-500/20 text-teal-300 font-black";
-                } else if (act.includes("DISCHARGE")) {
+                } else if (classifyAction(act) === "discharge") {
                     badgeClass = "border-amber-400 bg-amber-500/20 text-amber-300 font-black";
                 }
                 return `
@@ -1352,11 +1562,18 @@
             return { startHour, endHour, duration };
         }
 
+        let livePlanRequestSeq = 0;
         async function fetchAndRenderLivePlan() {
+            const mySeq = ++livePlanRequestSeq;
             const manualOutage = getManualOutageRange();
-            const body = manualOutage
-                ? { outage: { startHour: manualOutage.startHour, durationHours: manualOutage.duration } }
-                : {};
+            const customStrategyConfig = getLiveCustomStrategyConfig();
+
+            const body = {
+                customStrategyConfig
+            };
+            if (manualOutage) {
+                body.outage = { startHour: manualOutage.startHour, durationHours: manualOutage.duration };
+            }
 
             let planData = null;
             try {
@@ -1367,18 +1584,27 @@
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const json = await res.json();
-                planData = json?.data || json;
+                const root = json?.data || json;
+                planData = {
+                    ...root,
+                    custom: root?.custom ?? json?.custom ?? root?.customStrategy ?? root?.customPlan ?? null
+                };
                 if (!Array.isArray(planData?.hours)) throw new Error("Saatlik plan dizisi eksik");
+                liveHealthState.planOk = true;
             } catch (err) {
                 planData = buildFallbackPlan(
                     false,
                     Boolean(manualOutage),
                     manualOutage ? manualOutage.startHour : 18,
-                    manualOutage ? manualOutage.duration : 3
+                    manualOutage ? manualOutage.duration : 3,
+                    customStrategyConfig
                 );
-                appendLog("INFO", `Canlı plan (/api/live/plan) yedek veriyle gösterildi: ${err.message}`);
+                liveHealthState.planOk = false;
+                appendLog("INFO", `Canlı plan (/api/live/plan) örnek veriyle gösterildi: ${err.message}`);
             }
 
+            if (mySeq !== livePlanRequestSeq || liveSubtab !== "today") return; // eski/yarış yanıtı
+            syncLiveDataHealthBanner();
             renderPlanIntoLiveUI(planData, "BUGÜN PLANI", manualOutage);
         }
 
@@ -1391,11 +1617,14 @@
                 const json = await res.json();
                 yestData = json?.data || json;
                 if (!Array.isArray(yestData?.hours)) throw new Error("Dün verisi eksik");
+                liveHealthState.yesterdayOk = true;
             } catch (err) {
                 yestData = buildFallbackPlan(true, false);
-                appendLog("INFO", `Dün verisi (/api/live/yesterday) yedek veriyle gösterildi: ${err.message}`);
+                liveHealthState.yesterdayOk = false;
+                appendLog("INFO", `Dün verisi (/api/live/yesterday) örnek veriyle gösterildi: ${err.message}`);
             }
 
+            syncLiveDataHealthBanner();
             renderPlanIntoLiveUI(yestData, "DÜN (GERÇEKLEŞEN)", null);
         }
 
@@ -2183,6 +2412,17 @@
                 telemetryChart.data.datasets[0].pointBackgroundColor = accentLineColor;
                 telemetryChart.update();
             }
+
+            [liveGridChart, liveDemandSolarChart].forEach(ch => {
+                if (!ch) return;
+                ch.options.scales.x.grid.color = gridColor;
+                ch.options.scales.y.grid.color = gridColor;
+                ch.options.scales.x.ticks.color = tickColor;
+                ch.options.scales.y.ticks.color = tickColor;
+                ch.options.scales.y.title.color = tickColor;
+                ch.options.plugins.legend.labels.color = legendColor;
+                ch.update();
+            });
 
             if (livePlanChart) {
                 livePlanChart.options.scales.x.grid.color = gridColor;
