@@ -540,6 +540,7 @@
                         <p id="cmpBasicCost" class="text-xl font-black text-theme-primary">-- TL</p>
                         <p id="cmpBasicCo2" class="text-xs text-theme-secondary">CO₂: -- kg</p>
                         <p id="cmpBasicUnserved" class="text-xs text-theme-secondary">Karşılanamayan: -- kWh</p>
+                        <p id="cmpBasicLoss" class="text-xs text-theme-secondary">Batarya kaybı: -- kWh</p>
                     </div>
 
                     <div class="p-4 reanimation-inset border border-teal-500/50 space-y-1">
@@ -547,6 +548,7 @@
                         <p id="cmpSmartCost" class="text-xl font-black text-theme-primary">-- TL</p>
                         <p id="cmpSmartCo2" class="text-xs text-theme-secondary">CO₂: -- kg</p>
                         <p id="cmpSmartUnserved" class="text-xs text-theme-secondary">Karşılanamayan: -- kWh</p>
+                        <p id="cmpSmartLoss" class="text-xs text-theme-secondary">Batarya kaybı: -- kWh</p>
                     </div>
 
                     <div class="p-4 reanimation-inset border border-amber-500/50 space-y-1">
@@ -554,6 +556,7 @@
                         <p id="cmpCustomCost" class="text-xl font-black text-theme-primary">-- TL</p>
                         <p id="cmpCustomCo2" class="text-xs text-theme-secondary">CO₂: -- kg</p>
                         <p id="cmpCustomUnserved" class="text-xs text-theme-secondary">Karşılanamayan: -- kWh</p>
+                        <p id="cmpCustomLoss" class="text-xs text-theme-secondary">Batarya kaybı: -- kWh</p>
                     </div>
                 </div>
 
@@ -628,6 +631,45 @@
             </div>
         </div>
 
+        <!-- LIVE BATTERY MODEL PANEL (POST /api/live/plan -> batteryConfig) -->
+        <div class="reanimation-box p-5 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-teal-500/20 pb-3">
+                <div>
+                    <h2 class="text-sm font-black text-theme-accent uppercase tracking-widest">
+                        <span class="bracket-head">BATARYA_MODELİ // GÜÇ SINIRI VE VERİM</span>
+                    </h2>
+                    <p class="text-[10px] text-theme-muted mt-0.5">
+                        Kapalıyken backend'in ideal batarya modeli kullanılır (isteğe batteryConfig eklenmez). Açıkken değerler batteryConfig olarak gönderilir ve batarya kaybı hesaplanır.
+                    </p>
+                </div>
+                <span id="liveBatteryModelBadge" class="text-[10px] reanimation-inset px-2 py-0.5 border text-theme-secondary font-bold">BATARYA: --</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                <label class="flex items-center space-x-2 cursor-pointer text-[11px] pb-2">
+                    <input type="checkbox" id="liveBatConfiguredCb" onchange="onLiveBatteryConfigChange()" class="accent-teal-500">
+                    <span>Gerçekçi batarya modeli kullan</span>
+                </label>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-theme-secondary mb-1">MAX_ŞARJ_GÜCÜ (kW)</label>
+                    <input type="number" id="liveBatChargePowerInput" min="0" step="1" placeholder="kapasite / 2" onchange="onLiveBatteryConfigChange()" oninput="this.dataset.touched='1'" class="w-full reanimation-inset border px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-theme-secondary mb-1">MAX_DEŞARJ_GÜCÜ (kW)</label>
+                    <input type="number" id="liveBatDischargePowerInput" min="0" step="1" placeholder="kapasite / 2" onchange="onLiveBatteryConfigChange()" oninput="this.dataset.touched='1'" class="w-full reanimation-inset border px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-theme-secondary mb-1">ŞARJ_VERİMİ (%)</label>
+                    <input type="number" id="liveBatChargeEffInput" min="1" max="100" step="0.5" value="95" onchange="onLiveBatteryConfigChange()" class="w-full reanimation-inset border px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-theme-secondary mb-1">DEŞARJ_VERİMİ (%)</label>
+                    <input type="number" id="liveBatDischargeEffInput" min="1" max="100" step="0.5" value="95" onchange="onLiveBatteryConfigChange()" class="w-full reanimation-inset border px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
+                </div>
+            </div>
+            <p id="liveBatteryConfigError" class="hidden text-[11px] font-bold text-rose-400"></p>
+        </div>
+
         <!-- B3: 24-Hour Live Chart + Outages & Hourly Action Strip -->
         <div class="reanimation-box p-6 space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-3 border-b border-teal-500/20 pb-3">
@@ -652,7 +694,7 @@
             <div class="space-y-2 pt-2">
                 <div class="flex flex-wrap justify-between items-center gap-2 text-[10px] font-bold uppercase text-theme-muted">
                     <span>SAATLİK AKSİYON VE KESİNTİ İŞARETLERİ (00 - 23) — <span id="liveActionStrategyTag" class="text-theme-accent">SMART</span></span>
-                    <span>ŞARJ (CHARGE) • DEŞARJ (DISCHARGE) • KESİNTİ (OUTAGE)</span>
+                    <span>ŞARJ (CHARGE) • DEŞARJ (DISCHARGE) • KESİNTİ (OUTAGE) • −X kWh = BATARYA KAYBI</span>
                 </div>
                 <div id="liveHourlyActionGrid" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-12 gap-1.5 text-[10px]">
                 </div>
@@ -982,6 +1024,81 @@
                     lastLivePlanState.modeLabel,
                     lastLivePlanState.manualOutage
                 );
+            }
+        };
+
+        let liveLastBatteryCapacityKwh = null;
+
+        function getLiveBatteryConfig() {
+            const enabled = Boolean(document.getElementById("liveBatConfiguredCb")?.checked);
+            if (!enabled) return { enabled: false, config: null, error: null };
+
+            const chargePower = parseFloat(document.getElementById("liveBatChargePowerInput")?.value);
+            const dischargePower = parseFloat(document.getElementById("liveBatDischargePowerInput")?.value);
+            const chargeEffPct = parseFloat(document.getElementById("liveBatChargeEffInput")?.value);
+            const dischargeEffPct = parseFloat(document.getElementById("liveBatDischargeEffInput")?.value);
+
+            const problems = [];
+            if (!(chargePower > 0)) problems.push("şarj gücü 0'dan büyük olmalı");
+            if (!(dischargePower > 0)) problems.push("deşarj gücü 0'dan büyük olmalı");
+            if (!(chargeEffPct > 0 && chargeEffPct <= 100)) problems.push("şarj verimi %0-100 arasında olmalı");
+            if (!(dischargeEffPct > 0 && dischargeEffPct <= 100)) problems.push("deşarj verimi %0-100 arasında olmalı");
+            if (problems.length > 0) {
+                return { enabled: true, config: null, error: `Batarya ayarı geçersiz: ${problems.join(", ")}.` };
+            }
+            return {
+                enabled: true,
+                error: null,
+                config: {
+                    maxChargePowerKw: chargePower,
+                    maxDischargePowerKw: dischargePower,
+                    chargeEfficiency: chargeEffPct / 100,
+                    dischargeEfficiency: dischargeEffPct / 100
+                }
+            };
+        }
+
+        // Güç alanları boşsa / kullanıcı dokunmadıysa, planın bildirdiği kapasitenin yarısı (C/2) önerilir.
+        function prefillBatteryPowerInputs(capacityKwh) {
+            const cap = Number(capacityKwh);
+            if (!Number.isFinite(cap) || cap <= 0) return;
+            liveLastBatteryCapacityKwh = cap;
+            ["liveBatChargePowerInput", "liveBatDischargePowerInput"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.dataset.touched !== "1") el.value = String(Math.round(cap / 2));
+            });
+        }
+
+        function updateBatteryModelBadge(battery) {
+            const badge = document.getElementById("liveBatteryModelBadge");
+            if (!badge) return;
+            const cap = Number(battery?.capacityKwh);
+            const capText = Number.isFinite(cap) ? ` • Kapasite: ${cap} kWh` : "";
+            let text = "BATARYA: --";
+            let cls = "text-[10px] reanimation-inset px-2 py-0.5 border text-theme-secondary font-bold";
+            if (battery?.model === "configured" && battery.config) {
+                const c = battery.config;
+                text = `BATARYA: ÖZEL • Şarj ${c.maxChargePowerKw} kW • Deşarj ${c.maxDischargePowerKw} kW • Verim %${(Number(c.chargeEfficiency) * 100).toFixed(1)} / %${(Number(c.dischargeEfficiency) * 100).toFixed(1)}${capText}`;
+                cls = "text-[10px] px-2 py-0.5 border font-bold bg-teal-500/20 border-teal-400 text-theme-accent";
+            } else if (battery?.model === "ideal") {
+                text = `BATARYA: İDEAL MODEL${capText}`;
+            } else if (Number.isFinite(cap)) {
+                text = `BATARYA: Kapasite ${cap} kWh`;
+            }
+            badge.textContent = text;
+            badge.className = cls;
+        }
+
+        window.onLiveBatteryConfigChange = function () {
+            const err = document.getElementById("liveBatteryConfigError");
+            const batt = getLiveBatteryConfig();
+            if (err) {
+                err.textContent = batt.error || "";
+                err.classList.toggle("hidden", !batt.error);
+            }
+            if (batt.error) return; // geçersiz değerle istek atma
+            if (liveSubtab === "today") {
+                fetchAndRenderLivePlan();
             }
         };
 
@@ -1471,6 +1588,15 @@
                 document.getElementById("cmpCustomUnserved").textContent = "Karşılanamayan: -- kWh";
             }
 
+            const fmtLoss = (v) => (v !== null && v !== undefined && Number.isFinite(Number(v)))
+                ? `Batarya kaybı: ${Number(v).toFixed(1)} kWh`
+                : "Batarya kaybı: -- kWh";
+            document.getElementById("cmpBasicLoss").textContent = fmtLoss(planData?.basic?.totalBatteryLossKwh);
+            document.getElementById("cmpSmartLoss").textContent = fmtLoss(planData?.smart?.totalBatteryLossKwh);
+            document.getElementById("cmpCustomLoss").textContent = fmtLoss(customPlan?.totalBatteryLossKwh);
+            updateBatteryModelBadge(planData?.battery);
+            prefillBatteryPowerInputs(planData?.battery?.capacityKwh);
+
             const costDiff = smartCost - basicCost;
             const co2Diff = smartCo2 - basicCo2;
             document.getElementById("cmpDeltaCost").textContent =
@@ -1548,6 +1674,9 @@
                     <div class="p-1.5 border ${badgeClass} text-center">
                         <div class="font-bold">${String(h.hour).padStart(2, "0")}:00</div>
                         <div class="truncate">${isOutage ? "KESİNTİ" : act}</div>
+                        ${Number(h.batteryLossKwh) > 0.005
+                            ? `<div class="text-[9px] opacity-80 whitespace-nowrap" title="Bu saatteki batarya kaybı">−${Number(h.batteryLossKwh).toFixed(1)} kWh</div>`
+                            : ""}
                     </div>
                 `;
             }).join("");
@@ -1568,9 +1697,22 @@
             const manualOutage = getManualOutageRange();
             const customStrategyConfig = getLiveCustomStrategyConfig();
 
+            const batteryState = getLiveBatteryConfig();
+            if (batteryState.error) {
+                const errEl = document.getElementById("liveBatteryConfigError");
+                if (errEl) {
+                    errEl.textContent = batteryState.error;
+                    errEl.classList.remove("hidden");
+                }
+                return; // geçersiz batarya ayarıyla istek gönderilmez
+            }
+
             const body = {
                 customStrategyConfig
             };
+            if (batteryState.config) {
+                body.batteryConfig = batteryState.config;
+            }
             if (manualOutage) {
                 body.outage = { startHour: manualOutage.startHour, durationHours: manualOutage.duration };
             }
