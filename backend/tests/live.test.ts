@@ -7,11 +7,14 @@ import './test-env';
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
+import { createApp } from '../src/app';
 import { computeCarbon } from '../src/live/carbon';
 import { DemandProfileService, pickSimilarDays, seasonalDistance } from '../src/live/demand-profile.service';
 import { EpiasClient, OutageRecord, recordInstant } from '../src/live/epias.client';
 import { InMemoryLiveDataRepository } from '../src/live/live-data.repository';
+import { listLocationsResponse, resolveLocation } from '../src/live/locations';
 import { matchesLocation, toHourWindow } from '../src/live/outage';
 import { deriveSmartConfig, LivePlanService, percentile } from '../src/live/live-plan.service';
 import { LiveStatusService } from '../src/live/live-status.service';
@@ -201,7 +204,7 @@ describe('Kesintiler', () => {
     assert.strictEqual(toHourWindow(t('2026-12-08T10:00:00+03:00'), t('2026-12-08T12:00:00+03:00'), DATE), null);
   });
 
-  it('EPİAŞ yanıtını ayrıştırır, senkronizasyon yalnızca bina konumundakileri kaydeder', async () => {
+  it('EPİAŞ yanıtını ayrıştırır, senkronizasyon tüm illeri kaydeder ve okuma konuma göre süzer', async () => {
     const item = (id: number, province: string, district: string) => ({
       id,
       province,
@@ -224,8 +227,10 @@ describe('Kesintiler', () => {
     const repo = new InMemoryLiveDataRepository();
     const weather = new WeatherClient({ baseUrl: 'https://w', lat: 0, lon: 0 }, (async () => json(weatherBody)) as unknown as typeof fetch);
     const report = await new LiveSyncService(epias, weather, repo).syncDay(DATE);
-    assert.strictEqual(report.outages.rows, 1);
-    assert.strictEqual((await repo.getOutages(DATE))[0]!.district, 'Alaşehir');
+    assert.strictEqual(report.outages.rows, 3);
+    assert.strictEqual((await repo.getOutages(DATE, { province: 'MANİSA', district: 'ALAŞEHİR' })).length, 1);
+    assert.strictEqual((await repo.getOutages(DATE, { province: 'MANİSA', district: 'ALAŞEHİR' }))[0]!.district, 'Alaşehir');
+    assert.strictEqual((await repo.getOutages(DATE, { province: 'İZMİR', district: '' }))[0]!.district, 'Bornova');
   });
 });
 
@@ -422,6 +427,191 @@ describe('Canlı plan (gerçek Java motoruyla)', () => {
     assert.strictEqual(s.carbon.asOfHour, 12);
     assert.strictEqual(s.stale, false);
     assert.ok(s.solar.forecastKwhToday! > 0);
+  });
+
+  it('çoklu lokasyon: farklı şehirlerin hava verisi izole edilir ve kesinti konuma göre filtrelenir', async () => {
+    const now = new Date(hourInstant(DATE, 14).getTime() + 60000);
+    const repo = await filled(23);
+
+    // Antalya: çok güneşli (700 W/m2), Trabzon: yoğun bulutlu (50 W/m2)
+    await repo.saveWeather(
+      Array.from({ length: 24 }, (_, h) => ({
+        time: hourInstant(DATE, h),
+        cloudCoverPercent: 10,
+        ghiWm2: h >= 7 && h <= 17 ? 700 : 0,
+        temperatureC: 24,
+      })),
+      'antalya'
+    );
+    await repo.saveWeather(
+      Array.from({ length: 24 }, (_, h) => ({
+        time: hourInstant(DATE, h),
+        cloudCoverPercent: 95,
+        ghiWm2: h >= 7 && h <= 17 ? 50 : 0,
+        temperatureC: 8,
+      })),
+      'trabzon'
+    );
+
+    // Yalnızca Manisa/Alaşehir'de EPİAŞ kesintisi var
+    await repo.saveOutages([
+      {
+        kind: 'planned',
+        epiasId: 99,
+        province: 'MANİSA',
+        district: 'Alaşehir',
+        start: new Date(`${DATE}T18:00:00+03:00`),
+        end: new Date(`${DATE}T21:00:00+03:00`),
+        reason: 'Hat Bakımı',
+        affectedSubscribers: 120,
+      },
+    ]);
+
+    const svc = service(repo);
+    const antalyaPlan = await svc.plan({ date: DATE, now, locationId: 'antalya', batteryCapacityKwh: 500 });
+    const trabzonPlan = await svc.plan({ date: DATE, now, locationId: 'trabzon', batteryCapacityKwh: 500 });
+    const manisaPlan = await svc.plan({ date: DATE, now, locationId: 'manisa-alasehir', batteryCapacityKwh: 500 });
+
+    assert.strictEqual(antalyaPlan.location.id, 'antalya');
+    assert.strictEqual(trabzonPlan.location.id, 'trabzon');
+    assert.ok(antalyaPlan.weather.forecastSolarKwh > trabzonPlan.weather.forecastSolarKwh * 5);
+
+    assert.strictEqual(manisaPlan.outages.length, 1);
+    assert.strictEqual(manisaPlan.outageCoverage.status, 'active');
+    assert.strictEqual(antalyaPlan.outages.length, 0);
+    assert.strictEqual(antalyaPlan.outageCoverage.status, 'no_outages_reported');
+  });
+
+  it('on-demand Open-Meteo: seçilen şehir için eksik hava verisini çekip önbellekler', async () => {
+    const now = new Date(hourInstant(DATE, 14).getTime());
+    const repo = new InMemoryLiveDataRepository(() => now);
+    await repo.savePrices(
+      ptfBody.items.map((item, h) => ({ time: hourInstant(DATE, h), ptfTlPerMwh: item.price }))
+    );
+
+    const requestedUrls: string[] = [];
+    const weather = new WeatherClient(
+      { baseUrl: 'https://weather.test/v1/forecast', lat: 38.35, lon: 28.52 },
+      (async (url: string) => {
+        requestedUrls.push(url);
+        return json({
+          hourly: {
+            time: Array.from({ length: 24 }, (_, h) => `${DATE}T${hh(h)}`),
+            cloud_cover: Array.from({ length: 24 }, () => 15),
+            shortwave_radiation: Array.from({ length: 24 }, (_, h) => (h >= 7 && h <= 17 ? 550 : 0)),
+            temperature_2m: Array.from({ length: 24 }, () => 21),
+          },
+        });
+      }) as unknown as typeof fetch
+    );
+    const epias = new EpiasClient({ username: '', password: '', authUrl: '', apiBase: '' });
+    const sync = new LiveSyncService(epias, weather, repo);
+    const ensureWeather = (d: string, loc: Parameters<LiveSyncService['ensureWeather']>[1], opts?: { now?: Date }) =>
+      sync.ensureWeather(d, loc, opts);
+
+    const planSvc = new LivePlanService(
+      new JavaProcessSimulationEngineClient(),
+      repo,
+      demand,
+      async () => csv('price.csv'),
+      config,
+      ensureWeather
+    );
+
+    // 1. istek: Antalya verisi yok -> Open-Meteo'dan Antalya koordinatlarıyla (36.89, 30.71) çekilir
+    const first = await planSvc.plan({ date: DATE, now, locationId: 'antalya', batteryCapacityKwh: 200 });
+    assert.strictEqual(requestedUrls.length, 1);
+    assert.ok(requestedUrls[0]!.includes('latitude=36.89'));
+    assert.ok(requestedUrls[0]!.includes('longitude=30.71'));
+    assert.strictEqual(first.location.id, 'antalya');
+    assert.ok(first.weather.forecastSolarKwh > 0);
+
+    // 2. istek: aynı gün içinde TTL dolmadan önbellekten gelir (yeni ağ isteği olmaz)
+    const statusSvc = new LiveStatusService(repo, ensureWeather);
+    const st = await statusSvc.status(now, { locationId: 'antalya' });
+    assert.strictEqual(requestedUrls.length, 1);
+    assert.strictEqual(st.location.id, 'antalya');
+    assert.strictEqual(st.weather.temperatureC, 21);
+  });
+
+  it('özel koordinat (custom location) ve il bilgisi yokken outageCoverage = no_province çalışır', async () => {
+    const now = new Date(hourInstant(DATE, 14).getTime());
+    const repo = new InMemoryLiveDataRepository(() => now);
+    const customLoc = resolveLocation({ location: { name: 'Özel Saha', lat: 37.1234, lon: 33.5678 } });
+    assert.strictEqual(customLoc.isCustom, true);
+    assert.strictEqual(customLoc.id, 'custom:37.123,33.568');
+
+    await repo.saveWeather(
+      Array.from({ length: 24 }, (_, h) => ({
+        time: hourInstant(DATE, h),
+        cloudCoverPercent: 20,
+        ghiWm2: h >= 8 && h <= 16 ? 400 : 0,
+        temperatureC: 16,
+      })),
+      customLoc.id
+    );
+
+    const plan = await service(repo).plan({
+      date: DATE,
+      now,
+      location: { name: 'Özel Saha', lat: 37.1234, lon: 33.5678 },
+      batteryCapacityKwh: 200,
+    });
+    assert.strictEqual(plan.location.name, 'Özel Saha');
+    assert.strictEqual(plan.location.isCustom, true);
+    assert.strictEqual(plan.outageCoverage.status, 'no_province');
+  });
+});
+
+describe('Canlı lokasyon HTTP uçları ve doğrulama', () => {
+  const listen = async () => {
+    const server = http.createServer(createApp());
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = (server.address() as { port: number }).port;
+    return {
+      url: `http://127.0.0.1:${port}`,
+      close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+    };
+  };
+
+  it('GET /api/live/locations ön tanımlı şehir listesini döner', async () => {
+    const srv = await listen();
+    try {
+      const res = await fetch(`${srv.url}/api/live/locations`);
+      assert.strictEqual(res.status, 200);
+      const body: any = await res.json();
+      assert.strictEqual(body.success, true);
+      assert.strictEqual(body.defaultLocationId, listLocationsResponse().defaultLocationId);
+      assert.strictEqual(body.supportsCustomCoordinates, true);
+      assert.ok(Array.isArray(body.locations) && body.locations.length >= 10);
+      assert.ok(body.locations.some((l: any) => l.id === 'antalya'));
+      assert.ok(body.locations.some((l: any) => l.id === 'trabzon'));
+    } finally {
+      await srv.close();
+    }
+  });
+
+  it('geçersiz locationId veya geçersiz koordinatta 400 döner', async () => {
+    const srv = await listen();
+    try {
+      // Bilinmeyen lokasyon ID
+      const unknown = await fetch(`${srv.url}/api/live/status?locationId=bilinmeyen-sehir`);
+      assert.strictEqual(unknown.status, 400);
+
+      // Enlem sınır dışı
+      const badCoords = await fetch(`${srv.url}/api/live/plan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ location: { lat: 120, lon: 30 } }),
+      });
+      assert.strictEqual(badCoords.status, 400);
+
+      // Yalnızca lat verilip lon eksik bırakılması
+      const missingLon = await fetch(`${srv.url}/api/live/status?lat=38.5`);
+      assert.strictEqual(missingLon.status, 400);
+    } finally {
+      await srv.close();
+    }
   });
 });
 

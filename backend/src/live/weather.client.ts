@@ -21,10 +21,12 @@ export interface WeatherConfig {
 export class WeatherClient {
   constructor(private readonly config: WeatherConfig, private readonly fetchFn: typeof fetch = fetch) {}
 
-  public async fetchDay(date: string): Promise<WeatherRow[]> {
+  public async fetchDay(date: string, coords?: { lat: number; lon: number }): Promise<WeatherRow[]> {
+    const lat = coords?.lat ?? this.config.lat;
+    const lon = coords?.lon ?? this.config.lon;
     const url = new URL(this.config.baseUrl);
-    url.searchParams.set('latitude', String(this.config.lat));
-    url.searchParams.set('longitude', String(this.config.lon));
+    url.searchParams.set('latitude', String(lat));
+    url.searchParams.set('longitude', String(lon));
     url.searchParams.set('hourly', 'cloud_cover,shortwave_radiation,temperature_2m');
     url.searchParams.set('timezone', 'Europe/Istanbul');
     url.searchParams.set('start_date', date);

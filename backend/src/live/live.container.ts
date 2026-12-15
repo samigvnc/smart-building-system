@@ -44,11 +44,15 @@ export function getLiveServices(): LiveServices {
   const csv = new CsvSimulationDataRepository();
   const fallbackPrices = () => demandRepository.getPriceProfile().catch(() => csv.getPriceProfile());
 
+  const sync = new LiveSyncService(epias, weather, repository);
+  const ensureWeather = (date: string, location: Parameters<LiveSyncService['ensureWeather']>[1], opts?: { now?: Date }) =>
+    sync.ensureWeather(date, location, opts);
+
   instance = {
     repository,
-    sync: new LiveSyncService(epias, weather, repository),
-    status: new LiveStatusService(repository),
-    plan: new LivePlanService(createSimulationEngineClient(), repository, demand, fallbackPrices),
+    sync,
+    status: new LiveStatusService(repository, ensureWeather),
+    plan: new LivePlanService(createSimulationEngineClient(), repository, demand, fallbackPrices, undefined, ensureWeather),
   };
   return instance;
 }

@@ -4,6 +4,7 @@ import { LiveController } from '../controllers/live.controller';
 const router = Router();
 const controller = new LiveController();
 
+router.get('/locations', controller.locations);
 router.get('/status', controller.status);
 router.post('/plan', controller.plan);
 router.get('/yesterday', controller.yesterday);

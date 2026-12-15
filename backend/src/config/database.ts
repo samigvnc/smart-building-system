@@ -156,12 +156,33 @@ async function initTables(client: PoolClient): Promise<void> {
   `);
   await client.query(`
     CREATE TABLE IF NOT EXISTS live_weather_hourly (
-      time TIMESTAMPTZ PRIMARY KEY,
+      location_id VARCHAR(80) NOT NULL DEFAULT 'manisa-alasehir',
+      time TIMESTAMPTZ NOT NULL,
       cloud_cover_percent DOUBLE PRECISION,
       ghi_wm2 DOUBLE PRECISION NOT NULL,
       temperature_c DOUBLE PRECISION,
-      fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (location_id, time)
     );
+  `);
+  // Eski şemadan (tekil PRIMARY KEY (time)) yükseltme: mevcut veriyi varsayılan lokasyona taşır
+  await client.query(`
+    DO $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'live_weather_hourly'
+          AND column_name = 'location_id'
+      ) THEN
+        ALTER TABLE live_weather_hourly
+          ADD COLUMN location_id VARCHAR(80) NOT NULL DEFAULT 'manisa-alasehir';
+        ALTER TABLE live_weather_hourly
+          DROP CONSTRAINT IF EXISTS live_weather_hourly_pkey;
+        ALTER TABLE live_weather_hourly
+          ADD PRIMARY KEY (location_id, time);
+      END IF;
+    END $$;
   `);
 
   await client.query(`
@@ -178,6 +199,7 @@ async function initTables(client: PoolClient): Promise<void> {
       PRIMARY KEY (kind, epias_id)
     );
   `);
+  await client.query(`CREATE INDEX IF NOT EXISTS live_outages_time_idx ON live_outages (start_time, end_time);`);
 
   for (const table of [
     'bdg2_electricity_readings',

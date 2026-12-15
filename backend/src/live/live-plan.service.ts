@@ -23,7 +23,9 @@ import { ghiToGenerationKwh } from '../utils/nsrdb';
 import { computeCarbon } from './carbon';
 import { DemandProfileService } from './demand-profile.service';
 import { LiveDataRepository, LiveDay } from './live-data.repository';
-import { toHourWindow } from './outage';
+import { WeatherEnsurer } from './live-status.service';
+import { CustomLocationInput, LiveLocation, resolveLocation } from './locations';
+import { matchesLocation, summarizeOutageCoverage, toHourWindow } from './outage';
 import { addDays, isValidDate, trDateString, trHour } from './time';
 
 export const DEFAULT_CARBON_KG_PER_KWH = 0.45;
@@ -35,6 +37,10 @@ export interface LivePlanOptions {
   batteryConfig?: BatteryConfig;
   /** YYYY-MM-DD (Türkiye günü). Verilmezse bugün. */
   date?: string;
+  /** Ön tanımlı lokasyon kimliği (örn: 'antalya', 'manisa-alasehir'). */
+  locationId?: string;
+  /** Özel lokasyon koordinatları (locationId yerine kullanılabilir). */
+  location?: CustomLocationInput;
   batteryCapacityKwh?: number;
   /** Başlangıç batarya doluluğu, kapasitenin yüzdesi (varsayılan 50). */
   initialSocPercent?: number;
@@ -114,12 +120,20 @@ export class LivePlanService {
     private readonly live: LiveDataRepository,
     private readonly demand: DemandProfileService,
     private readonly fallbackPrices: () => Promise<DayValues>,
-    private readonly config: LivePlanConfig = liveConfigFromEnv()
+    private readonly config: LivePlanConfig = liveConfigFromEnv(),
+    private readonly ensureWeather?: WeatherEnsurer
   ) {}
 
   /** Günün 24 saatlik gerçek girdileri; eksik saatler kaynağıyla birlikte işaretlenir. */
-  public async loadDayInputs(date: string): Promise<{ inputs: DayInputs; day: LiveDay }> {
-    const day = await this.live.getDay(date);
+  public async loadDayInputs(
+    date: string,
+    location: LiveLocation = resolveLocation(),
+    now: Date = new Date()
+  ): Promise<{ inputs: DayInputs; day: LiveDay }> {
+    if (this.ensureWeather) {
+      await this.ensureWeather(date, location, { now });
+    }
+    const day = await this.live.getDay(date, location.id);
 
     // --- Fiyat: gerçek PTF (TL/MWh -> TL/kWh); eksik saatte ekibin tarifesi ---
     let tariff: DayValues | null = null;
@@ -165,7 +179,7 @@ export class LivePlanService {
     const missingWeather = day.ghiWm2.map((v, h) => (v === undefined ? h : -1)).filter((h) => h >= 0);
     if (missingWeather.length > 0) {
       throw new AppError(
-        `${date} hava verisi eksik (saatler: ${missingWeather.join(', ')}). Önce POST /api/live/sync çalıştırın.`,
+        `${date} (${location.name}) hava verisi eksik (saatler: ${missingWeather.join(', ')}). Önce POST /api/live/sync çalıştırın.`,
         503
       );
     }
@@ -230,10 +244,11 @@ export class LivePlanService {
     if (!isValidDate(date)) throw new AppError('Tarih YYYY-MM-DD biçiminde olmalıdır.', 400);
     if (date > today) throw new AppError('Gelecekteki bir gün için plan hesaplanamaz.', 400);
 
-    const { inputs } = await this.loadDayInputs(date);
+    const location = resolveLocation({ locationId: options.locationId, location: options.location });
+    const { inputs } = await this.loadDayInputs(date, location, now);
     const profile = await this.demand.forDate(date);
     const hourlyInputs = this.buildHourlyInputs(inputs, profile.byBuilding);
-    // Kesintiler: EPİAŞ'ın duyurduğu (bina konumuna ait) kesintiler + isteğe bağlı elle senaryo
+    // Kesintiler: EPİAŞ'ın duyurduğu (seçilen konuma ait) kesintiler + isteğe bağlı elle senaryo
     const outages: {
       source: 'epias' | 'manual';
       kind: string;
@@ -243,7 +258,12 @@ export class LivePlanService {
       reason: string | null;
       affectedSubscribers: number | null;
     }[] = [];
-    for (const o of await this.live.getOutages(date)) {
+    const allOutages = await this.live.getOutages(date);
+    const matchedOutages = location.province
+      ? allOutages.filter((o) => matchesLocation(o, location.province, location.district))
+      : [];
+    const outageCoverage = summarizeOutageCoverage(location.province, allOutages.length, matchedOutages.length);
+    for (const o of matchedOutages) {
       const w = toHourWindow(o.start, o.end, date);
       if (w) outages.push({ source: 'epias', kind: o.kind, ...w, district: o.district, reason: o.reason, affectedSubscribers: o.affectedSubscribers });
     }
@@ -336,7 +356,17 @@ export class LivePlanService {
     return {
       date,
       mode: date === today ? 'live' : 'realized',
-      location: { name: ENV.LIVE.LOCATION_NAME, lat: ENV.LIVE.LAT, lon: ENV.LIVE.LON },
+      location: {
+        id: location.id,
+        name: location.name,
+        province: location.province,
+        district: location.district,
+        lat: location.lat,
+        lon: location.lon,
+        region: location.region,
+        isCustom: Boolean(location.isCustom),
+      },
+      outageCoverage,
       demandProfile: { kind: 'representative', basedOnDays: profile.basedOnDays, source: ENV.LIVE.DEMAND_SOURCE },
       battery: {
         capacityKwh: capacity,
