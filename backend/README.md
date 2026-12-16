@@ -79,11 +79,18 @@ Bina tipleri: `LABORATORY`, `LIBRARY`, `DORMITORY`, `CAFETERIA`. Bunlar yalnızc
 | Metot | Uç Nokta | Açıklama |
 |---|---|---|
 | `GET` | `/api/health` | Sistem sağlık kontrolü |
-| `GET` | `/api/simulation/defaults` | Ortak varsayılanlar (Frontend formu için) |
+| `GET` | `/api/simulation/defaults` | Ortak varsayılanlar (Frontend formu & giriş ekranı için; `solarKwp`, `defaultLocation` dahil) |
 | `GET` | `/api/simulation/data-summary` | Hazır profil setleri, tarih aralıkları, bina tipleri |
 | `GET` | `/api/simulation/inputs` | DB'den hazırlanan 24 saatlik Core Engine girdisi (önizleme) |
 | `POST` | `/api/simulation/run` | Girdiyi Core Engine'e gönderir, sonucu saklar ve döner |
 | `GET` | `/api/simulation/runs`, `/runs/:id` | Geçmiş simülasyon çalıştırmaları |
+| `GET` | `/api/live/locations` | Ön tanımlı Türkiye şehir kataloğu ve özel koordinat desteği bilgisi |
+| `GET` | `/api/live/status?locationId=...` | Seçilen şehrin (veya `lat`/`lon`) anlık fiyat, karbon, hava, güneş ve kesinti kapsam özeti |
+| `POST` | `/api/live/plan` | Seçilen lokasyon (`locationId` veya `location`), gerçekçi batarya ve özel strateji ile 24 saatlik canlı plan |
+| `GET` | `/api/live/yesterday?locationId=...` | Seçilen lokasyon için dünün gerçekleşmiş verisiyle 24 saatlik geriye dönük sonuç |
+| `POST` | `/api/live/sync` | EPİAŞ (ulusal fiyat, üretim, tüm il kesintileri) + seçilen lokasyonun Open-Meteo hava senkronizasyonu |
+
+**Çoklu Lokasyon Notu:** `live_weather_hourly` tablosu `(location_id, time)` anahtarıyla şehir bazlı önbellek tutar; seçilen şehir için taze veri yoksa Open-Meteo'dan anlık (on-demand, 60 dk TTL) çekilir. `live_outages` tüm Türkiye kesintilerini saklar ve okuma anında seçilen il/ilçeye göre süzer. `locationId` gönderilmezse varsayılan lokasyon (`manisa-alasehir`) kullanılır.
 
 Motor derlenmemişse veya Java bulunamazsa `/run` `503`, motor zamanında yanıt vermezse `504`, isteği reddederse `422` döner.
 

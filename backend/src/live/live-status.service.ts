@@ -1,20 +1,38 @@
 import { ENV } from '../config/env';
 import { computeCarbon } from './carbon';
 import { LiveDataRepository } from './live-data.repository';
+import { LiveLocation, LocationSelector, resolveLocation } from './locations';
+import { matchesLocation, summarizeOutageCoverage } from './outage';
 import { trDateString, trHour } from './time';
 import { ghiToGenerationKwh } from '../utils/nsrdb';
 
 const round = (v: number, d = 2): number => Number(v.toFixed(d));
 const STALE_AFTER_MS = 3 * 3600 * 1000;
 
-/** Panelin üst kartları: şu anki saatin gerçek fiyatı, en son yayınlanmış şebeke karışımı ve hava. */
-export class LiveStatusService {
-  constructor(private readonly repository: LiveDataRepository) {}
+export type WeatherEnsurer = (date: string, location: LiveLocation, options?: { now?: Date }) => Promise<boolean>;
 
-  public async status(now: Date = new Date()) {
+/** Panelin üst kartları: şu anki saatin gerçek fiyatı, en son yayınlanmış şebeke karışımı ve seçilen lokasyonun havası. */
+export class LiveStatusService {
+  constructor(
+    private readonly repository: LiveDataRepository,
+    private readonly ensureWeather?: WeatherEnsurer
+  ) {}
+
+  public async status(now: Date = new Date(), selector?: LocationSelector) {
+    const location = resolveLocation(selector);
     const date = trDateString(now);
     const hour = trHour(now);
-    const day = await this.repository.getDay(date);
+
+    if (this.ensureWeather) {
+      await this.ensureWeather(date, location, { now }).catch(() => false);
+    }
+
+    const day = await this.repository.getDay(date, location.id);
+    const allOutages = await this.repository.getOutages(date);
+    const matchedOutages = location.province
+      ? allOutages.filter((o) => matchesLocation(o, location.province, location.district))
+      : [];
+    const outageCoverage = summarizeOutageCoverage(location.province, allOutages.length, matchedOutages.length);
 
     const ptf = day.ptfTlPerMwh[hour];
 
@@ -44,8 +62,21 @@ export class LiveStatusService {
       date,
       hour,
       dataDelayHours: ENV.LIVE.DATA_DELAY_HOURS,
-      location: { name: ENV.LIVE.LOCATION_NAME, lat: ENV.LIVE.LAT, lon: ENV.LIVE.LON },
-      price: ptf !== undefined ? { tlPerKwh: round(ptf / 1000, 4), source: 'EPIAS-PTF', kind: 'real' } : { tlPerKwh: null, source: 'EPIAS-PTF', kind: 'missing' },
+      location: {
+        id: location.id,
+        name: location.name,
+        province: location.province,
+        district: location.district,
+        lat: location.lat,
+        lon: location.lon,
+        region: location.region,
+        isCustom: Boolean(location.isCustom),
+      },
+      outageCoverage,
+      price:
+        ptf !== undefined
+          ? { tlPerKwh: round(ptf / 1000, 4), source: 'EPIAS-PTF', kind: 'real' }
+          : { tlPerKwh: null, source: 'EPIAS-PTF', kind: 'missing' },
       carbon: carbon
         ? {
             kgPerKwh: round(carbon.kgPerKwh, 4),

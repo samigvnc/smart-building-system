@@ -45,3 +45,65 @@ Content-Type: application/json
 GET http://localhost:5000/api/simulation/runs?limit=10
 
 ###
+
+### 7. Canlı Mod — Desteklenen Türkiye Lokasyon Kataloğu
+GET http://localhost:5000/api/live/locations
+
+###
+
+### 8. Canlı Mod — Seçilen Şehir Durum Kartları (Örn: Antalya)
+GET http://localhost:5000/api/live/status?locationId=antalya
+
+###
+
+### 9. Canlı Mod — Seçilen Şehir İçin 24 Saatlik Plan (Örn: Antalya + Gerçekçi Batarya)
+POST http://localhost:5000/api/live/plan
+Content-Type: application/json
+
+{
+  "locationId": "antalya",
+  "batteryCapacityKwh": 2000,
+  "initialSocPercent": 50,
+  "outage": { "startHour": 18, "durationHours": 3 },
+  "batteryConfig": {
+    "maxChargePowerKw": 500,
+    "maxDischargePowerKw": 500,
+    "chargeEfficiency": 0.95,
+    "dischargeEfficiency": 0.95
+  }
+}
+
+###
+
+### 10. Canlı Mod — Özel Koordinat ile Plan (Enlem / Boylam)
+POST http://localhost:5000/api/live/plan
+Content-Type: application/json
+
+{
+  "location": {
+    "name": "Özel Kampüs",
+    "lat": 37.87,
+    "lon": 32.48,
+    "province": "KONYA",
+    "district": ""
+  },
+  "batteryCapacityKwh": 2000,
+  "initialSocPercent": 50
+}
+
+###
+
+### 11. Canlı Mod — Dünün Gerçekleşmiş Planı (Örn: Trabzon)
+GET http://localhost:5000/api/live/yesterday?locationId=trabzon
+
+###
+
+### 12. Canlı Mod — Seçilen Lokasyon İçin Anlık Veri Senkronizasyonu
+POST http://localhost:5000/api/live/sync
+Content-Type: application/json
+
+{
+  "locationId": "antalya"
+}
+
+###

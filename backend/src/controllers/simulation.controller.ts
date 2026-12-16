@@ -18,6 +18,7 @@ import {
 } from '../validators/simulation.validator';
 import { BuildingType } from '../types/energy.types';
 import { SCENARIO_TYPES } from '../types/simulation-contract';
+import { getDefaultLocation } from '../live/locations';
 
 export class SimulationController {
   private runsRepository: SimulationRunsRepository = new PgSimulationRunsRepository();
@@ -40,6 +41,8 @@ export class SimulationController {
         scenarioTypes: SCENARIO_TYPES,
         criticalBuildings: ENV.SIMULATION.CRITICAL_BUILDINGS,
         batteryCapacityKwh: ENV.STRATEGY_DEFAULTS.BATTERY_MAX_CAPACITY_KWH,
+        solarKwp: ENV.LIVE.SOLAR_KWP,
+        defaultLocation: getDefaultLocation(),
         smartStrategyConfig: {
           minimumReservePercent: ENV.STRATEGY_DEFAULTS.BATTERY_MIN_RESERVE_PERCENT,
           highPriceThreshold: ENV.SIMULATION.HIGH_PRICE_THRESHOLD,
