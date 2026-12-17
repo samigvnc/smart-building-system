@@ -153,10 +153,15 @@ public class SmartStrategy implements EnergyManagementStrategy {
 
             double target = gridChargeTarget(context, battery);
 
+            double requestedEnergy =
+                    Math.max(0.0, target - battery.getSocKwh())
+                            / battery.getChargeEfficiency();
+
             gridToBattery = battery.charge(
-                Math.max(0.0, target - battery.getSocKwh())
-                        / battery.getChargeEfficiency()
-        );
+                    Math.min(requestedEnergy,
+                            Math.min(battery.getMaxChargePowerKw(),
+                                    Double.MAX_VALUE))
+            );
         }
 
         double cost =

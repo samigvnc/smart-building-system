@@ -18,22 +18,23 @@ public record SmartStrategyConfig(
 
     public SmartStrategyConfig {
 
-        if (minimumReservePercent < 0
+        if (!Double.isFinite(minimumReservePercent)
+                || minimumReservePercent < 0
                 || minimumReservePercent > 100) {
             throw new IllegalArgumentException(
                     "Minimum reserve must be between 0 and 100."
             );
         }
 
-        if (highPriceThreshold < 0) {
+        if (!Double.isFinite(highPriceThreshold) || highPriceThreshold < 0) {
             throw new IllegalArgumentException(
-                    "High price threshold cannot be negative."
+                    "High price threshold must be finite and non-negative."
             );
         }
 
-        if (outageLookAheadHours < 0) {
+        if (outageLookAheadHours < 0 || outageLookAheadHours > 24) {
             throw new IllegalArgumentException(
-                    "Outage look-ahead cannot be negative."
+                    "Outage look-ahead hours must be between 0 and 24."
             );
         }
     }
