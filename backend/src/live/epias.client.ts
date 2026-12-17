@@ -28,6 +28,11 @@ export interface GenerationRow {
   mix: GenerationMix;
 }
 
+export interface LoadForecastRow {
+  time: Date;
+  loadMwh: number;
+}
+
 const TGT_TTL_MS = 100 * 60 * 1000; // TGT 2 saat geçerli; süresi dolmadan yenile
 
 export type OutageKind = 'planned' | 'unplanned';
@@ -151,6 +156,23 @@ export class EpiasClient {
     for (const item of (data?.items ?? []) as Record<string, unknown>[]) {
       const time = recordInstant(item);
       if (time) rows.push({ time, mix: pickMix(item) });
+    }
+    return rows;
+  }
+
+  /**
+   * Günün saatlik resmi Türkiye yük tahmin planı (MWh).
+   * EPİAŞ yanıtında alan adı sürüme göre `lep` (Load Estimation Plan) veya `loadEstimationPlan` olabilir.
+   */
+  public async fetchLoadEstimationPlan(date: string): Promise<LoadForecastRow[]> {
+    const data = await this.post('/v1/consumption/data/load-estimation-plan', this.dayBody(date));
+    const rows: LoadForecastRow[] = [];
+    for (const item of (data?.items ?? []) as Record<string, unknown>[]) {
+      const time = recordInstant(item);
+      const raw = item['lep'] ?? item['loadEstimationPlan'] ?? item['consumption'];
+      if (time && typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
+        rows.push({ time, loadMwh: raw });
+      }
     }
     return rows;
   }

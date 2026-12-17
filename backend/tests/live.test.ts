@@ -53,6 +53,13 @@ const genBody = (upTo: number) => ({
     total: 20000,
   })),
 });
+const lepBody = {
+  items: Array.from({ length: 24 }, (_, h) => ({
+    date: `${DATE}T${hh(h)}:00+03:00`,
+    hour: hh(h),
+    lep: 38000,
+  })),
+};
 const weatherBody = {
   hourly: {
     time: Array.from({ length: 24 }, (_, h) => `${DATE}T${hh(h)}`),
@@ -89,18 +96,23 @@ describe('EPİAŞ istemcisi', () => {
       calls.push(url);
       if (url.endsWith('/cas/v1/tickets')) return new Response('TGT-abc', { status: 201 });
       assert.strictEqual((init!.headers as Record<string, string>)['TGT'], 'TGT-abc');
-      return json(url.includes('/mcp') ? ptfBody : genBody(10));
+      if (url.includes('/mcp')) return json(ptfBody);
+      if (url.includes('/load-estimation-plan')) return json(lepBody);
+      return json(genBody(10));
     }) as unknown as typeof fetch;
 
     const client = new EpiasClient(config, fetchFn);
     const prices = await client.fetchPrices(DATE);
     const gen = await client.fetchGenerationMix(DATE);
+    const lep = await client.fetchLoadEstimationPlan(DATE);
 
     assert.strictEqual(prices.length, 24);
     assert.strictEqual(prices[18]!.ptfTlPerMwh, 3200);
     assert.strictEqual(prices[18]!.time.toISOString(), hourInstant(DATE, 18).toISOString());
     assert.strictEqual(gen.length, 11);
     assert.strictEqual(gen[10]!.mix['sun'], 2000);
+    assert.strictEqual(lep.length, 24);
+    assert.strictEqual(lep[12]!.loadMwh, 38000);
     assert.strictEqual(calls.filter((c) => c.endsWith('/tickets')).length, 1);
   });
 
@@ -283,7 +295,9 @@ describe('Canlı plan (gerçek Java motoruyla)', () => {
     assert.strictEqual(plan.sources.realCarbonHours, 13);
     assert.strictEqual(plan.hours[18]!.priceTlPerKwh, 3.2);
     assert.strictEqual(plan.hours[20]!.carbonKind, 'estimated');
-    assert.deepStrictEqual(plan.demandProfile.basedOnDays, ['2017-12-06', '2017-12-13']);
+    assert.strictEqual(plan.demandProfile.kind, 'physical-model');
+    assert.strictEqual(plan.demandProfile.buildingConfig.type, 'COMMERCIAL');
+    assert.ok(plan.demandProfile.breakdown.totalKwh > 0);
     assert.ok(plan.basic.costTl > 0 && plan.basic.co2Kg > 0);
     // Not: Smart'ın Basic'ten ucuz olması garanti değildir (strateji Java'dadır); burada yalnızca tutarlılık denetlenir.
     assert.ok(plan.smart.costTl > 0 && plan.smart.co2Kg > 0);
@@ -561,6 +575,50 @@ describe('Canlı plan (gerçek Java motoruyla)', () => {
     assert.strictEqual(plan.location.isCustom, true);
     assert.strictEqual(plan.outageCoverage.status, 'no_province');
   });
+
+  it('buildingConfig (Hastane vs Konut + EV + Yalıtım) ve solarKwp plan sonuçlarını değiştirir', async () => {
+    const now = new Date(hourInstant(DATE, 14).getTime());
+    const repo = await filled(23);
+
+    const smallRes = await service(repo).plan({
+      date: DATE,
+      now,
+      solarKwp: 100,
+      batteryCapacityKwh: 200,
+      buildingConfig: {
+        type: 'RESIDENTIAL',
+        areaSqm: 2000,
+        hasElevator: false,
+        hvacSystem: 'NATURAL_VENTILATION',
+        insulationLevel: 'HIGH',
+        evChargerCount: 0,
+        hasCriticalInfra: false,
+      },
+    });
+    const bigHospital = await service(repo).plan({
+      date: DATE,
+      now,
+      solarKwp: 600,
+      batteryCapacityKwh: 2000,
+      buildingConfig: {
+        type: 'HEALTHCARE',
+        areaSqm: 10000,
+        hasElevator: true,
+        elevatorCount: 4,
+        hvacSystem: 'ELECTRIC_HEAT_PUMP',
+        insulationLevel: 'LOW',
+        evChargerCount: 4,
+        hasCriticalInfra: true,
+      },
+    });
+
+    assert.strictEqual(smallRes.solar.capacityKwp, 100);
+    assert.strictEqual(bigHospital.solar.capacityKwp, 600);
+    assert.ok(bigHospital.weather.forecastSolarKwh > smallRes.weather.forecastSolarKwh * 5);
+    assert.ok(bigHospital.demandProfile.breakdown.totalKwh > smallRes.demandProfile.breakdown.totalKwh * 5);
+    assert.ok(bigHospital.demandProfile.breakdown.criticalSharePercent >= 70);
+    assert.ok(bigHospital.demandProfile.breakdown.evKwh > 0);
+  });
 });
 
 describe('Canlı lokasyon HTTP uçları ve doğrulama', () => {
@@ -609,6 +667,31 @@ describe('Canlı lokasyon HTTP uçları ve doğrulama', () => {
       // Yalnızca lat verilip lon eksik bırakılması
       const missingLon = await fetch(`${srv.url}/api/live/status?lat=38.5`);
       assert.strictEqual(missingLon.status, 400);
+
+      // Geçersiz buildingConfig alanı (alan < 100 m²)
+      const badArea = await fetch(`${srv.url}/api/live/plan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ buildingConfig: { areaSqm: 20 } }),
+      });
+      assert.strictEqual(badArea.status, 400);
+    } finally {
+      await srv.close();
+    }
+  });
+
+  it('GET /api/live/building-presets 5 bina tipi ve metodoloji verisini döner', async () => {
+    const srv = await listen();
+    try {
+      const res = await fetch(`${srv.url}/api/live/building-presets`);
+      assert.strictEqual(res.status, 200);
+      const body: any = await res.json();
+      assert.strictEqual(body.success, true);
+      assert.strictEqual(body.defaultConfig.type, 'COMMERCIAL');
+      assert.strictEqual(body.buildingTypes.length, 5);
+      assert.strictEqual(body.hvacSystems.length, 3);
+      assert.strictEqual(body.insulationLevels.length, 3);
+      assert.ok(Array.isArray(body.methodology.standards) && body.methodology.standards.length >= 7);
     } finally {
       await srv.close();
     }

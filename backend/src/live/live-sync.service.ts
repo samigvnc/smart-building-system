@@ -15,6 +15,7 @@ export interface SyncReport {
   locationId: string;
   price: SyncPart;
   generation: SyncPart;
+  loadForecast: SyncPart;
   weather: SyncPart;
   /** Ülke geneli kaydedilen EPİAŞ kesinti sayısı; il/ilçe filtrelemesi okuma anında yapılır. */
   outages: SyncPart;
@@ -61,6 +62,12 @@ export class LiveSyncService {
         noEpias,
         () => this.epias.fetchGenerationMix(date),
         (r) => this.repository.saveGeneration(r)
+      ),
+      loadForecast: await this.part(
+        configured,
+        noEpias,
+        () => this.epias.fetchLoadEstimationPlan(date),
+        (r) => this.repository.saveLoadForecast(r)
       ),
       weather: await this.part(
         true,

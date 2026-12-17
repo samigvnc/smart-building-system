@@ -18,10 +18,11 @@ export class LiveStatusService {
     private readonly ensureWeather?: WeatherEnsurer
   ) {}
 
-  public async status(now: Date = new Date(), selector?: LocationSelector) {
+  public async status(now: Date = new Date(), selector?: LocationSelector, solarKwp?: number) {
     const location = resolveLocation(selector);
     const date = trDateString(now);
     const hour = trHour(now);
+    const effectiveSolarKwp = solarKwp ?? ENV.LIVE.SOLAR_KWP;
 
     if (this.ensureWeather) {
       await this.ensureWeather(date, location, { now }).catch(() => false);
@@ -48,7 +49,7 @@ export class LiveStatusService {
 
     const solarToday = day.ghiWm2.every((v) => v !== undefined)
       ? (day.ghiWm2 as number[]).reduce(
-          (s, g) => s + ghiToGenerationKwh(g, ENV.LIVE.SOLAR_KWP, ENV.LIVE.SOLAR_PERFORMANCE_RATIO),
+          (s, g) => s + ghiToGenerationKwh(g, effectiveSolarKwp, ENV.LIVE.SOLAR_PERFORMANCE_RATIO),
           0
         )
       : null;
@@ -91,9 +92,10 @@ export class LiveStatusService {
         kind: 'forecast',
       },
       solar: {
+        capacityKwp: effectiveSolarKwp,
         forecastKwhNow:
           solarNow !== undefined
-            ? round(ghiToGenerationKwh(solarNow, ENV.LIVE.SOLAR_KWP, ENV.LIVE.SOLAR_PERFORMANCE_RATIO))
+            ? round(ghiToGenerationKwh(solarNow, effectiveSolarKwp, ENV.LIVE.SOLAR_PERFORMANCE_RATIO))
             : null,
         forecastKwhToday: solarToday !== null ? round(solarToday) : null,
         kind: 'forecast',
