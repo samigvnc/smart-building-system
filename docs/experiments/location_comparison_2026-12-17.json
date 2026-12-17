@@ -1,0 +1,3318 @@
+{
+  "antalya": {
+    "success": true,
+    "date": "2026-12-17",
+    "mode": "live",
+    "location": {
+      "id": "antalya",
+      "name": "Antalya",
+      "province": "ANTALYA",
+      "district": "",
+      "lat": 36.89,
+      "lon": 30.71,
+      "region": "Akdeniz",
+      "isCustom": false
+    },
+    "outageCoverage": {
+      "status": "no_outages_reported",
+      "totalNationalOutages": 570,
+      "matchedOutages": 0,
+      "note": "Bu konum için EPİAŞ tarafından bildirilmiş kesinti bulunmuyor (bazı dağıtım şirketleri EPİAŞ üzerinden kesinti yayınlamayabilir)."
+    },
+    "demandProfile": {
+      "kind": "representative",
+      "basedOnDays": [
+        "2016-12-15",
+        "2016-12-16",
+        "2017-12-15",
+        "2017-12-18",
+        "2017-12-19"
+      ],
+      "source": "real"
+    },
+    "battery": {
+      "capacityKwh": 2000,
+      "initialSocPercent": 50,
+      "model": "configured",
+      "config": {
+        "maxChargePowerKw": 500,
+        "maxDischargePowerKw": 500,
+        "chargeEfficiency": 0.95,
+        "dischargeEfficiency": 0.95
+      }
+    },
+    "strategyConfig": {
+      "minimumReservePercent": 25,
+      "highPriceThreshold": 3.5587,
+      "outageLookAheadHours": 3,
+      "reason": "Fiyat dalgalanması normal: varsayılan rezerv."
+    },
+    "outages": [
+      {
+        "source": "manual",
+        "kind": "what-if",
+        "startHour": 18,
+        "endHour": 20,
+        "district": null,
+        "reason": null,
+        "affectedSubscribers": null
+      }
+    ],
+    "sources": {
+      "realPriceHours": 24,
+      "realCarbonHours": 17,
+      "weatherKind": "forecast"
+    },
+    "weather": {
+      "avgDaylightCloudCoverPercent": 0,
+      "forecastSolarKwh": 1168.8
+    },
+    "grid": {
+      "avgRenewableSharePercent": 52.3,
+      "avgCarbonKgPerKwh": 0.3937
+    },
+    "hours": [
+      {
+        "hour": 0,
+        "priceTlPerKwh": 3.1,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.393,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 9.9,
+        "solarKwh": 0,
+        "demandKwh": 476.35,
+        "batterySocKwh": 1000,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 0,
+        "smartGridKwh": 476.35,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 1,
+        "priceTlPerKwh": 3.19,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4065,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 10,
+        "solarKwh": 0,
+        "demandKwh": 490.91,
+        "batterySocKwh": 1000,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 17.26,
+        "smartGridKwh": 490.91,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 2,
+        "priceTlPerKwh": 2.76,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4205,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 10.1,
+        "solarKwh": 0,
+        "demandKwh": 490.48,
+        "batterySocKwh": 1475,
+        "batteryLossKwh": 25,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 490.48,
+        "smartGridKwh": 990.48,
+        "gridToBatteryKwh": 500,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 3,
+        "priceTlPerKwh": 2.8441,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4182,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 10,
+        "solarKwh": 0,
+        "demandKwh": 472.2,
+        "batterySocKwh": 1475,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 472.2,
+        "smartGridKwh": 472.2,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 4,
+        "priceTlPerKwh": 2.75,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4242,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 10,
+        "solarKwh": 0,
+        "demandKwh": 433.76,
+        "batterySocKwh": 1950,
+        "batteryLossKwh": 25,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 433.76,
+        "smartGridKwh": 933.76,
+        "gridToBatteryKwh": 500,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 5,
+        "priceTlPerKwh": 2.8,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4239,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 10.1,
+        "solarKwh": 0,
+        "demandKwh": 431.98,
+        "batterySocKwh": 2000,
+        "batteryLossKwh": 2.63,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 431.98,
+        "smartGridKwh": 484.61,
+        "gridToBatteryKwh": 52.63,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 6,
+        "priceTlPerKwh": 3.505,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4166,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 9.9,
+        "solarKwh": 0,
+        "demandKwh": 489.36,
+        "batterySocKwh": 2000,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 489.36,
+        "smartGridKwh": 489.36,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 7,
+        "priceTlPerKwh": 3.72,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.41,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 10.2,
+        "solarKwh": 0,
+        "demandKwh": 497.2,
+        "batterySocKwh": 1476.64,
+        "batteryLossKwh": 26.17,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 497.2,
+        "basicGridKwh": 497.2,
+        "smartGridKwh": 0,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 8,
+        "priceTlPerKwh": 4.5,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3822,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 10.4,
+        "solarKwh": 0,
+        "demandKwh": 518.31,
+        "batterySocKwh": 950.32,
+        "batteryLossKwh": 26.32,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 500,
+        "basicGridKwh": 518.31,
+        "smartGridKwh": 18.31,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 9,
+        "priceTlPerKwh": 4.1221,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.383,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 10.3,
+        "solarKwh": 16.8,
+        "demandKwh": 545.2,
+        "batterySocKwh": 500,
+        "batteryLossKwh": 22.52,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 427.8,
+        "basicGridKwh": 528.4,
+        "smartGridKwh": 100.59,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 10,
+        "priceTlPerKwh": 3.15,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3882,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 12.5,
+        "solarKwh": 76.4,
+        "demandKwh": 551.89,
+        "batterySocKwh": 500,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 475.49,
+        "smartGridKwh": 475.49,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 11,
+        "priceTlPerKwh": 3.345,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3959,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 14.1,
+        "solarKwh": 136,
+        "demandKwh": 545.13,
+        "batterySocKwh": 500,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 409.13,
+        "smartGridKwh": 409.13,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 12,
+        "priceTlPerKwh": 2.75,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3953,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 15.7,
+        "solarKwh": 179.2,
+        "demandKwh": 547.74,
+        "batterySocKwh": 975,
+        "batteryLossKwh": 25,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 368.54,
+        "smartGridKwh": 868.54,
+        "gridToBatteryKwh": 500,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 13,
+        "priceTlPerKwh": 2.75,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3921,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 16.7,
+        "solarKwh": 200.8,
+        "demandKwh": 545.77,
+        "batterySocKwh": 1450,
+        "batteryLossKwh": 25,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 344.97,
+        "smartGridKwh": 844.97,
+        "gridToBatteryKwh": 500,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 14,
+        "priceTlPerKwh": 2.8441,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4018,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 17.2,
+        "solarKwh": 198,
+        "demandKwh": 537.75,
+        "batterySocKwh": 1925,
+        "batteryLossKwh": 25,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 339.75,
+        "smartGridKwh": 839.75,
+        "gridToBatteryKwh": 500,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 15,
+        "priceTlPerKwh": 3,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3791,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 17.2,
+        "solarKwh": 170.8,
+        "demandKwh": 526.93,
+        "batterySocKwh": 1925,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 356.13,
+        "smartGridKwh": 356.13,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 16,
+        "priceTlPerKwh": 3.5,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4242,
+        "carbonKind": "real",
+        "cloudCoverPercent": 0,
+        "temperatureC": 16.9,
+        "solarKwh": 122.4,
+        "demandKwh": 523.21,
+        "batterySocKwh": 1925,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 400.81,
+        "smartGridKwh": 400.81,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 17,
+        "priceTlPerKwh": 4.5,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3513,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 0,
+        "temperatureC": 16.3,
+        "solarKwh": 60.4,
+        "demandKwh": 509.41,
+        "batterySocKwh": 1925,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 449.01,
+        "smartGridKwh": 449.01,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 18,
+        "priceTlPerKwh": 4.5,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3566,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 0,
+        "temperatureC": 14.3,
+        "solarKwh": 8,
+        "demandKwh": 508,
+        "batterySocKwh": 1398.69,
+        "batteryLossKwh": 26.32,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 500,
+        "basicGridKwh": 0,
+        "smartGridKwh": 0,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 19,
+        "priceTlPerKwh": 3.9396,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3666,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 0,
+        "temperatureC": 13.4,
+        "solarKwh": 0,
+        "demandKwh": 480.77,
+        "batterySocKwh": 892.62,
+        "batteryLossKwh": 25.3,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 480.77,
+        "basicGridKwh": 0,
+        "smartGridKwh": 0,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 20,
+        "priceTlPerKwh": 3.45,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3764,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 0,
+        "temperatureC": 12.8,
+        "solarKwh": 0,
+        "demandKwh": 477.27,
+        "batterySocKwh": 390.22,
+        "batteryLossKwh": 25.12,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 477.27,
+        "basicGridKwh": 0,
+        "smartGridKwh": 0,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 21,
+        "priceTlPerKwh": 3.45,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3784,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 0,
+        "temperatureC": 12.4,
+        "solarKwh": 0,
+        "demandKwh": 478.29,
+        "batterySocKwh": 390.22,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 478.29,
+        "smartGridKwh": 478.29,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 22,
+        "priceTlPerKwh": 3.4819,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3766,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 0,
+        "temperatureC": 11.4,
+        "solarKwh": 0,
+        "demandKwh": 437.09,
+        "batterySocKwh": 390.22,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 437.09,
+        "smartGridKwh": 437.09,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 23,
+        "priceTlPerKwh": 3.394,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.389,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 0,
+        "temperatureC": 9.7,
+        "solarKwh": 0,
+        "demandKwh": 457.39,
+        "batterySocKwh": 390.22,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 457.39,
+        "smartGridKwh": 457.39,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      }
+    ],
+    "basic": {
+      "costTl": 28240.26,
+      "co2Kg": 3336.34,
+      "gridKwh": 8395.54,
+      "solarUsedKwh": 1168.8,
+      "batteryUsedKwh": 950,
+      "totalBatteryLossKwh": 50,
+      "unservedKwh": 1458.04,
+      "renewableUtilizationPercent": 100
+    },
+    "smart": {
+      "costTl": 32439.27,
+      "co2Kg": 4196.46,
+      "gridKwh": 10473.17,
+      "solarUsedKwh": 1168.8,
+      "batteryUsedKwh": 2883.04,
+      "totalBatteryLossKwh": 279.37,
+      "unservedKwh": 0,
+      "renewableUtilizationPercent": 100
+    },
+    "custom": {
+      "costTl": 29755.4,
+      "co2Kg": 3529.42,
+      "gridKwh": 8870.54,
+      "solarUsedKwh": 1168.8,
+      "batteryUsedKwh": 950,
+      "totalBatteryLossKwh": 50,
+      "unservedKwh": 983.04,
+      "renewableUtilizationPercent": 100,
+      "config": {
+        "minimumReservePercent": 25,
+        "highPriceThreshold": 2.5,
+        "outagePreparationHours": 3,
+        "useBatteryForHighPrice": true,
+        "prioritizeCriticalBuildings": true
+      },
+      "hours": [
+        {
+          "hour": 0,
+          "priceTlPerKwh": 3.1,
+          "carbonKgPerKwh": 0.393,
+          "solarKwh": 0,
+          "demandKwh": 476.35,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 25,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 475,
+          "customGridKwh": 1.35,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 191.62109375,
+              "servedEnergyKwh": 191.62109375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 77.37890625,
+              "servedEnergyKwh": 77.37890625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 159.5546875,
+              "servedEnergyKwh": 159.5546875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 47.79296875,
+              "servedEnergyKwh": 47.79296875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "DISCHARGE"
+        },
+        {
+          "hour": 1,
+          "priceTlPerKwh": 3.19,
+          "carbonKgPerKwh": 0.4065,
+          "solarKwh": 0,
+          "demandKwh": 490.91,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 490.91,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 192.25390625,
+              "servedEnergyKwh": 192.25390625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 93.01953125,
+              "servedEnergyKwh": 93.01953125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 154.6640625,
+              "servedEnergyKwh": 154.6640625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 50.9765625,
+              "servedEnergyKwh": 50.9765625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 2,
+          "priceTlPerKwh": 2.76,
+          "carbonKgPerKwh": 0.4205,
+          "solarKwh": 0,
+          "demandKwh": 490.48,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 490.48,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 191.578125,
+              "servedEnergyKwh": 191.578125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 95.4609375,
+              "servedEnergyKwh": 95.4609375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 153.12109375,
+              "servedEnergyKwh": 153.12109375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 50.3203125,
+              "servedEnergyKwh": 50.3203125,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 3,
+          "priceTlPerKwh": 2.8441,
+          "carbonKgPerKwh": 0.4182,
+          "solarKwh": 0,
+          "demandKwh": 472.2,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 472.2,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 190.296875,
+              "servedEnergyKwh": 190.296875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 78.1640625,
+              "servedEnergyKwh": 78.1640625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 153.01171875,
+              "servedEnergyKwh": 153.01171875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 50.7265625,
+              "servedEnergyKwh": 50.7265625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 4,
+          "priceTlPerKwh": 2.75,
+          "carbonKgPerKwh": 0.4242,
+          "solarKwh": 0,
+          "demandKwh": 433.76,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 433.76,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 190.87109375,
+              "servedEnergyKwh": 190.87109375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 41.1171875,
+              "servedEnergyKwh": 41.1171875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 151.51953125,
+              "servedEnergyKwh": 151.51953125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 50.25390625,
+              "servedEnergyKwh": 50.25390625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 5,
+          "priceTlPerKwh": 2.8,
+          "carbonKgPerKwh": 0.4239,
+          "solarKwh": 0,
+          "demandKwh": 431.98,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 431.98,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 191.60546875,
+              "servedEnergyKwh": 191.60546875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 45.9609375,
+              "servedEnergyKwh": 45.9609375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 150.87109375,
+              "servedEnergyKwh": 150.87109375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 43.54296875,
+              "servedEnergyKwh": 43.54296875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 6,
+          "priceTlPerKwh": 3.505,
+          "carbonKgPerKwh": 0.4166,
+          "solarKwh": 0,
+          "demandKwh": 489.36,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 489.36,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 192.23828125,
+              "servedEnergyKwh": 192.23828125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 102.265625,
+              "servedEnergyKwh": 102.265625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 151.09375,
+              "servedEnergyKwh": 151.09375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 43.7578125,
+              "servedEnergyKwh": 43.7578125,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 7,
+          "priceTlPerKwh": 3.72,
+          "carbonKgPerKwh": 0.41,
+          "solarKwh": 0,
+          "demandKwh": 497.2,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 497.2,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 190.234375,
+              "servedEnergyKwh": 190.234375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 111.73828125,
+              "servedEnergyKwh": 111.73828125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 151.41796875,
+              "servedEnergyKwh": 151.41796875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 43.8046875,
+              "servedEnergyKwh": 43.8046875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 8,
+          "priceTlPerKwh": 4.5,
+          "carbonKgPerKwh": 0.3822,
+          "solarKwh": 0,
+          "demandKwh": 518.31,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 518.31,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 190.46875,
+              "servedEnergyKwh": 190.46875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 142.4921875,
+              "servedEnergyKwh": 142.4921875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 148.21875,
+              "servedEnergyKwh": 148.21875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 37.12890625,
+              "servedEnergyKwh": 37.12890625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 9,
+          "priceTlPerKwh": 4.1221,
+          "carbonKgPerKwh": 0.383,
+          "solarKwh": 16.8,
+          "demandKwh": 545.2,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 528.4,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 198.0390625,
+              "servedEnergyKwh": 198.0390625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 150.98046875,
+              "servedEnergyKwh": 150.98046875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 151.29296875,
+              "servedEnergyKwh": 151.29296875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 44.88671875,
+              "servedEnergyKwh": 44.88671875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 10,
+          "priceTlPerKwh": 3.15,
+          "carbonKgPerKwh": 0.3882,
+          "solarKwh": 76.4,
+          "demandKwh": 551.89,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 475.49,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 202.92578125,
+              "servedEnergyKwh": 202.92578125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 154.31640625,
+              "servedEnergyKwh": 154.31640625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 153.30078125,
+              "servedEnergyKwh": 153.30078125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 41.34765625,
+              "servedEnergyKwh": 41.34765625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 11,
+          "priceTlPerKwh": 3.345,
+          "carbonKgPerKwh": 0.3959,
+          "solarKwh": 136,
+          "demandKwh": 545.13,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 409.13,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 206.73828125,
+              "servedEnergyKwh": 206.73828125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 149.17578125,
+              "servedEnergyKwh": 149.17578125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 149.140625,
+              "servedEnergyKwh": 149.140625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 40.07421875,
+              "servedEnergyKwh": 40.07421875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 12,
+          "priceTlPerKwh": 2.75,
+          "carbonKgPerKwh": 0.3953,
+          "solarKwh": 179.2,
+          "demandKwh": 547.74,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 368.54,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 206.2578125,
+              "servedEnergyKwh": 206.2578125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 148.78125,
+              "servedEnergyKwh": 148.78125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 148.68359375,
+              "servedEnergyKwh": 148.68359375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 44.01953125,
+              "servedEnergyKwh": 44.01953125,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 13,
+          "priceTlPerKwh": 2.75,
+          "carbonKgPerKwh": 0.3921,
+          "solarKwh": 200.8,
+          "demandKwh": 545.77,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 344.97,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 207.01953125,
+              "servedEnergyKwh": 207.01953125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 148.8984375,
+              "servedEnergyKwh": 148.8984375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 152.9296875,
+              "servedEnergyKwh": 152.9296875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 36.921875,
+              "servedEnergyKwh": 36.921875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 14,
+          "priceTlPerKwh": 2.8441,
+          "carbonKgPerKwh": 0.4018,
+          "solarKwh": 198,
+          "demandKwh": 537.75,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 339.75,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 208.13671875,
+              "servedEnergyKwh": 208.13671875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 140.14453125,
+              "servedEnergyKwh": 140.14453125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 152.78515625,
+              "servedEnergyKwh": 152.78515625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 36.6796875,
+              "servedEnergyKwh": 36.6796875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 15,
+          "priceTlPerKwh": 3,
+          "carbonKgPerKwh": 0.3791,
+          "solarKwh": 170.8,
+          "demandKwh": 526.93,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 356.13,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 207.546875,
+              "servedEnergyKwh": 207.546875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 135.234375,
+              "servedEnergyKwh": 135.234375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 149.1796875,
+              "servedEnergyKwh": 149.1796875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 34.96875,
+              "servedEnergyKwh": 34.96875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 16,
+          "priceTlPerKwh": 3.5,
+          "carbonKgPerKwh": 0.4242,
+          "solarKwh": 122.4,
+          "demandKwh": 523.21,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 400.81,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 204.8828125,
+              "servedEnergyKwh": 204.8828125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 135.6796875,
+              "servedEnergyKwh": 135.6796875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 149.12890625,
+              "servedEnergyKwh": 149.12890625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 33.51953125,
+              "servedEnergyKwh": 33.51953125,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 17,
+          "priceTlPerKwh": 4.5,
+          "carbonKgPerKwh": 0.3513,
+          "solarKwh": 60.4,
+          "demandKwh": 509.41,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 449.01,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 206.04296875,
+              "servedEnergyKwh": 206.04296875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 113.06640625,
+              "servedEnergyKwh": 113.06640625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 150.23828125,
+              "servedEnergyKwh": 150.23828125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 40.0625,
+              "servedEnergyKwh": 40.0625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 18,
+          "priceTlPerKwh": 4.5,
+          "carbonKgPerKwh": 0.3566,
+          "solarKwh": 8,
+          "demandKwh": 508,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 25,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 475,
+          "customGridKwh": 0,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 25,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 201.75390625,
+              "servedEnergyKwh": 201.75390625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 103.73828125,
+              "servedEnergyKwh": 95.27095731675234,
+              "unservedEnergyKwh": 8.467323933247656
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 159.046875,
+              "servedEnergyKwh": 146.06515412542413,
+              "unservedEnergyKwh": 12.98172087457587
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 43.45703125,
+              "servedEnergyKwh": 39.90998230782354,
+              "unservedEnergyKwh": 3.5470489421764597
+            }
+          ],
+          "action": "DISCHARGE"
+        },
+        {
+          "hour": 19,
+          "priceTlPerKwh": 3.9396,
+          "carbonKgPerKwh": 0.3666,
+          "solarKwh": 0,
+          "demandKwh": 480.77,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 0,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 480.77,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 198.03515625,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 198.03515625
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 79.90625,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 79.90625
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 160.05078125,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 160.05078125
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 42.77734375,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 42.77734375
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 20,
+          "priceTlPerKwh": 3.45,
+          "carbonKgPerKwh": 0.3764,
+          "solarKwh": 0,
+          "demandKwh": 477.27,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 0,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 477.27,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 196.484375,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 196.484375
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 74.09765625,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 74.09765625
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 164.7421875,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 164.7421875
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 41.94921875,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 41.94921875
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 21,
+          "priceTlPerKwh": 3.45,
+          "carbonKgPerKwh": 0.3784,
+          "solarKwh": 0,
+          "demandKwh": 478.29,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 478.29,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 194.42578125,
+              "servedEnergyKwh": 194.42578125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 79.50390625,
+              "servedEnergyKwh": 79.50390625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 161.734375,
+              "servedEnergyKwh": 161.734375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 42.62109375,
+              "servedEnergyKwh": 42.62109375,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 22,
+          "priceTlPerKwh": 3.4819,
+          "carbonKgPerKwh": 0.3766,
+          "solarKwh": 0,
+          "demandKwh": 437.09,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 437.09,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 176.77734375,
+              "servedEnergyKwh": 176.77734375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 76.453125,
+              "servedEnergyKwh": 76.453125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 144.78125,
+              "servedEnergyKwh": 144.78125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 39.07421875,
+              "servedEnergyKwh": 39.07421875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 23,
+          "priceTlPerKwh": 3.394,
+          "carbonKgPerKwh": 0.389,
+          "solarKwh": 0,
+          "demandKwh": 457.39,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 457.39,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 185.57421875,
+              "servedEnergyKwh": 185.57421875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 79.55859375,
+              "servedEnergyKwh": 79.55859375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 151.09375,
+              "servedEnergyKwh": 151.09375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 41.16796875,
+              "servedEnergyKwh": 41.16796875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        }
+      ]
+    },
+    "savings": {
+      "costTl": -4199.01,
+      "co2Kg": -860.12
+    },
+    "recommendation": {
+      "hour": 17,
+      "action": "HOLD"
+    }
+  },
+  "trabzon": {
+    "success": true,
+    "date": "2026-12-17",
+    "mode": "live",
+    "location": {
+      "id": "trabzon",
+      "name": "Trabzon",
+      "province": "TRABZON",
+      "district": "",
+      "lat": 41,
+      "lon": 39.72,
+      "region": "Karadeniz",
+      "isCustom": false
+    },
+    "outageCoverage": {
+      "status": "no_outages_reported",
+      "totalNationalOutages": 570,
+      "matchedOutages": 0,
+      "note": "Bu konum için EPİAŞ tarafından bildirilmiş kesinti bulunmuyor (bazı dağıtım şirketleri EPİAŞ üzerinden kesinti yayınlamayabilir)."
+    },
+    "demandProfile": {
+      "kind": "representative",
+      "basedOnDays": [
+        "2016-12-15",
+        "2016-12-16",
+        "2017-12-15",
+        "2017-12-18",
+        "2017-12-19"
+      ],
+      "source": "real"
+    },
+    "battery": {
+      "capacityKwh": 2000,
+      "initialSocPercent": 50,
+      "model": "configured",
+      "config": {
+        "maxChargePowerKw": 500,
+        "maxDischargePowerKw": 500,
+        "chargeEfficiency": 0.95,
+        "dischargeEfficiency": 0.95
+      }
+    },
+    "strategyConfig": {
+      "minimumReservePercent": 25,
+      "highPriceThreshold": 3.5587,
+      "outageLookAheadHours": 3,
+      "reason": "Fiyat dalgalanması normal: varsayılan rezerv."
+    },
+    "outages": [
+      {
+        "source": "manual",
+        "kind": "what-if",
+        "startHour": 18,
+        "endHour": 20,
+        "district": null,
+        "reason": null,
+        "affectedSubscribers": null
+      }
+    ],
+    "sources": {
+      "realPriceHours": 24,
+      "realCarbonHours": 17,
+      "weatherKind": "forecast"
+    },
+    "weather": {
+      "avgDaylightCloudCoverPercent": 99,
+      "forecastSolarKwh": 508.4
+    },
+    "grid": {
+      "avgRenewableSharePercent": 52.3,
+      "avgCarbonKgPerKwh": 0.3937
+    },
+    "hours": [
+      {
+        "hour": 0,
+        "priceTlPerKwh": 3.1,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.393,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 4.5,
+        "solarKwh": 0,
+        "demandKwh": 476.35,
+        "batterySocKwh": 1000,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 0,
+        "smartGridKwh": 476.35,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 1,
+        "priceTlPerKwh": 3.19,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4065,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 4.5,
+        "solarKwh": 0,
+        "demandKwh": 490.91,
+        "batterySocKwh": 1000,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 17.26,
+        "smartGridKwh": 490.91,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 2,
+        "priceTlPerKwh": 2.76,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4205,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 4.4,
+        "solarKwh": 0,
+        "demandKwh": 490.48,
+        "batterySocKwh": 1475,
+        "batteryLossKwh": 25,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 490.48,
+        "smartGridKwh": 990.48,
+        "gridToBatteryKwh": 500,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 3,
+        "priceTlPerKwh": 2.8441,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4182,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 4.6,
+        "solarKwh": 0,
+        "demandKwh": 472.2,
+        "batterySocKwh": 1475,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 472.2,
+        "smartGridKwh": 472.2,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 4,
+        "priceTlPerKwh": 2.75,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4242,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 4.1,
+        "solarKwh": 0,
+        "demandKwh": 433.76,
+        "batterySocKwh": 1950,
+        "batteryLossKwh": 25,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 433.76,
+        "smartGridKwh": 933.76,
+        "gridToBatteryKwh": 500,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 5,
+        "priceTlPerKwh": 2.8,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4239,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 4.1,
+        "solarKwh": 0,
+        "demandKwh": 431.98,
+        "batterySocKwh": 2000,
+        "batteryLossKwh": 2.63,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 431.98,
+        "smartGridKwh": 484.61,
+        "gridToBatteryKwh": 52.63,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 6,
+        "priceTlPerKwh": 3.505,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4166,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 3.9,
+        "solarKwh": 0,
+        "demandKwh": 489.36,
+        "batterySocKwh": 2000,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 489.36,
+        "smartGridKwh": 489.36,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 7,
+        "priceTlPerKwh": 3.72,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.41,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 4,
+        "solarKwh": 0,
+        "demandKwh": 497.2,
+        "batterySocKwh": 1476.64,
+        "batteryLossKwh": 26.17,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 497.2,
+        "basicGridKwh": 497.2,
+        "smartGridKwh": 0,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 8,
+        "priceTlPerKwh": 4.5,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3822,
+        "carbonKind": "real",
+        "cloudCoverPercent": 99,
+        "temperatureC": 3.9,
+        "solarKwh": 0.8,
+        "demandKwh": 518.31,
+        "batterySocKwh": 950.32,
+        "batteryLossKwh": 26.32,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 500,
+        "basicGridKwh": 517.51,
+        "smartGridKwh": 17.51,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 9,
+        "priceTlPerKwh": 4.1221,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.383,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 4.7,
+        "solarKwh": 20,
+        "demandKwh": 545.2,
+        "batterySocKwh": 500,
+        "batteryLossKwh": 22.52,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 427.8,
+        "basicGridKwh": 525.2,
+        "smartGridKwh": 97.39,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 10,
+        "priceTlPerKwh": 3.15,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3882,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 5.3,
+        "solarKwh": 47.6,
+        "demandKwh": 551.89,
+        "batterySocKwh": 500,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 504.29,
+        "smartGridKwh": 504.29,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 11,
+        "priceTlPerKwh": 3.345,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3959,
+        "carbonKind": "real",
+        "cloudCoverPercent": 93,
+        "temperatureC": 5.6,
+        "solarKwh": 82,
+        "demandKwh": 545.13,
+        "batterySocKwh": 500,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 463.13,
+        "smartGridKwh": 463.13,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 12,
+        "priceTlPerKwh": 2.75,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3953,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 5.9,
+        "solarKwh": 101.6,
+        "demandKwh": 547.74,
+        "batterySocKwh": 975,
+        "batteryLossKwh": 25,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 446.14,
+        "smartGridKwh": 946.14,
+        "gridToBatteryKwh": 500,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 13,
+        "priceTlPerKwh": 2.75,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3921,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 5.9,
+        "solarKwh": 100.8,
+        "demandKwh": 545.77,
+        "batterySocKwh": 1450,
+        "batteryLossKwh": 25,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 444.97,
+        "smartGridKwh": 944.97,
+        "gridToBatteryKwh": 500,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 14,
+        "priceTlPerKwh": 2.8441,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4018,
+        "carbonKind": "real",
+        "cloudCoverPercent": 100,
+        "temperatureC": 5.4,
+        "solarKwh": 70.8,
+        "demandKwh": 537.75,
+        "batterySocKwh": 1925,
+        "batteryLossKwh": 25,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 466.95,
+        "smartGridKwh": 966.95,
+        "gridToBatteryKwh": 500,
+        "action": "CHARGE_GRID"
+      },
+      {
+        "hour": 15,
+        "priceTlPerKwh": 3,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3791,
+        "carbonKind": "real",
+        "cloudCoverPercent": 98,
+        "temperatureC": 5.1,
+        "solarKwh": 49.6,
+        "demandKwh": 526.93,
+        "batterySocKwh": 1925,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 477.33,
+        "smartGridKwh": 477.33,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 16,
+        "priceTlPerKwh": 3.5,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.4242,
+        "carbonKind": "real",
+        "cloudCoverPercent": 99,
+        "temperatureC": 4.9,
+        "solarKwh": 28.4,
+        "demandKwh": 523.21,
+        "batterySocKwh": 1925,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 494.81,
+        "smartGridKwh": 494.81,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 17,
+        "priceTlPerKwh": 4.5,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3513,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 98,
+        "temperatureC": 5,
+        "solarKwh": 6.8,
+        "demandKwh": 509.41,
+        "batterySocKwh": 1925,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 502.61,
+        "smartGridKwh": 502.61,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 18,
+        "priceTlPerKwh": 4.5,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3566,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 85,
+        "temperatureC": 5,
+        "solarKwh": 0,
+        "demandKwh": 508,
+        "batterySocKwh": 1398.68,
+        "batteryLossKwh": 26.32,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 500,
+        "basicGridKwh": 0,
+        "smartGridKwh": 0,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 19,
+        "priceTlPerKwh": 3.9396,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3666,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 62,
+        "temperatureC": 4.9,
+        "solarKwh": 0,
+        "demandKwh": 480.77,
+        "batterySocKwh": 892.61,
+        "batteryLossKwh": 25.3,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 480.77,
+        "basicGridKwh": 0,
+        "smartGridKwh": 0,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 20,
+        "priceTlPerKwh": 3.45,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3764,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 86,
+        "temperatureC": 4.7,
+        "solarKwh": 0,
+        "demandKwh": 477.27,
+        "batterySocKwh": 390.22,
+        "batteryLossKwh": 25.12,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 477.27,
+        "basicGridKwh": 0,
+        "smartGridKwh": 0,
+        "gridToBatteryKwh": 0,
+        "action": "DISCHARGE"
+      },
+      {
+        "hour": 21,
+        "priceTlPerKwh": 3.45,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3784,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 85,
+        "temperatureC": 4.7,
+        "solarKwh": 0,
+        "demandKwh": 478.29,
+        "batterySocKwh": 390.22,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 478.29,
+        "smartGridKwh": 478.29,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 22,
+        "priceTlPerKwh": 3.4819,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.3766,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 84,
+        "temperatureC": 4.4,
+        "solarKwh": 0,
+        "demandKwh": 437.09,
+        "batterySocKwh": 390.22,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 437.09,
+        "smartGridKwh": 437.09,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      },
+      {
+        "hour": 23,
+        "priceTlPerKwh": 3.394,
+        "priceKind": "real",
+        "carbonKgPerKwh": 0.389,
+        "carbonKind": "estimated",
+        "cloudCoverPercent": 81,
+        "temperatureC": 4.1,
+        "solarKwh": 0,
+        "demandKwh": 457.39,
+        "batterySocKwh": 390.22,
+        "batteryLossKwh": 0,
+        "solarToBatteryKwh": 0,
+        "batteryToLoadKwh": 0,
+        "basicGridKwh": 457.39,
+        "smartGridKwh": 457.39,
+        "gridToBatteryKwh": 0,
+        "action": "HOLD"
+      }
+    ],
+    "basic": {
+      "costTl": 30278.79,
+      "co2Kg": 3593.01,
+      "gridKwh": 9047.94,
+      "solarUsedKwh": 508.4,
+      "batteryUsedKwh": 950,
+      "totalBatteryLossKwh": 50,
+      "unservedKwh": 1466.04,
+      "renewableUtilizationPercent": 100
+    },
+    "smart": {
+      "costTl": 34477.79,
+      "co2Kg": 4453.13,
+      "gridKwh": 11125.57,
+      "solarUsedKwh": 508.4,
+      "batteryUsedKwh": 2883.04,
+      "totalBatteryLossKwh": 279.37,
+      "unservedKwh": 8,
+      "renewableUtilizationPercent": 100
+    },
+    "custom": {
+      "costTl": 31793.92,
+      "co2Kg": 3786.09,
+      "gridKwh": 9522.94,
+      "solarUsedKwh": 508.4,
+      "batteryUsedKwh": 950,
+      "totalBatteryLossKwh": 50,
+      "unservedKwh": 991.04,
+      "renewableUtilizationPercent": 100,
+      "config": {
+        "minimumReservePercent": 25,
+        "highPriceThreshold": 2.5,
+        "outagePreparationHours": 3,
+        "useBatteryForHighPrice": true,
+        "prioritizeCriticalBuildings": true
+      },
+      "hours": [
+        {
+          "hour": 0,
+          "priceTlPerKwh": 3.1,
+          "carbonKgPerKwh": 0.393,
+          "solarKwh": 0,
+          "demandKwh": 476.35,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 25,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 475,
+          "customGridKwh": 1.35,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 191.62109375,
+              "servedEnergyKwh": 191.62109375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 77.37890625,
+              "servedEnergyKwh": 77.37890625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 159.5546875,
+              "servedEnergyKwh": 159.5546875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 47.79296875,
+              "servedEnergyKwh": 47.79296875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "DISCHARGE"
+        },
+        {
+          "hour": 1,
+          "priceTlPerKwh": 3.19,
+          "carbonKgPerKwh": 0.4065,
+          "solarKwh": 0,
+          "demandKwh": 490.91,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 490.91,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 192.25390625,
+              "servedEnergyKwh": 192.25390625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 93.01953125,
+              "servedEnergyKwh": 93.01953125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 154.6640625,
+              "servedEnergyKwh": 154.6640625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 50.9765625,
+              "servedEnergyKwh": 50.9765625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 2,
+          "priceTlPerKwh": 2.76,
+          "carbonKgPerKwh": 0.4205,
+          "solarKwh": 0,
+          "demandKwh": 490.48,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 490.48,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 191.578125,
+              "servedEnergyKwh": 191.578125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 95.4609375,
+              "servedEnergyKwh": 95.4609375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 153.12109375,
+              "servedEnergyKwh": 153.12109375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 50.3203125,
+              "servedEnergyKwh": 50.3203125,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 3,
+          "priceTlPerKwh": 2.8441,
+          "carbonKgPerKwh": 0.4182,
+          "solarKwh": 0,
+          "demandKwh": 472.2,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 472.2,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 190.296875,
+              "servedEnergyKwh": 190.296875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 78.1640625,
+              "servedEnergyKwh": 78.1640625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 153.01171875,
+              "servedEnergyKwh": 153.01171875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 50.7265625,
+              "servedEnergyKwh": 50.7265625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 4,
+          "priceTlPerKwh": 2.75,
+          "carbonKgPerKwh": 0.4242,
+          "solarKwh": 0,
+          "demandKwh": 433.76,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 433.76,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 190.87109375,
+              "servedEnergyKwh": 190.87109375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 41.1171875,
+              "servedEnergyKwh": 41.1171875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 151.51953125,
+              "servedEnergyKwh": 151.51953125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 50.25390625,
+              "servedEnergyKwh": 50.25390625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 5,
+          "priceTlPerKwh": 2.8,
+          "carbonKgPerKwh": 0.4239,
+          "solarKwh": 0,
+          "demandKwh": 431.98,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 431.98,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 191.60546875,
+              "servedEnergyKwh": 191.60546875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 45.9609375,
+              "servedEnergyKwh": 45.9609375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 150.87109375,
+              "servedEnergyKwh": 150.87109375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 43.54296875,
+              "servedEnergyKwh": 43.54296875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 6,
+          "priceTlPerKwh": 3.505,
+          "carbonKgPerKwh": 0.4166,
+          "solarKwh": 0,
+          "demandKwh": 489.36,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 489.36,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 192.23828125,
+              "servedEnergyKwh": 192.23828125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 102.265625,
+              "servedEnergyKwh": 102.265625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 151.09375,
+              "servedEnergyKwh": 151.09375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 43.7578125,
+              "servedEnergyKwh": 43.7578125,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 7,
+          "priceTlPerKwh": 3.72,
+          "carbonKgPerKwh": 0.41,
+          "solarKwh": 0,
+          "demandKwh": 497.2,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 497.2,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 190.234375,
+              "servedEnergyKwh": 190.234375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 111.73828125,
+              "servedEnergyKwh": 111.73828125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 151.41796875,
+              "servedEnergyKwh": 151.41796875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 43.8046875,
+              "servedEnergyKwh": 43.8046875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 8,
+          "priceTlPerKwh": 4.5,
+          "carbonKgPerKwh": 0.3822,
+          "solarKwh": 0.8,
+          "demandKwh": 518.31,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 517.51,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 190.46875,
+              "servedEnergyKwh": 190.46875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 142.4921875,
+              "servedEnergyKwh": 142.4921875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 148.21875,
+              "servedEnergyKwh": 148.21875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 37.12890625,
+              "servedEnergyKwh": 37.12890625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 9,
+          "priceTlPerKwh": 4.1221,
+          "carbonKgPerKwh": 0.383,
+          "solarKwh": 20,
+          "demandKwh": 545.2,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 525.2,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 198.0390625,
+              "servedEnergyKwh": 198.0390625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 150.98046875,
+              "servedEnergyKwh": 150.98046875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 151.29296875,
+              "servedEnergyKwh": 151.29296875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 44.88671875,
+              "servedEnergyKwh": 44.88671875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 10,
+          "priceTlPerKwh": 3.15,
+          "carbonKgPerKwh": 0.3882,
+          "solarKwh": 47.6,
+          "demandKwh": 551.89,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 504.29,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 202.92578125,
+              "servedEnergyKwh": 202.92578125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 154.31640625,
+              "servedEnergyKwh": 154.31640625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 153.30078125,
+              "servedEnergyKwh": 153.30078125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 41.34765625,
+              "servedEnergyKwh": 41.34765625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 11,
+          "priceTlPerKwh": 3.345,
+          "carbonKgPerKwh": 0.3959,
+          "solarKwh": 82,
+          "demandKwh": 545.13,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 463.13,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 206.73828125,
+              "servedEnergyKwh": 206.73828125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 149.17578125,
+              "servedEnergyKwh": 149.17578125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 149.140625,
+              "servedEnergyKwh": 149.140625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 40.07421875,
+              "servedEnergyKwh": 40.07421875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 12,
+          "priceTlPerKwh": 2.75,
+          "carbonKgPerKwh": 0.3953,
+          "solarKwh": 101.6,
+          "demandKwh": 547.74,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 446.14,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 206.2578125,
+              "servedEnergyKwh": 206.2578125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 148.78125,
+              "servedEnergyKwh": 148.78125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 148.68359375,
+              "servedEnergyKwh": 148.68359375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 44.01953125,
+              "servedEnergyKwh": 44.01953125,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 13,
+          "priceTlPerKwh": 2.75,
+          "carbonKgPerKwh": 0.3921,
+          "solarKwh": 100.8,
+          "demandKwh": 545.77,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 444.97,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 207.01953125,
+              "servedEnergyKwh": 207.01953125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 148.8984375,
+              "servedEnergyKwh": 148.8984375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 152.9296875,
+              "servedEnergyKwh": 152.9296875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 36.921875,
+              "servedEnergyKwh": 36.921875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 14,
+          "priceTlPerKwh": 2.8441,
+          "carbonKgPerKwh": 0.4018,
+          "solarKwh": 70.8,
+          "demandKwh": 537.75,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 466.95,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 208.13671875,
+              "servedEnergyKwh": 208.13671875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 140.14453125,
+              "servedEnergyKwh": 140.14453125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 152.78515625,
+              "servedEnergyKwh": 152.78515625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 36.6796875,
+              "servedEnergyKwh": 36.6796875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 15,
+          "priceTlPerKwh": 3,
+          "carbonKgPerKwh": 0.3791,
+          "solarKwh": 49.6,
+          "demandKwh": 526.93,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 477.33,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 207.546875,
+              "servedEnergyKwh": 207.546875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 135.234375,
+              "servedEnergyKwh": 135.234375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 149.1796875,
+              "servedEnergyKwh": 149.1796875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 34.96875,
+              "servedEnergyKwh": 34.96875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 16,
+          "priceTlPerKwh": 3.5,
+          "carbonKgPerKwh": 0.4242,
+          "solarKwh": 28.4,
+          "demandKwh": 523.21,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 494.81,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 204.8828125,
+              "servedEnergyKwh": 204.8828125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 135.6796875,
+              "servedEnergyKwh": 135.6796875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 149.12890625,
+              "servedEnergyKwh": 149.12890625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 33.51953125,
+              "servedEnergyKwh": 33.51953125,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 17,
+          "priceTlPerKwh": 4.5,
+          "carbonKgPerKwh": 0.3513,
+          "solarKwh": 6.8,
+          "demandKwh": 509.41,
+          "batterySocKwh": 500,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 502.61,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 206.04296875,
+              "servedEnergyKwh": 206.04296875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 113.06640625,
+              "servedEnergyKwh": 113.06640625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 150.23828125,
+              "servedEnergyKwh": 150.23828125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 40.0625,
+              "servedEnergyKwh": 40.0625,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 18,
+          "priceTlPerKwh": 4.5,
+          "carbonKgPerKwh": 0.3566,
+          "solarKwh": 0,
+          "demandKwh": 508,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 25,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 475,
+          "customGridKwh": 0,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 33,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 201.75390625,
+              "servedEnergyKwh": 201.75390625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 103.73828125,
+              "servedEnergyKwh": 92.56099022575512,
+              "unservedEnergyKwh": 11.17729102424488
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 159.046875,
+              "servedEnergyKwh": 141.91035425808056,
+              "unservedEnergyKwh": 17.13652074191944
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 43.45703125,
+              "servedEnergyKwh": 38.774749266164314,
+              "unservedEnergyKwh": 4.682281983835686
+            }
+          ],
+          "action": "DISCHARGE"
+        },
+        {
+          "hour": 19,
+          "priceTlPerKwh": 3.9396,
+          "carbonKgPerKwh": 0.3666,
+          "solarKwh": 0,
+          "demandKwh": 480.77,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 0,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 480.77,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 198.03515625,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 198.03515625
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 79.90625,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 79.90625
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 160.05078125,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 160.05078125
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 42.77734375,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 42.77734375
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 20,
+          "priceTlPerKwh": 3.45,
+          "carbonKgPerKwh": 0.3764,
+          "solarKwh": 0,
+          "demandKwh": 477.27,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 0,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 477.27,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 196.484375,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 196.484375
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 74.09765625,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 74.09765625
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 164.7421875,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 164.7421875
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 41.94921875,
+              "servedEnergyKwh": 0,
+              "unservedEnergyKwh": 41.94921875
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 21,
+          "priceTlPerKwh": 3.45,
+          "carbonKgPerKwh": 0.3784,
+          "solarKwh": 0,
+          "demandKwh": 478.29,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 478.29,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 194.42578125,
+              "servedEnergyKwh": 194.42578125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 79.50390625,
+              "servedEnergyKwh": 79.50390625,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 161.734375,
+              "servedEnergyKwh": 161.734375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 42.62109375,
+              "servedEnergyKwh": 42.62109375,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 22,
+          "priceTlPerKwh": 3.4819,
+          "carbonKgPerKwh": 0.3766,
+          "solarKwh": 0,
+          "demandKwh": 437.09,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 437.09,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 176.77734375,
+              "servedEnergyKwh": 176.77734375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 76.453125,
+              "servedEnergyKwh": 76.453125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 144.78125,
+              "servedEnergyKwh": 144.78125,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 39.07421875,
+              "servedEnergyKwh": 39.07421875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        },
+        {
+          "hour": 23,
+          "priceTlPerKwh": 3.394,
+          "carbonKgPerKwh": 0.389,
+          "solarKwh": 0,
+          "demandKwh": 457.39,
+          "batterySocKwh": 0,
+          "batteryLossKwh": 0,
+          "solarToBatteryKwh": 0,
+          "batteryToLoadKwh": 0,
+          "customGridKwh": 457.39,
+          "gridToBatteryKwh": 0,
+          "unservedKwh": 0,
+          "buildingResults": [
+            {
+              "buildingType": "LABORATORY",
+              "critical": true,
+              "demandKwh": 185.57421875,
+              "servedEnergyKwh": 185.57421875,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "LIBRARY",
+              "critical": false,
+              "demandKwh": 79.55859375,
+              "servedEnergyKwh": 79.55859375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "DORMITORY",
+              "critical": false,
+              "demandKwh": 151.09375,
+              "servedEnergyKwh": 151.09375,
+              "unservedEnergyKwh": 0
+            },
+            {
+              "buildingType": "CAFETERIA",
+              "critical": false,
+              "demandKwh": 41.16796875,
+              "servedEnergyKwh": 41.16796875,
+              "unservedEnergyKwh": 0
+            }
+          ],
+          "action": "HOLD"
+        }
+      ]
+    },
+    "savings": {
+      "costTl": -4199,
+      "co2Kg": -860.12
+    },
+    "recommendation": {
+      "hour": 17,
+      "action": "HOLD"
+    }
+  }
+}

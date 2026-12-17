@@ -10,22 +10,23 @@ public record CustomStrategyConfig(
 
     public CustomStrategyConfig {
 
-        if (minimumReservePercent < 0
+        if (!Double.isFinite(minimumReservePercent)
+                || minimumReservePercent < 0
                 || minimumReservePercent > 100) {
             throw new IllegalArgumentException(
                     "Minimum reserve must be between 0 and 100."
             );
         }
 
-        if (highPriceThreshold < 0) {
+        if (!Double.isFinite(highPriceThreshold) || highPriceThreshold < 0) {
             throw new IllegalArgumentException(
-                    "High price threshold cannot be negative."
+                    "High price threshold must be finite and non-negative."
             );
         }
 
-        if (outagePreparationHours < 0) {
+        if (outagePreparationHours < 0 || outagePreparationHours > 24) {
             throw new IllegalArgumentException(
-                    "Outage preparation hours cannot be negative."
+                    "Outage preparation hours must be between 0 and 24."
             );
         }
     }
