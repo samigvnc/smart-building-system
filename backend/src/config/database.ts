@@ -155,6 +155,13 @@ async function initTables(client: PoolClient): Promise<void> {
     );
   `);
   await client.query(`
+    CREATE TABLE IF NOT EXISTS live_load_forecast_hourly (
+      time TIMESTAMPTZ PRIMARY KEY,
+      load_mwh DOUBLE PRECISION NOT NULL,
+      fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+  await client.query(`
     CREATE TABLE IF NOT EXISTS live_weather_hourly (
       location_id VARCHAR(80) NOT NULL DEFAULT 'manisa-alasehir',
       time TIMESTAMPTZ NOT NULL,

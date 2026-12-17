@@ -21,8 +21,10 @@ import { SimulationEngineClient } from '../services/core-engine.client';
 import { toEngineDemand } from '../services/simulation-input.service';
 import { ghiToGenerationKwh } from '../utils/nsrdb';
 import { computeCarbon } from './carbon';
+import { BuildingConfigInput } from './building-profiles';
 import { DemandProfileService } from './demand-profile.service';
 import { LiveDataRepository, LiveDay } from './live-data.repository';
+import { LiveDemandModelService } from './live-demand-model.service';
 import { WeatherEnsurer } from './live-status.service';
 import { CustomLocationInput, LiveLocation, resolveLocation } from './locations';
 import { matchesLocation, summarizeOutageCoverage, toHourWindow } from './outage';
@@ -41,6 +43,10 @@ export interface LivePlanOptions {
   locationId?: string;
   /** Özel lokasyon koordinatları (locationId yerine kullanılabilir). */
   location?: CustomLocationInput;
+  /** Dinamik Türkiye bina yapılandırması (bina tipi, m², asansör, HVAC, yalıtım, EV, kritik altyapı). */
+  buildingConfig?: BuildingConfigInput;
+  /** Çatı güneş paneli kurulu gücü (kWp). Verilmezse ortam varsayılanı kullanılır. */
+  solarKwp?: number;
   batteryCapacityKwh?: number;
   /** Başlangıç batarya doluluğu, kapasitenin yüzdesi (varsayılan 50). */
   initialSocPercent?: number;
@@ -109,6 +115,7 @@ interface DayInputs {
   carbon: number[]; // kg CO2/kWh
   carbonKinds: Kind[];
   renewableShare: (number | null)[];
+  loadForecastMwh: (number | null)[];
   solarKwh: number[];
   cloudCover: (number | null)[];
   temperature: (number | null)[];
@@ -118,17 +125,20 @@ export class LivePlanService {
   constructor(
     private readonly engine: SimulationEngineClient,
     private readonly live: LiveDataRepository,
-    private readonly demand: DemandProfileService,
+    /** @deprecated Canlı mod artık 2017 BDG2 yerine standart tabanlı LiveDemandModelService kullanır. */
+    _legacyDemand: DemandProfileService | undefined,
     private readonly fallbackPrices: () => Promise<DayValues>,
     private readonly config: LivePlanConfig = liveConfigFromEnv(),
-    private readonly ensureWeather?: WeatherEnsurer
+    private readonly ensureWeather?: WeatherEnsurer,
+    private readonly demandModel: LiveDemandModelService = new LiveDemandModelService()
   ) {}
 
   /** Günün 24 saatlik gerçek girdileri; eksik saatler kaynağıyla birlikte işaretlenir. */
   public async loadDayInputs(
     date: string,
     location: LiveLocation = resolveLocation(),
-    now: Date = new Date()
+    now: Date = new Date(),
+    solarKwp?: number
   ): Promise<{ inputs: DayInputs; day: LiveDay }> {
     if (this.ensureWeather) {
       await this.ensureWeather(date, location, { now });
@@ -183,8 +193,9 @@ export class LivePlanService {
         503
       );
     }
+    const effectiveSolarKwp = solarKwp ?? this.config.solarKwp;
     const solarKwh = day.ghiWm2.map((g) =>
-      ghiToGenerationKwh(g as number, this.config.solarKwp, this.config.solarPerformanceRatio)
+      ghiToGenerationKwh(g as number, effectiveSolarKwp, this.config.solarPerformanceRatio)
     );
 
     return {
@@ -195,6 +206,7 @@ export class LivePlanService {
         carbon: carbon as number[],
         carbonKinds,
         renewableShare: share,
+        loadForecastMwh: day.loadForecastMwh.map((v) => v ?? null),
         solarKwh,
         cloudCover: day.cloudCoverPercent.map((v) => v ?? null),
         temperature: day.temperatureC.map((v) => v ?? null),
@@ -245,9 +257,15 @@ export class LivePlanService {
     if (date > today) throw new AppError('Gelecekteki bir gün için plan hesaplanamaz.', 400);
 
     const location = resolveLocation({ locationId: options.locationId, location: options.location });
-    const { inputs } = await this.loadDayInputs(date, location, now);
-    const profile = await this.demand.forDate(date);
-    const hourlyInputs = this.buildHourlyInputs(inputs, profile.byBuilding);
+    const effectiveSolarKwp = options.solarKwp ?? this.config.solarKwp;
+    const { inputs } = await this.loadDayInputs(date, location, now, effectiveSolarKwp);
+    const demandResult = this.demandModel.generate({
+      date,
+      buildingConfig: options.buildingConfig,
+      temperaturesC: inputs.temperature,
+      epiasLoadMwh: inputs.loadForecastMwh,
+    });
+    const hourlyInputs = this.buildHourlyInputs(inputs, demandResult.byBuilding);
     // Kesintiler: EPİAŞ'ın duyurduğu (seçilen konuma ait) kesintiler + isteğe bağlı elle senaryo
     const outages: {
       source: 'epias' | 'manual';
@@ -367,7 +385,18 @@ export class LivePlanService {
         isCustom: Boolean(location.isCustom),
       },
       outageCoverage,
-      demandProfile: { kind: 'representative', basedOnDays: profile.basedOnDays, source: ENV.LIVE.DEMAND_SOURCE },
+      demandProfile: {
+        kind: 'physical-model',
+        standard: demandResult.standard,
+        dayType: demandResult.dayType,
+        epiasLoadMultiplier: demandResult.epiasLoadMultiplier,
+        buildingConfig: demandResult.config,
+        breakdown: demandResult.breakdown,
+      },
+      solar: {
+        capacityKwp: effectiveSolarKwp,
+        performanceRatio: this.config.solarPerformanceRatio,
+      },
       battery: {
         capacityKwh: capacity,
         initialSocPercent: socPercent,

@@ -1,6 +1,6 @@
 import { dbPool } from '../config/database';
 import { GenerationMix } from './carbon';
-import { PriceRow, GenerationRow, OutageRecord } from './epias.client';
+import { PriceRow, GenerationRow, LoadForecastRow, OutageRecord } from './epias.client';
 import { DEFAULT_LOCATION_ID } from './locations';
 import { matchesLocation } from './outage';
 import { WeatherRow } from './weather.client';
@@ -17,6 +17,8 @@ export interface LiveDay {
   /** ptf: TL/MWh */
   ptfTlPerMwh: DaySeries<number>;
   mix: DaySeries<GenerationMix>;
+  /** EPİAŞ ulusal yük tahmin planı (MWh). */
+  loadForecastMwh: DaySeries<number>;
   ghiWm2: DaySeries<number>;
   cloudCoverPercent: DaySeries<number>;
   temperatureC: DaySeries<number>;
@@ -29,6 +31,7 @@ export interface LiveDay {
 export interface LiveDataRepository {
   savePrices(rows: PriceRow[]): Promise<void>;
   saveGeneration(rows: GenerationRow[]): Promise<void>;
+  saveLoadForecast(rows: LoadForecastRow[]): Promise<void>;
   saveWeather(rows: WeatherRow[], locationId?: string): Promise<void>;
   saveOutages(rows: OutageRecord[]): Promise<void>;
   /** O Türkiye gününe değen kesintiler (il/ilçe filtresi isteğe bağlı; verilmezse tümü döner). */
@@ -43,6 +46,7 @@ export function emptyLiveDay(): LiveDay {
   return {
     ptfTlPerMwh: empty(),
     mix: empty(),
+    loadForecastMwh: empty(),
     ghiWm2: empty(),
     cloudCoverPercent: empty(),
     temperatureC: empty(),
@@ -73,6 +77,16 @@ export class PgLiveDataRepository implements LiveDataRepository {
         `INSERT INTO live_generation_hourly (time, mix) VALUES ($1, $2::jsonb)
          ON CONFLICT (time) DO UPDATE SET mix = EXCLUDED.mix, fetched_at = NOW()`,
         [r.time, JSON.stringify(r.mix)]
+      );
+    }
+  }
+
+  public async saveLoadForecast(rows: LoadForecastRow[]): Promise<void> {
+    for (const r of rows) {
+      await dbPool.query(
+        `INSERT INTO live_load_forecast_hourly (time, load_mwh) VALUES ($1, $2)
+         ON CONFLICT (time) DO UPDATE SET load_mwh = EXCLUDED.load_mwh, fetched_at = NOW()`,
+        [r.time, r.loadMwh]
       );
     }
   }
@@ -156,6 +170,15 @@ export class PgLiveDataRepository implements LiveDataRepository {
       touch(r.fetched_at);
     }
 
+    const loadForecast = await dbPool.query(
+      'SELECT time, load_mwh, fetched_at FROM live_load_forecast_hourly WHERE time >= $1 AND time < $2',
+      [start, end]
+    );
+    for (const r of loadForecast.rows) {
+      day.loadForecastMwh[hourOf(r.time)] = Number(r.load_mwh);
+      touch(r.fetched_at);
+    }
+
     const weather = await dbPool.query(
       `SELECT time, cloud_cover_percent, ghi_wm2, temperature_c, fetched_at
          FROM live_weather_hourly
@@ -181,6 +204,7 @@ export class InMemoryLiveDataRepository implements LiveDataRepository {
   constructor(private readonly clock: () => Date = () => new Date()) {}
   private price = new Map<number, { value: number; fetchedAt: Date }>();
   private gen = new Map<number, { value: GenerationMix; fetchedAt: Date }>();
+  private loadForecast = new Map<number, { value: number; fetchedAt: Date }>();
   private weather = new Map<string, Map<number, { row: WeatherRow; fetchedAt: Date }>>();
   private outages = new Map<string, OutageRecord>();
 
@@ -192,6 +216,11 @@ export class InMemoryLiveDataRepository implements LiveDataRepository {
   async saveGeneration(rows: GenerationRow[]) {
     const now = this.clock();
     rows.forEach((r) => this.gen.set(r.time.getTime(), { value: r.mix, fetchedAt: now }));
+  }
+
+  async saveLoadForecast(rows: LoadForecastRow[]) {
+    const now = this.clock();
+    rows.forEach((r) => this.loadForecast.set(r.time.getTime(), { value: r.loadMwh, fetchedAt: now }));
   }
 
   async saveWeather(rows: WeatherRow[], locationId: string = DEFAULT_LOCATION_ID) {
@@ -239,6 +268,11 @@ export class InMemoryLiveDataRepository implements LiveDataRepository {
       if (g) {
         day.mix[h] = g.value;
         touch(g.fetchedAt);
+      }
+      const lf = this.loadForecast.get(t);
+      if (lf) {
+        day.loadForecastMwh[h] = lf.value;
+        touch(lf.fetchedAt);
       }
       const w = locWeather?.get(t);
       if (w) {

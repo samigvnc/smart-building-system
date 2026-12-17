@@ -67,7 +67,7 @@ export function startLiveSync(): void {
       .then((reports) =>
         reports.forEach((r) =>
           console.log(
-            `[Canlı] ${r.date} fiyat:${r.price.status}(${r.price.rows}) üretim:${r.generation.status}(${r.generation.rows}) hava:${r.weather.status}(${r.weather.rows}) kesinti:${r.outages.status}(${r.outages.rows})`
+            `[Canlı] ${r.date} fiyat:${r.price.status}(${r.price.rows}) üretim:${r.generation.status}(${r.generation.rows}) yük:${r.loadForecast.status}(${r.loadForecast.rows}) hava:${r.weather.status}(${r.weather.rows}) kesinti:${r.outages.status}(${r.outages.rows})`
           )
         )
       )

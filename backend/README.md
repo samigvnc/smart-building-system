@@ -85,12 +85,15 @@ Bina tipleri: `LABORATORY`, `LIBRARY`, `DORMITORY`, `CAFETERIA`. Bunlar yalnızc
 | `POST` | `/api/simulation/run` | Girdiyi Core Engine'e gönderir, sonucu saklar ve döner |
 | `GET` | `/api/simulation/runs`, `/runs/:id` | Geçmiş simülasyon çalıştırmaları |
 | `GET` | `/api/live/locations` | Ön tanımlı Türkiye şehir kataloğu ve özel koordinat desteği bilgisi |
-| `GET` | `/api/live/status?locationId=...` | Seçilen şehrin (veya `lat`/`lon`) anlık fiyat, karbon, hava, güneş ve kesinti kapsam özeti |
-| `POST` | `/api/live/plan` | Seçilen lokasyon (`locationId` veya `location`), gerçekçi batarya ve özel strateji ile 24 saatlik canlı plan |
+| `GET` | `/api/live/building-presets` | 5 bina tipi (EUI, kritik yük), HVAC/yalıtım seçenekleri ve "Nasıl Hesaplıyoruz?" metodoloji metadata'sı |
+| `GET` | `/api/live/status?locationId=...` | Seçilen şehrin (veya `lat`/`lon`, opsiyonel `solarKwp`) anlık fiyat, karbon, hava, güneş ve kesinti kapsam özeti |
+| `POST` | `/api/live/plan` | Seçilen lokasyon (`locationId`/`location`), dinamik bina profili (`buildingConfig`, `solarKwp`), gerçekçi batarya ve özel strateji ile 24 saatlik canlı plan |
 | `GET` | `/api/live/yesterday?locationId=...` | Seçilen lokasyon için dünün gerçekleşmiş verisiyle 24 saatlik geriye dönük sonuç |
-| `POST` | `/api/live/sync` | EPİAŞ (ulusal fiyat, üretim, tüm il kesintileri) + seçilen lokasyonun Open-Meteo hava senkronizasyonu |
+| `POST` | `/api/live/sync` | EPİAŞ (ulusal fiyat, üretim, yük tahmini `load-estimation-plan`, tüm il kesintileri) + seçilen lokasyonun Open-Meteo hava senkronizasyonu |
 
-**Çoklu Lokasyon Notu:** `live_weather_hourly` tablosu `(location_id, time)` anahtarıyla şehir bazlı önbellek tutar; seçilen şehir için taze veri yoksa Open-Meteo'dan anlık (on-demand, 60 dk TTL) çekilir. `live_outages` tüm Türkiye kesintilerini saklar ve okuma anında seçilen il/ilçeye göre süzer. `locationId` gönderilmezse varsayılan lokasyon (`manisa-alasehir`) kullanılır.
+**Çoklu Lokasyon & Türkiye Bina Talep Modeli:**
+- `live_weather_hourly` tablosu `(location_id, time)` anahtarıyla şehir bazlı önbellek tutar; seçilen şehir için taze veri yoksa Open-Meteo'dan anlık (on-demand, 60 dk TTL) çekilir. `live_outages` tüm Türkiye kesintilerini saklar ve okuma anında seçilen il/ilçeye göre süzer.
+- Canlı Mod'da 2017 ABD (BDG2) verisi yerine **CIBSE TM46 / BEP-TR EUI**, **BDEW saatlik kullanım profilleri**, **EN ISO 52016-1 HDD/CDD (18°C/22°C Open-Meteo sıcaklığı)**, **TS 825 yalıtım**, **ISO 25745-2 asansör**, **IEC 61851 EV şarj** ve **EPİAŞ `load-estimation-plan`** tabanlı `LiveDemandModelService` kullanılır (`buildingConfig` gönderilmezse varsayılan `COMMERCIAL` 10.000 m² uygulanır).
 
 Motor derlenmemişse veya Java bulunamazsa `/run` `503`, motor zamanında yanıt vermezse `504`, isteği reddederse `422` döner.
 

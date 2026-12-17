@@ -51,19 +51,35 @@ GET http://localhost:5000/api/live/locations
 
 ###
 
-### 8. Canlı Mod — Seçilen Şehir Durum Kartları (Örn: Antalya)
-GET http://localhost:5000/api/live/status?locationId=antalya
+### 7b. Canlı Mod — Bina Tipleri, Etmen Seçenekleri & "Nasıl Hesaplıyoruz?" Metodolojisi
+GET http://localhost:5000/api/live/building-presets
 
 ###
 
-### 9. Canlı Mod — Seçilen Şehir İçin 24 Saatlik Plan (Örn: Antalya + Gerçekçi Batarya)
+### 8. Canlı Mod — Seçilen Şehir Durum Kartları (Örn: Antalya)
+GET http://localhost:5000/api/live/status?locationId=antalya&solarKwp=500
+
+###
+
+### 9. Canlı Mod — Seçilen Şehir + Dinamik Bina Profili ile 24 Saatlik Plan (Antalya Ticari)
 POST http://localhost:5000/api/live/plan
 Content-Type: application/json
 
 {
   "locationId": "antalya",
+  "solarKwp": 500,
   "batteryCapacityKwh": 2000,
   "initialSocPercent": 50,
+  "buildingConfig": {
+    "type": "COMMERCIAL",
+    "areaSqm": 10000,
+    "hasElevator": true,
+    "elevatorCount": 4,
+    "hvacSystem": "ELECTRIC_HEAT_PUMP",
+    "insulationLevel": "LOW",
+    "evChargerCount": 4,
+    "hasCriticalInfra": true
+  },
   "outage": { "startHour": 18, "durationHours": 3 },
   "batteryConfig": {
     "maxChargePowerKw": 500,
