@@ -1,0 +1,10 @@
+scenario,strategy,demandKwh,criticalSharePercent,solarKwh,costTl,unservedKwh,criticalUnservedKwh,batteryLossKwh,finalSocKwh
+Antalya Commercial,basic,6605.99,27,2840.08,6179.79,817.2,220.64,50,0
+Antalya Commercial,smart,6605.99,27,2840.08,6695.3,0,0,126.77,517.16
+Antalya Commercial,custom,6605.99,27,2840.08,7778.12,0,0,43.01,139.79
+Erzurum Residential,basic,2297.3,15,396.99,3123.03,478.43,71.77,25,0
+Erzurum Residential,smart,2297.3,15,396.99,3685.89,0,0,63.82,250
+Erzurum Residential,custom,2297.3,15,396.99,3949.72,3.43,0,25,0
+Istanbul Healthcare,basic,6667.58,77,1020.83,10833.4,793.01,610.62,50,0
+Istanbul Healthcare,smart,6667.58,77,1020.83,10993.38,0,0,127.63,500
+Istanbul Healthcare,custom,6667.58,77,1020.83,12258.4,0,0,41.74,165.25

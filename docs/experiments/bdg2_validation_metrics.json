@@ -1,0 +1,26 @@
+{
+  "modelCommit": "ae8f3f0c6097d807a60134b5e605009ac7a57660",
+  "buildingId": "Bull_office_Anne",
+  "siteId": "Bull",
+  "year": "2017",
+  "areaSqm": 1499,
+  "validDays": 341,
+  "validHours": 8184,
+  "config": {
+    "type": "OFFICE",
+    "areaSqm": 1499,
+    "hasElevator": false,
+    "elevatorCount": 0,
+    "hvacSystem": "AC_COOLING_GAS_HEATING",
+    "insulationLevel": "MEDIUM",
+    "evChargerCount": 0,
+    "hasCriticalInfra": false
+  },
+  "measuredKwh": 166179.5,
+  "predictedKwh": 161231.86510617673,
+  "mapeSamples": 8184,
+  "mapePercent": 56.53933609962828,
+  "maeKwh": 11.636795901949162,
+  "rmseKwh": 13.169058349633165,
+  "correlation": 0.6021321297284465
+}
