@@ -192,15 +192,6 @@
         .seg-btn.active-custom { background: var(--warn); color: #111; }
         body.light-mode .seg-btn.active-custom { color: #fff; }
 
-        .mode-switch {
-            display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 2px; border-radius: 12px;
-            background: var(--bg-inset); border: 1px solid var(--border-header); max-width: 100%;
-        }
-        .mode-opt {
-            padding: 6px 12px; font-size: 0.8125rem; font-weight: 600; border-radius: 9px; cursor: pointer;
-            color: var(--text-muted); border: 0; background: transparent; max-width: 100%;
-        }
-        .mode-opt.active { background: var(--accent); color: var(--accent-text); }
 
         /* --- Form alanları --- */
         .field {
@@ -349,11 +340,6 @@
         details.acc[open] > summary::after { content: '–'; }
         details.acc > .acc-body { padding: 4px 14px 14px; }
 
-        /* --- Sekmeler --- */
-        .tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 12px; background: var(--bg-inset); border: 1px solid var(--border-header); max-width: 100%; }
-        .tab-btn { padding: 7px 14px; font-size: 0.8125rem; font-weight: 600; border-radius: 9px; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; transition: background-color .2s ease, color .2s ease; max-width: 100%; }
-        .tab-btn:hover { color: var(--text-primary); }
-        .tab-btn.active { background: var(--accent); color: var(--accent-text); }
 
         /* --- Giriş ekranı --- */
         .landing-hero {
@@ -429,9 +415,6 @@
         .sidebar-sep { margin-top: auto; }
         .sidebar-bottom { display: flex; flex-direction: column; gap: 8px; }
         .sidebar-label { font-size: 0.6875rem; font-weight: 700; letter-spacing: .04em; color: #8fc3bc; }
-        .sidebar .mode-switch { width: 100%; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); }
-        .sidebar .mode-opt { flex: 1; color: #bfe3de; font-size: .75rem; padding: 6px 6px; }
-        .sidebar .mode-opt.active { background: #2dd4bf; color: #04211e; }
         .sidebar .btn { width: 100%; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); color: #e6f7f4; }
         .sidebar .btn:hover { border-color: #2dd4bf; }
 
@@ -450,7 +433,7 @@
             .sidebar-sep { margin-top: 0; margin-left: auto; }
             .sidebar-bottom { flex-direction: row; flex-wrap: wrap; align-items: center; }
             .sidebar-label { display: none; }
-            .sidebar .mode-switch, .sidebar .btn { width: auto; }
+            .sidebar .btn { width: auto; }
             .topbar { position: static; }
             .topbar-inner { padding: 10px 16px; }
         }
@@ -604,13 +587,9 @@
     </nav>
 
     <div class="sidebar-sep sidebar-bottom">
-        <span class="sidebar-label">Veri modu</span>
-        <div class="mode-switch" role="group" aria-label="Simülasyon modu">
-            <button type="button" id="toggleHistoricalBtn" onclick="setSimulationMode('historical')" class="mode-opt active">Geçmiş Veri</button>
-            <button type="button" id="toggleLiveBtn" onclick="setSimulationMode('live')" class="mode-opt">Bugün (Canlı)</button>
-        </div>
         <button type="button" class="btn btn-sm" onclick="showLanding()">Hakkında / Rehber</button>
         <button type="button" onclick="toggleTheme()" id="themeToggleBtn" class="btn btn-sm">Aydınlık tema</button>
+        <button type="button" onclick="toggleLang()" id="langToggleBtn" class="btn btn-sm" data-no-i18n>🌐 English</button>
     </div>
 </aside>
 
@@ -623,11 +602,11 @@
 
         <div class="flex flex-wrap items-center gap-2 min-w-0">
             <span id="topbarDate" class="chip">--</span>
-            <span id="liveHeaderBadge" class="hidden chip chip-accent">● Canlı</span>
-            <span id="liveHeaderUpdatedAt" class="hidden chip">Son güncelleme: --</span>
+            <span id="liveHeaderBadge" class="chip chip-accent">● Canlı</span>
+            <span id="liveHeaderUpdatedAt" class="chip">Son güncelleme: --</span>
 
             <!-- Dinamik lokasyon seçici (yalnızca canlı modda görünür) -->
-            <div id="locationControl" class="hidden relative min-w-0">
+            <div id="locationControl" class="relative min-w-0">
                 <div class="loc-select">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
                     <label for="liveLocationSelect" class="sr-only">Lokasyon</label>
@@ -685,8 +664,7 @@
                 Güneş enerjisi, batarya ve elektrik tarifesini birlikte değerlendirerek binanızın 24 saatlik enerji planını çıkarır; maliyeti, karbon salımını ve kesinti riskini tek ekranda karşılaştırır.
             </p>
             <div class="flex flex-wrap justify-center gap-3 mt-8">
-                <button type="button" class="btn btn-primary btn-lg" onclick="startFromLanding('live')">Canlı Moda Başla</button>
-                <button type="button" class="btn btn-lg" onclick="startFromLanding('historical')">Tarihsel Simülasyonu Aç</button>
+                <button type="button" class="btn btn-primary btn-lg" onclick="startFromLanding()">Canlı Moda Başla</button>
                 <button type="button" class="btn btn-lg" onclick="showMethodologyPage()">Nasıl Hesaplıyoruz?</button>
             </div>
             <label class="check justify-center mt-5" style="color: var(--text-muted);">
@@ -739,7 +717,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
                 <div class="step-line flex lg:block gap-3">
                     <div class="step-num">1</div>
-                    <div class="lg:mt-3 min-w-0"><h3 class="section-title">Mod ve lokasyonu seçin</h3><p class="section-sub">Canlı veya geçmiş veri modunu açın; üst çubuktan şehri seçin ya da özel koordinat girin.</p></div>
+                    <div class="lg:mt-3 min-w-0"><h3 class="section-title">Lokasyonu seçin</h3><p class="section-sub">Üst çubuktan şehri seçin ya da özel koordinat girin.</p></div>
                 </div>
                 <div class="step-line flex lg:block gap-3">
                     <div class="step-num">2</div>
@@ -868,238 +846,6 @@
                     <tbody id="methodologyStandardsBody" class="divide-y" style="border-color: var(--border-main);">
                     </tbody>
                 </table>
-            </div>
-        </section>
-    </div>
-
-    <!-- ==================== GEÇMİŞ VERİ MODU ==================== -->
-    <div id="historicalWorkspace" class="space-y-6 min-w-0">
-        <nav class="tabs" aria-label="Geçmiş veri simülasyon sekmeleri">
-            <button onclick="switchTab('telemetry')" id="btn-telemetry" class="tab-btn active">Telemetri</button>
-            <button onclick="switchTab('subsystems')" id="btn-subsystems" class="tab-btn">Yük Bölgeleri</button>
-            <button onclick="switchTab('parameters')" id="btn-parameters" class="tab-btn">Senaryolar</button>
-            <button onclick="switchTab('logs')" id="btn-logs" class="tab-btn">Denetim kayıtları</button>
-        </nav>
-
-        <!-- SEKME 1: TELEMETRİ -->
-        <section id="tab-telemetry" class="tab-content space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="reanimation-box kpi">
-                    <div class="flex flex-wrap justify-between items-center gap-2">
-                        <h3 class="kpi-label">Toplam talep</h3>
-                        <span id="telemetrySlotBadge" class="chip chip-accent">2017-07-12 00:00</span>
-                    </div>
-                    <p class="kpi-value"><span id="loadDisplay">--</span><span class="kpi-unit">kWh</span></p>
-                    <span id="loadSubtext" class="kpi-sub block">Güneş: -- | Batarya: -- | Şebeke: --</span>
-                </div>
-                <div class="reanimation-box kpi">
-                    <h3 class="kpi-label">Batarya doluluğu</h3>
-                    <p class="kpi-value"><span id="batteryDisplay">--</span><span class="kpi-unit">%</span></p>
-                    <span id="batterySubtext" class="kpi-sub block">Batarya seviyesi</span>
-                </div>
-                <div class="reanimation-box kpi">
-                    <h3 class="kpi-label">Yönlendirme stratejisi</h3>
-                    <p id="algorithmBadge" class="kpi-value break-words" style="color: var(--accent);">SMART</p>
-                    <span id="algorithmSubtext" class="kpi-sub block">Aktif motor modu</span>
-                </div>
-            </div>
-
-            <div class="reanimation-box p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-                <div class="min-w-0">
-                    <span class="eyebrow block">Saatlik enerji dağıtım kararı</span>
-                    <p id="hourlyDecisionSummary" class="text-sm font-semibold mt-1" style="color: var(--text-primary);">
-                        Simülasyon başlatıldığında seçili stratejiye göre saatlik kaynak dağılımı (Solar / Batarya / Şebeke) burada özetlenecek.
-                    </p>
-                </div>
-                <div class="chip-row">
-                    <span class="chip chip-ok">Güneş: <span id="badgeSolarPct">0%</span></span>
-                    <span class="chip chip-accent">Batarya: <span id="badgeBatteryPct">0%</span></span>
-                    <span class="chip chip-danger">Şebeke: <span id="badgeGridPct">0%</span></span>
-                </div>
-            </div>
-
-            <div class="reanimation-box p-4 sm:p-6">
-                <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-                    <div class="min-w-0">
-                        <h2 class="section-title">Saatlik enerji karışımı</h2>
-                        <p class="section-sub">Saatlik toplam tüketim ve kaynak kullanımı (Solar / Batarya / Şebeke)</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="executeBackendSimulation()" class="btn btn-primary">Sonraki saat (+1s)</button>
-                        <button onclick="toggleAutoPlay()" id="autoPlayBtn" class="btn">Otomatik akış: Kapalı</button>
-                        <button onclick="simulateFullDay24H()" class="btn">24 saati çalıştır</button>
-                        <button onclick="resetTelemetryStream()" class="btn">Sıfırla</button>
-                    </div>
-                </div>
-                <div class="h-80 w-full relative min-w-0">
-                    <canvas id="telemetryChart"></canvas>
-                </div>
-            </div>
-        </section>
-
-        <!-- SEKME 2: YÜK BÖLGELERİ -->
-        <section id="tab-subsystems" class="tab-content hidden space-y-4">
-            <div>
-                <h2 class="section-title">Bölge bazlı yük durumu</h2>
-                <p class="section-sub">Kritik yük ve standart yük bölgelerinin saatlik tahsis durumu</p>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="buildingsContainer">
-                <div class="reanimation-box p-6">
-                    <h3 class="section-title">Veriler bekleniyor…</h3>
-                    <p class="section-sub mt-2">Simülasyon adımı çalıştırdığınızda bölge bazlı yük dağıtımı burada görünecek.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- SEKME 3: SENARYO VE CUSTOM STRATEJİ -->
-        <section id="tab-parameters" class="tab-content hidden space-y-6">
-            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                <div class="xl:col-span-5 space-y-3 min-w-0">
-                    <div>
-                        <h2 class="section-title">Ortam ve senaryo ayarları</h2>
-                        <p class="section-sub">Tarih, saat, strateji ve şebeke durumu</p>
-                    </div>
-                    <div class="reanimation-box p-4 sm:p-6 space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="field-label" for="simDateInput">Tarih (2016-01-02 … 2017-12-31)</label>
-                                <input type="date" id="simDateInput" min="2016-01-02" max="2017-12-31" value="2017-07-12" onchange="resetTelemetryStream()" class="field">
-                            </div>
-                            <div>
-                                <label class="field-label" for="simHourInput">Sonraki saat (0-23)</label>
-                                <input type="number" id="simHourInput" min="0" max="23" step="1" value="0" onchange="updateNextSlotBadge()" class="field">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="field-label" for="strategySelect">Aktif strateji</label>
-                            <select id="strategySelect" onchange="onStrategyChange()" class="field">
-                                <option value="BASIC">BASIC (Sıralı Solar / Batarya / Şebeke)</option>
-                                <option value="SMART" selected>SMART (Öncelikli Yük Atma / Fiyat Arbitrajı)</option>
-                            </select>
-                            <p id="activeCustomSummary" class="help mt-1 hidden" style="color: var(--accent);"></p>
-                        </div>
-                        <div>
-                            <label class="field-label" for="gridAvailableSelect">Şebeke durumu</label>
-                            <select id="gridAvailableSelect" class="field">
-                                <option value="true">Şebeke aktif (normal çalışma)</option>
-                                <option value="false">Şebeke kesik (kesinti / ada modu)</option>
-                            </select>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="field-label" for="solarInput">Güneş üretimi (kWh)</label>
-                                <input type="number" step="0.1" id="solarInput" value="85.0" class="field">
-                            </div>
-                            <div>
-                                <label class="field-label" for="priceInput">Şebeke fiyatı (birim/kWh)</label>
-                                <input type="number" step="0.01" id="priceInput" value="2.20" class="field">
-                            </div>
-                        </div>
-                        <div class="flex flex-wrap gap-3 pt-1">
-                            <button onclick="executeBackendSimulation()" class="btn btn-primary">Sonraki saati çalıştır (+1s)</button>
-                            <button onclick="runComparisonScenario()" class="btn">24 saatlik rapor (/run-scenario)</button>
-                        </div>
-                        <div id="scenarioReportBox" class="hidden reanimation-inset border p-4 text-xs space-y-1 mt-2"></div>
-                    </div>
-                </div>
-
-                <div class="xl:col-span-7 space-y-3 min-w-0">
-                    <div>
-                        <h2 class="section-title">Özel strateji oluşturucu</h2>
-                        <p class="section-sub">Kendi kurallarınızı tanımlayın, kaydedin ve strateji listesinden seçin</p>
-                    </div>
-                    <div class="reanimation-box p-4 sm:p-6 space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="field-label" for="customNameInput">Strateji adı</label>
-                                <input type="text" id="customNameInput" placeholder="Örn: PEAK_SHAVE_CUSTOM" class="field">
-                            </div>
-                            <div>
-                                <label class="field-label" for="minimumReservePercentInput">Minimum rezerv (%)</label>
-                                <input type="number" step="1" min="0" max="100" id="minimumReservePercentInput" value="25.0" class="field">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                                <label class="field-label" for="highPriceThresholdInput">Yüksek fiyat eşiği (birim/kWh)</label>
-                                <input type="number" step="0.05" min="0" id="highPriceThresholdInput" value="2.5" class="field">
-                            </div>
-                            <div>
-                                <label class="field-label" for="outagePreparationHoursInput">Kesinti hazırlık süresi (saat)</label>
-                                <input type="number" step="1" min="0" id="outagePreparationHoursInput" value="3" class="field">
-                            </div>
-                            <div>
-                                <label class="field-label" for="outageStartHourInput">Kesinti başlangıç saati (0-23)</label>
-                                <select id="outageStartHourInput" class="field">
-                                    <option value="-1">Yok (-1)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3" style="border-top: 1px solid var(--border-main);">
-                            <label class="check">
-                                <input type="checkbox" id="useBatteryForHighPriceInput" checked>
-                                <span>Yüksek fiyatta batarya kullan <span class="help">(useBatteryForHighPrice)</span></span>
-                            </label>
-                            <label class="check">
-                                <input type="checkbox" id="prioritizeCriticalBuildingsInput" checked>
-                                <span>Kritik yüklere öncelik ver <span class="help">(prioritizeCriticalBuildings)</span></span>
-                            </label>
-                        </div>
-
-                        <div class="pt-3" style="border-top: 1px solid var(--border-main);">
-                            <p class="field-label">Kritik yük bölgeleri</p>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
-                                <label class="check reanimation-inset border px-3 py-2">
-                                    <input type="checkbox" class="crit-building-cb" value="LABORATORY" checked>
-                                    <span>Bölge A (Kritik)</span>
-                                </label>
-                                <label class="check reanimation-inset border px-3 py-2">
-                                    <input type="checkbox" class="crit-building-cb" value="LIBRARY" checked>
-                                    <span>Bölge B (Öncelikli)</span>
-                                </label>
-                                <label class="check reanimation-inset border px-3 py-2">
-                                    <input type="checkbox" class="crit-building-cb" value="DORMITORY">
-                                    <span>Bölge C (Standart)</span>
-                                </label>
-                                <label class="check reanimation-inset border px-3 py-2">
-                                    <input type="checkbox" class="crit-building-cb" value="CAFETERIA">
-                                    <span>Bölge D (Esnek)</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-3 pt-1">
-                            <button onclick="saveCustomStrategy()" class="btn btn-primary">Stratejiyi kaydet</button>
-                            <button onclick="deleteSelectedCustomStrategy()" class="btn btn-danger">Seçiliyi sil</button>
-                        </div>
-
-                        <div class="pt-3" style="border-top: 1px solid var(--border-main);">
-                            <p class="field-label">Kayıtlı özel stratejiler</p>
-                            <div id="savedCustomList" class="space-y-1.5 text-xs">
-                                <p class="help">Henüz kayıtlı özel strateji yok.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SEKME 4: DENETİM KAYITLARI -->
-        <section id="tab-logs" class="tab-content hidden space-y-4">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-                <div>
-                    <h2 class="section-title">Backend denetim kayıtları</h2>
-                    <p class="section-sub">İstek, yanıt ve uyarı kayıtları</p>
-                </div>
-                <button onclick="document.getElementById('logConsole').innerHTML = ''" class="btn btn-sm">Kayıtları temizle</button>
-            </div>
-            <div id="logConsole" class="reanimation-box p-4 space-y-2 text-xs max-h-96 overflow-y-auto overflow-x-hidden">
-                <div class="p-2 reanimation-inset border text-theme-muted">
-                    <span class="text-theme-accent font-bold">[BAŞLANGIÇ]</span> Arayüz hazır. Hedef backend: http://localhost:5000
-                </div>
             </div>
         </section>
     </div>
@@ -1673,14 +1419,559 @@
 </aside>
 
 <script>
+/* ===== GridGuardian TR/EN dil katmanı =====
+   Kaynak dil Türkçe. İngilizce modunda metin düğümleri, özellikler (placeholder/title/aria-label)
+   ve Chart.js etiketleri; EXACT (birebir), RULES (kalıp) tablolarıyla çevrilir. */
+(function () {
+    var LS_KEY = "gridguardian_lang_v1";
+    var lang = "tr";
+    try { if (window.localStorage.getItem(LS_KEY) === "en") lang = "en"; } catch (e) {}
+
+    var EXACT = {
+        "-- TL": "-- TL", "24 saatlik enerji profili": "24-hour energy profile",
+        "24 saatlik güneş, batarya ve tarife planı hazırlanıyor…": "Preparing the 24-hour solar, battery and tariff plan…",
+        "24 saatlik planı inceleyin": "Review the 24-hour plan",
+        "4 Adımda 24 Saatlik Enerji Planı": "A 24-Hour Energy Plan in 4 Steps",
+        "5 bina tipi, kapalı alan, fiziksel etmenler ve güneş/batarya önerisi.": "5 building types, floor area, physical factors and a solar/battery suggestion.",
+        "7/24 Kritik altyapı": "24/7 Critical infrastructure",
+        "7/24 Kritik Altyapı": "24/7 Critical Infrastructure",
+        "A/B — İyi yalıtım (-%25)": "A/B — Good insulation (-25%)",
+        "Akıllı Bina Enerji Yönetimi": "Smart Building Energy Management",
+        "Akıllı öneri (seçili plan)": "Smart suggestion (selected plan)",
+        "Akıllı şebeke araştırmacıları": "Smart grid researchers",
+        "Alanına göre öneri uygula": "Apply suggestion for my area",
+        "Araştırmacılar": "Researchers",
+        "Asansör adedi (0-30)": "Number of elevators (0-30)",
+        "Asansör var": "Has elevator",
+        "Ayarları uygula": "Apply settings",
+        "Aydınlık tema": "Light theme", "Koyu tema": "Dark theme",
+        "Basic görünümü": "Basic view", "Smart görünümü": "Smart view", "Custom görünümü": "Custom view",
+        "Basic / Smart / Custom karşılaştırma": "Basic / Smart / Custom comparison",
+        "Basic stratejiye göre fark": "Difference vs. Basic strategy",
+        "Basic'e göre fark (Δ)": "Difference vs. Basic (Δ)",
+        "Basic'e göre: -- TL": "vs. Basic: -- TL",
+        "Basic, Smart ve Custom karşılaştırması": "Basic, Smart and Custom comparison",
+        "Batarya kaybı": "Battery loss",
+        "Batarya modeli: güç sınırı ve verim": "Battery model: power limit and efficiency",
+        "Batarya: --": "Battery: --",
+        "Bina & Ayarlar": "Building & Settings", "Bina Ayarları": "Building Settings",
+        "Bina Tipi & Metrekare Tabanı": "Building Type & Floor-Area Base",
+        "Bina enerjisini ölçülebilir ve karşılaştırılabilir hale getirmek isteyen ekipler.": "Teams that want to make building energy measurable and comparable.",
+        "Bina talebi ve tahmini güneş üretimi (kWh)": "Building demand and estimated solar generation (kWh)",
+        "Bina tipi": "Building type",
+        "Bina, Simülasyon ve Batarya Ayarları": "Building, Simulation and Battery Settings",
+        "Binaların anlık elektrik sayaç verileri kişisel veri gizliliği (KVKK) ve tesis güvenliği nedeniyle herkese açık değildir. GridGuardian, sayaç bağlı olmayan binalarda dahi gerçeğe en yakın 24 saatlik enerji planını çıkarabilmek için uluslararası mühendislik standartlarını ve o günkü gerçek Türkiye hava/şebeke verilerini birleştirir. Akıllı sayaç veya bina otomasyon entegrasyonu olan yapılarda ise canlı tüketim verileri doğrudan sisteme aktarılabilir.":
+            "Real-time electricity meter data of buildings is not publicly available because of personal data privacy (KVKK) and facility security. To produce the closest-to-reality 24-hour energy plan even for buildings without a connected meter, GridGuardian combines international engineering standards with that day's real Turkish weather and grid data. For buildings with a smart meter or building automation integration, live consumption data can be fed into the system directly.",
+        "Binanı Tanımla / Yapılandır": "Define / Configure Your Building",
+        "Binanızın 24 saatlik elektrik talebini, güneş üretimini ve maliyet/CO₂ optimizasyonunu uluslararası mühendislik standartları ve canlı Türkiye verileriyle nasıl hesapladığımızı adım adım inceleyin.":
+            "See step by step how we calculate your building's 24-hour electricity demand, solar generation and cost/CO₂ optimization using international engineering standards and live Turkish data.",
+        "Binayı, bataryayı ve stratejiyi ayarlayın": "Configure the building, battery and strategy",
+        "Boylam": "Longitude",
+        "Bugün (Canlı) — Manisa / Alaşehir": "Today (Live) — Manisa / Alaşehir",
+        "Bugün planı": "Today's plan", "Bugün yapılacaklar": "To do today",
+        "Bugünkü enerji planı": "Today's energy plan", "Bugünkü tahmini üretim": "Today's estimated generation",
+        "Bulut:": "Cloud:",
+        "C — Standart yalıtım": "C — Standard insulation",
+        "CO₂ farkı: -- kg": "CO₂ difference: -- kg",
+        "Canlı Moda Başla": "Start Live Mode", "Canlı Panele Dön": "Back to Live Dashboard",
+        "Canlı durum ve 24 saatlik plan hazırlanıyor…": "Preparing live status and the 24-hour plan…",
+        "Canlı veriler": "Live data", "Canlı Şebeke & Hava Verisi": "Live Grid & Weather Data",
+        "Canlı şebeke ve iklim verileri ile bina fiziksel profili bir araya gelir.": "Live grid and climate data are combined with the building's physical profile.",
+        "Custom strateji parametreleri": "Custom strategy parameters",
+        "D/E — Eski / Düşük yalıtım (+%35)": "D/E — Old / Poor insulation (+35%)",
+        "Dayanıklılık": "Resilience",
+        "Dayanıklılık önceliği: kesintide karşılanamayan yükü en aza indiren plan önerilir.": "Resilience priority: the plan that minimizes unserved load during an outage is recommended.",
+        "Maliyet önceliği: en düşük tahmini maliyetli plan önerilir.": "Cost priority: the plan with the lowest estimated cost is recommended.",
+        "Karbon önceliği: en düşük CO₂ salımlı plan önerilir.": "Carbon priority: the plan with the lowest CO₂ emissions is recommended.",
+        "Değişiklikler plan isteğine eklenir ve sonuçlar yenilenir.": "Changes are added to the plan request and results are refreshed.",
+        "Deşarj verimi (%)": "Discharge efficiency (%)",
+        "Dört adımda planınızdan rapora.": "From plan to report in four steps.",
+        "Dün (gerçekleşen)": "Yesterday (actual)", "Dün": "Yesterday",
+        "EPİAŞ PTF elektrik fiyatı, karbon yoğunluğu, planlı kesinti bilgisi ve Open-Meteo hava durumu verileri kullanılır.": "EPİAŞ PTF electricity price, carbon intensity, planned outage information and Open-Meteo weather data are used.",
+        "EV şarj istasyonu (0-50 adet)": "EV charging stations (0-50)",
+        "Ek maliyet (Basic'e göre)": "Extra cost (vs. Basic)", "Ek maliyet = kesinti güvencesi": "Extra cost = outage assurance",
+        "Emisyon değişimi": "Emission change",
+        "Enerji Planı": "Energy Plan", "Enerji Yönetim Paneli": "Energy Management Dashboard",
+        "Enerji ve elektrik mühendisleri": "Energy and electrical engineers",
+        "Enlem": "Latitude",
+        "Enlem ve boylamı girin; il/ilçe bilgisi EPİAŞ kesinti verisi eşleşmesi için isteğe bağlıdır.": "Enter latitude and longitude; province/district is optional and used to match EPİAŞ outage data.",
+        "Fiyat verisi türü (saat saat)": "Price data type (hour by hour)",
+        "Fiyat, karbon, güneş ve batarya doluluğu • 00:00 - 23:00 saatlik seri, şarj/deşarj aksiyonları ve kesinti penceresi": "Price, carbon, solar and battery level • 00:00 - 23:00 hourly series, charge/discharge actions and outage window",
+        "Genel Bakış": "Overview",
+        "Genel Ticari · 10.000 m²": "General Commercial · 10,000 m²", "Genel Ticari • 10.000 m²": "General Commercial • 10,000 m²",
+        "Genel Ticari / Karma Bina": "General Commercial / Mixed-use Building",
+        "Konut / Apartman & Site": "Residential / Apartment & Complex", "Ofis / İş Merkezi": "Office / Business Center",
+        "Sağlık / Hastane": "Healthcare / Hospital", "Eğitim / Kamu Binası": "Education / Public Building",
+        "Gerçek": "Real", "Gerçek zamanlı veriler": "Real-time data",
+        "Gerçekçi batarya modeli kullan": "Use realistic battery model",
+        "GridGuardian — Akıllı Bina Enerji Yönetim Sistemi &copy; 2026": "GridGuardian — Smart Building Energy Management System © 2026",
+        "GridGuardian — Akıllı Bina Enerji Yönetim Sistemi © 2026": "GridGuardian — Smart Building Energy Management System © 2026",
+        "GÜNCEL": "UP TO DATE", "GÜNCEL DEĞİL": "OUT OF DATE",
+        "Güncel fiyat": "Current price",
+        "Güneş enerjisi, batarya ve elektrik tarifesini birlikte değerlendirerek binanızın 24 saatlik enerji planını çıkarır; maliyeti, karbon salımını ve kesinti riskini tek ekranda karşılaştırır.": "Evaluates solar energy, battery and the electricity tariff together to produce your building's 24-hour energy plan, and compares cost, carbon emissions and outage risk on a single screen.",
+        "Güneş üretimi ve batarya güç/verim kayıpları dikkate alınarak Basic, Smart ve Custom stratejilerin 24 saatlik maliyet, karbon salımı ve kritik yük sürekliliği karşılaştırılır.": "Taking solar generation and battery power/efficiency losses into account, the 24-hour cost, carbon emissions and critical load continuity of the Basic, Smart and Custom strategies are compared.",
+        "Güneş, batarya ve tarife optimizasyonu": "Solar, battery and tariff optimization",
+        "Günlük Talep Kırılımı:": "Daily Demand Breakdown:",
+        "Hakkında / Rehber": "About / Guide",
+        "Hangi saatte bataryanın şarj edileceğini, hangi saatte kullanılacağını ve şebekeden ne kadar çekileceğini planlar.": "Plans when the battery is charged, when it is used and how much is drawn from the grid.",
+        "Hava durumu": "Weather",
+        "Her bilginin gerçek, tahmini veya simüle olduğu ayrı gösterilir.": "Whether each piece of data is real, forecast or simulated is shown separately.",
+        "Her şehirde, istediğiniz saatte ve sürede kesinti senaryosu ekleyerek kritik yüklerin sürekliliğini test edin.": "Test the continuity of critical loads by adding an outage scenario in any city, at any hour and duration.",
+        "Hesaplanan Bileşen": "Calculated Component",
+        "IEC 61724-1 • Batarya Modeli": "IEC 61724-1 • Battery Model",
+        "Isı Pompası (VRF)": "Heat Pump (VRF)", "Isı Pompası": "Heat Pump",
+        "Kapalı alan (m²)": "Floor area (m²)",
+        "Kapalıyken backend'in ideal batarya modeli kullanılır (isteğe batteryConfig eklenmez). Açıkken değerler batteryConfig olarak gönderilir ve batarya kaybı hesaplanır.": "When off, the backend's ideal battery model is used (no batteryConfig is added to the request). When on, the values are sent as batteryConfig and battery loss is calculated.",
+        "Kapat": "Close",
+        "Karbon": "Carbon", "Maliyet": "Cost",
+        "Karbon farkı (24 saat)": "Carbon difference (24 h)", "Karbon yoğunluğu": "Carbon intensity",
+        "Karşılanamayan": "Unserved", "Karşılanamayan yük durumu": "Unserved load status",
+        "Kaynak: EPİAŞ-PTF": "Source: EPİAŞ-PTF",
+        "Kesinti aralığı ekleyerek Smart ve Custom stratejilerin kesinti güvencesini görün. Her şehirde çalışır.": "Add an outage interval to see the outage assurance of the Smart and Custom strategies. Works in every city.",
+        "Kesinti başlangıç saati": "Outage start hour", "Kesinti hazırlık süresi (saat)": "Outage preparation time (hours)",
+        "Kime hitap eder?": "Who is it for?",
+        "Klima + Doğalgaz": "AC + Natural Gas", "Klima+Doğalgaz": "AC + Natural Gas",
+        "Klima Yok (Doğal)": "No AC (Natural)", "Doğal": "Natural",
+        "Konfor eşikleri: Isıtma baz sıcaklığı 18°C, soğutma baz sıcaklığı 22°C.": "Comfort thresholds: heating base temperature 18°C, cooling base temperature 22°C.",
+        "Kontrol ediliyor…": "Checking…", "Bağlı": "Connected", "Bağlantı yok": "No connection",
+        "Kritik Yük: --%": "Critical Load: --%", "Taban Yük: --%": "Base Load: --%",
+        "Kritik yük payını artırır": "Increases the critical load share",
+        "Kritik yüklere öncelik ver": "Prioritize critical loads",
+        "Lokasyon": "Location", "Lokasyonu seçin": "Select a location",
+        "Maks. deşarj gücü (kW)": "Max. discharge power (kW)", "Maks. şarj gücü (kW)": "Max. charge power (kW)",
+        "Maliyet, CO₂ ve kritik yük sürekliliği sonuçlarını karşılaştırın.": "Compare the cost, CO₂ and critical load continuity results.",
+        "Metodoloji & Şeffaflık": "Methodology & Transparency",
+        "Minimum rezerv (%)": "Minimum reserve (%)",
+        "Mühendisler": "Engineers",
+        "Nasıl Hesaplıyoruz?": "How Do We Calculate?",
+        "Nasıl hesaplanıyor? →": "How is it calculated? →",
+        "Nasıl kullanılır?": "How to use", "Ne işe yarar?": "What does it do?",
+        "Neden Sayaç Değil Model?": "Why a Model, Not a Meter?",
+        "Neden bu strateji?": "Why this strategy?",
+        "Not: Gösterilen tutarlar gerçek elektrik faturası değildir; seçilen bina profilini ve canlı koşullara göre tahmini maliyettir. Strateji hesapları simülasyon motorunda yapılır.": "Note: The amounts shown are not an actual electricity bill; they are estimated costs based on the selected building profile and live conditions. Strategy calculations are performed in the simulation engine.",
+        "Not: Gösterilen tutarlar gerçek elektrik faturası değildir; seçilen bina profili ve canlı koşullara göre tahmini maliyettir. Strateji hesapları simülasyon motorunda yapılır.": "Note: The amounts shown are not an actual electricity bill; they are estimated costs based on the selected building profile and live conditions. Strategy calculations are performed in the simulation engine.",
+        "Not: Tutarlar gerçek elektrik faturası değil, tanımlı bina profilinin bugünkü koşullardaki tahmini maliyetidir. Kesinti senaryosu seçildiğinde Smart ve Custom'daki ek maliyet, kritik yük sürekliliği ve kesinti güvencesi içindir.": "Note: The amounts are not an actual electricity bill; they are the estimated cost of the defined building profile under today's conditions. When an outage scenario is selected, the extra cost in Smart and Custom pays for critical load continuity and outage assurance.",
+        "Parametreler değiştiğinde /api/live/plan (customStrategyConfig) çağrılır; sonuçlar Custom kartında ve grafiklerinde gösterilir.": "When parameters change, /api/live/plan (customStrategyConfig) is called; results are shown in the Custom card and charts.",
+        "Plan verisi bekleniyor…": "Waiting for plan data…",
+        "Planlı kesinti yok": "No planned outage", "Planlı kesinti": "Planned outage",
+        "Raporu değerlendirin": "Evaluate the report",
+        "Referans": "Reference", "Referans plan (Δ 0,00 TL)": "Reference plan (Δ 0.00 TL)", "Referans plan (Δ 0.00 TL)": "Reference plan (Δ 0.00 TL)",
+        "Saatlik aksiyon ve kesinti işaretleri (00 - 23) —": "Hourly actions and outage markers (00 - 23) —",
+        "Saatlik elektrik fiyatı (PTF), karbon yoğunluğu, kesinti bilgileri ve yük endeksi EPİAŞ'tan; seçtiğiniz şehrin sıcaklığı, bulutluluğu ve güneş ışınımı Open-Meteo'dan canlı alınır.": "Hourly electricity price (PTF), carbon intensity, outage information and load index come from EPİAŞ; the temperature, cloud cover and solar irradiance of your selected city come live from Open-Meteo.",
+        "Saatlik işlemler": "Hourly actions",
+        "Saatlik şarj, deşarj ve kesinti işaretlerini ve stratejiler arasındaki farkı grafiklerde görün.": "See hourly charge, discharge and outage markers and the difference between strategies in the charts.",
+        "Saatlik şebeke çekişi (Basic ve Smart)": "Hourly grid import (Basic and Smart)",
+        "Sade Açıklama": "Plain Explanation",
+        "Satıra tıklayarak Basic, Smart veya Custom planı grafikte ve saatlik adımlarda görüntüleyin. Farklar (Δ) Basic referansına göredir.": "Click a row to view the Basic, Smart or Custom plan in the chart and hourly steps. Differences (Δ) are relative to the Basic reference.",
+        "Senaryolar": "Scenarios",
+        "Seçtiğiniz bina tipinin (Ticari, Konut, Ofis, Hastane, Kamu/Eğitim) metrekare bazlı yıllık elektrik yoğunluğu ve hafta içi/hafta sonu 24 saatlik kullanım ritmi resmi standart tablolarından belirlenir.": "The per-square-meter annual electricity intensity and weekday/weekend 24-hour usage rhythm of the selected building type (Commercial, Residential, Office, Hospital, Public/Education) are determined from official standard tables.",
+        "Simülasyon ve batarya ayarları": "Simulation and battery settings",
+        "Simülasyon önerisi": "Simulation recommendation",
+        "Simüle / model": "Simulated / model", "Simüle senaryo": "Simulated scenario", "Simüle sonuçlar": "Simulated results",
+        "Simüle": "Simulated", "Yedek": "Fallback", "Veri Yok": "No data", "Standart Model": "Standard Model", "Örnek veri": "Sample data",
+        "Smart ile Basic farkı / güvence notu": "Smart vs. Basic difference / assurance note",
+        "Son güncelleme": "Last updated", "Son güncelleme: --": "Last updated: --",
+        "Sonraki girişlerde doğrudan panele geç": "Go straight to the dashboard on future visits",
+        "Standart / Kaynak": "Standard / Source", "Standart Kaynakları": "Standard Sources",
+        "Standart Model • Nasıl hesaplanıyor?": "Standard Model • How is it calculated?",
+        "Standart ve Canlı Veri Kaynakları": "Standards and Live Data Sources",
+        "Standart: CIBSE TM46 / BDEW G0 • Varsayılan kritik yük: %20": "Standard: CIBSE TM46 / BDEW G0 • Default critical load: 20%",
+        "Strateji": "Strategy", "Strateji & Batarya Optimizasyonu": "Strategy & Battery Optimization",
+        "Sunucu odası, soğuk hava deposu veya tıbbi cihaz yükü (kritik yük payını yükseltir)": "Server room, cold storage or medical device load (raises the critical load share)",
+        "Sürdürülebilirlik ekipleri": "Sustainability teams",
+        "Sürdürülebilirlik ve karbon raporlama ekipleri": "Sustainability and carbon reporting teams",
+        "Süre (saat)": "Duration (hours)",
+        "Sıcaklık & Fiziksel Donanım Etkisi": "Temperature & Physical Equipment Effect",
+        "Sıcaklık (HVAC): --%": "Temperature (HVAC): --%", "Sıcaklık: -- °C": "Temperature: -- °C",
+        "Asansör+EV+Kritik: --%": "Elevator+EV+Critical: --%",
+        "Tahmini": "Forecast", "Tahmini maliyet": "Estimated cost",
+        "Talep modeli: --": "Demand model: --", "Talep ve güneş üretimi": "Demand and solar generation",
+        "Tanıtım Ekranı": "Intro Screen",
+        "Tarih / saat: --": "Date / time: --", "Tarih: --": "Date: --",
+        "Tek bir panelde üç temel iş.": "Three core jobs in a single dashboard.",
+        "Tesis yöneticileri": "Facility managers",
+        "Ticari yapı, konut sitesi ve kampüs tesis yöneticileri": "Facility managers of commercial buildings, residential complexes and campuses",
+        "Tüm 24 saat, aşağıdaki grafiğin altındaki saatlik şeritte ayrıca gösterilir.": "All 24 hours are also shown in the hourly strip below the chart.",
+        "Uluslararası & Ulusal Referanslar": "International & National References",
+        "Uygula": "Apply", "Varsayılan": "Default", "Vazgeç": "Cancel",
+        "Veri Gizliliği & Entegrasyon": "Data Privacy & Integration",
+        "Veri kaynakları": "Data sources",
+        "Veri yaklaşık 2 saat gecikmeli (son yayınlanan saat)": "Data is about 2 hours delayed (last published hour)",
+        "Ya kesinti olsaydı?": "What if there were an outage?", "“Ya kesinti olsaydı?”": "“What if there were an outage?”",
+        "Yalıtım sınıfı": "Insulation class",
+        "Yalıtım A/B": "Insulation A/B", "Yalıtım C": "Insulation C", "Yalıtım D/E": "Insulation D/E",
+        "Yenile": "Refresh", "Yenilenebilir payı: --": "Renewable share: --", "Yükleniyor…": "Loading…",
+        "Yüksek fiyat eşiği (TL/kWh)": "High price threshold (TL/kWh)", "Yüksek fiyatta batarya kullan": "Use battery at high prices",
+        "Çatı güneş kurulu gücü (kWp)": "Rooftop solar capacity (kWp)",
+        "ÖNERİLEN STRATEJİ: SMART": "RECOMMENDED STRATEGY: SMART",
+        "Öncelikliğiniz:": "Your priority:", "Önceliğiniz:": "Your priority:",
+        "Öneri: 10.000 m² için ~250 kWp güneş ve gerçekçi batarya güç/verim profili.": "Suggestion: ~250 kWp solar and a realistic battery power/efficiency profile for 10,000 m².",
+        "Önerilen": "Recommended",
+        "Önerilen planın adımlarını göster": "Show steps of the recommended plan",
+        "Önerilen strateji:": "Recommended strategy:", "Önerilen strateji": "Recommended strategy",
+        "Önlenen kritik enerji açığı": "Critical energy shortfall avoided",
+        "Özel": "Custom", "Özel koordinat": "Custom coordinates",
+        "Üst çubuktan şehri seçin ya da özel koordinat girin.": "Select a city from the top bar or enter custom coordinates.",
+        "Üç stratejiyi maliyet, CO₂ ve karşılanamayan enerji (kesinti) açısından yan yana görün.": "See the three strategies side by side in terms of cost, CO₂ and unserved energy (outage).",
+        "İklimlendirme (HVAC)": "Climate control (HVAC)",
+        "İl (isteğe bağlı)": "Province (optional)", "İlçe (isteğe bağlı)": "District (optional)",
+        "Şarj (charge) • Deşarj (discharge) • Kesinti (outage) • −X kWh = batarya kaybı": "Charge • Discharge • Outage • −X kWh = battery loss",
+        "Şarj verimi (%)": "Charge efficiency (%)",
+        "Şebekeden çekilen enerji (kWh) • Fareyle üzerine gelince Smart − Basic farkı görünür": "Energy drawn from the grid (kWh) • Hover to see the Smart − Basic difference",
+        "Bu plan yanıtında saatlik şebeke verisi (basicGridKwh / smartGridKwh) yok.": "This plan response has no hourly grid data (basicGridKwh / smartGridKwh).",
+        "Şehrinizdeki saatlik sıcaklığa göre soğutma/ısıtma yükü, yalıtım sınıfı çarpanı, asansör hareket+bekleme tüketimi ve EV şarj noktalarının talep etkisi saatlik olarak eklenir.": "Cooling/heating load based on your city's hourly temperature, the insulation class multiplier, elevator movement+standby consumption and the demand impact of EV charging points are added hourly.",
+        "Şu anki saat: -- kWh": "Current hour: -- kWh",
+        "“Binanı Tanımla” ve “Ayarlar” panellerinden bina profilini, batarya modelini ve kesinti senaryosunu belirleyin.": "Define the building profile, battery model and outage scenario from the “Define Your Building” and “Settings” panels.",
+        "• CO₂: -- kg": "• CO₂: -- kg",
+        "ⓘ Örnek simülasyon • Gerçek işletme garantisi değildir.": "ⓘ Sample simulation • Not a guarantee of real operation.",
+        "● Canlı": "● Live", "● Şimdi": "● Now",
+        /* attribute metni */
+        "Aktif bina ve ayarlar": "Active building and settings", "Ana menü": "Main menu",
+        "Asansör + EV + Kritik Altyapı": "Elevator + EV + Critical Infrastructure",
+        "Ayarları kapat": "Close settings", "Backend bağlantı durumu": "Backend connection status",
+        "Bina tipini ve özelliklerini düzenle": "Edit building type and features",
+        "Bölümler": "Sections", "Grafik ve saatlik görünüm": "Chart and hourly view",
+        "Günlük talep kırılım çubuğu": "Daily demand breakdown bar",
+        "Kapalı alan kaydırıcısı": "Floor area slider", "Kesinti senaryosu": "Outage scenario",
+        "Lokasyon seçimi": "Location selection", "Plan başlığı ve öncelik": "Plan title and priority",
+        "Plan günü": "Plan day", "Rehber ve tanıtım ekranı": "Guide and intro screen",
+        "Saatlik fiyat verisi türü": "Hourly price data type", "Strateji karşılaştırması": "Strategy comparison",
+        "Strateji seçimi": "Strategy selection", "Sıcaklık (HVAC)": "Temperature (HVAC)", "Taban Yük": "Base Load",
+        "Veri türü göstergeleri": "Data type indicators", "kapasite / 2": "capacity / 2",
+        "Ölçüte göre en iyi planlar": "Best plans by criterion", "Öncelik seçimi": "Priority selection",
+        /* JS: sabit metinler */
+        "Canlı Metodoloji Aktif": "Live Methodology Active", "Standart Referans Tablosu": "Standard Reference Table",
+        "Bileşen": "Component",
+        "Bina Elektrik Yoğunluğu (EUI)": "Building Electricity Intensity (EUI)",
+        "1 m² kapalı alanın bir yılda tükettiği ortalama elektrik miktarı (bina tipine göre).": "Average electricity consumed per 1 m² of enclosed area in a year (by building type).",
+        "24 Saatlik Kullanım Ritmi": "24-Hour Usage Rhythm",
+        "Konutta akşam, ofiste mesai saatinde, sağlık yapısında 7/24 yüksek kullanım ritmi.": "Evening peak in housing, working hours in offices, 24/7 high usage in healthcare buildings.",
+        "BDEW Standart Yük Profilleri (H0, G0, G1, G4) • EPDK": "BDEW Standard Load Profiles (H0, G0, G1, G4) • EPDK",
+        "Sıcaklığa Bağlı Klima & Isıtma": "Temperature-Dependent Cooling & Heating",
+        "22°C üzerinde soğutma, 18°C altında ısıtma ihtiyacının dış sıcaklığa göre değişimi.": "Variation of cooling need above 22°C and heating need below 18°C with outdoor temperature.",
+        "EN ISO 52016-1 • ASHRAE • Büyükalaca vd. (2001)": "EN ISO 52016-1 • ASHRAE • Büyükalaca et al. (2001)",
+        "Yalıtım Sınıfı (A/B, C, D/E)": "Insulation Class (A/B, C, D/E)",
+        "İyi yalıtımda dış sıcaklık etkisinin azalması, düşük yalıtımda artması.": "The effect of outdoor temperature decreases with good insulation and increases with poor insulation.",
+        "TS 825 • BEP-TR Enerji Kimlik Belgesi": "TS 825 • BEP-TR Energy Performance Certificate",
+        "Asansör Enerjisi": "Elevator Energy",
+        "Asansörün hareket ve bekleme elektrik tüketimi ile kesintide acil güç payı.": "Elevator movement and standby electricity consumption, plus the emergency power share during an outage.",
+        "EV Şarj Yükü": "EV Charging Load",
+        "7.4 kW AC şarj noktalarının kullanım saatlerine göre oluşturduğu ek yük.": "Additional load created by 7.4 kW AC charging points depending on usage hours.",
+        "Çatı Güneş Üretimi": "Rooftop Solar Generation",
+        "Güneş ışınımının kurulu güç ve sistem verimiyle kWh'e çevrilmesi.": "Conversion of solar irradiance to kWh using installed capacity and system efficiency.",
+        "Fiyat, Karbon, Kesinti & Yük": "Price, Carbon, Outage & Load",
+        "Saatlik elektrik fiyatı, karbon yoğunluğu, kesintiler ve ulusal yük endeksi.": "Hourly electricity price, carbon intensity, outages and the national load index.",
+        "EPİAŞ Şeffaflık Platformu API": "EPİAŞ Transparency Platform API",
+        "kapalı alan 100 - 100.000 m² arasında olmalı": "floor area must be between 100 and 100,000 m²",
+        "güneş kurulu gücü 0 - 5.000 kWp arasında olmalı": "solar capacity must be between 0 and 5,000 kWp",
+        "asansör adedi 0 - 30 arasında olmalı": "number of elevators must be between 0 and 30",
+        "EV şarj sayısı 0 - 50 arasında olmalı": "number of EV chargers must be between 0 and 50",
+        "şarj gücü 0'dan büyük olmalı": "charge power must be greater than 0",
+        "deşarj gücü 0'dan büyük olmalı": "discharge power must be greater than 0",
+        "şarj verimi %0-100 arasında olmalı": "charge efficiency must be between 0 and 100%",
+        "deşarj verimi %0-100 arasında olmalı": "discharge efficiency must be between 0 and 100%",
+        "Kullanıcı Kesinti Senaryosu": "User Outage Scenario",
+        "Özel Koordinat Gir (Enlem / Boylam)": "Enter Custom Coordinates (Lat / Lon)",
+        "Geçerli bir enlem (-90 ile 90) ve boylam (-180 ile 180) girin.": "Enter a valid latitude (-90 to 90) and longitude (-180 to 180).",
+        "Bu şehir için EPİAŞ kesinti verisi bulunmuyor.": "No EPİAŞ outage data is available for this city.",
+        "Bugün için aktif planlı kesinti kaydı yok.": "There is no active planned outage record for today.",
+        " “Ya kesinti olsaydı?” simülasyonu her şehirde çalışır.": " The “What if there were an outage?” simulation works in every city.",
+        "Bataryayı güneşle şarj et": "Charge the battery with solar",
+        "Bataryayı şebekeden şarj et": "Charge the battery from the grid",
+        "Bataryayı şarj et": "Charge the battery",
+        "Bataryadan enerji kullan (deşarj)": "Use battery energy (discharge)",
+        "Kesinti: kritik yükleri önceliklendir": "Outage: prioritize critical loads",
+        "Enerji rezervini koru (kesinti öncesi)": "Keep the energy reserve (before the outage)",
+        "Basic planda saatlik şarj/deşarj zamanlaması yoktur: sistem anlık olarak önce güneşi, sonra bataryayı, en son şebekeyi kullanır.": "The Basic plan has no hourly charge/discharge schedule: the system uses solar first, then the battery, and the grid last.",
+        "Kesinti: Basic planda yük atma/koruma planlı değildir": "Outage: the Basic plan has no planned load shedding/protection",
+        "Bugün için özel bir işlem gerekmiyor; batarya bekleme modunda kalır.": "No special action is needed today; the battery stays in standby mode.",
+        "Basic referans plandır: ek batarya manevrası yapmadan, güneş → batarya → şebeke sırasıyla çalışır.": "Basic is the reference plan: it runs solar → battery → grid in that order, without extra battery maneuvers.",
+        "Kesinti senaryosu yok: dayanıklılık avantajı kesinti eklendiğinde (“Ya kesinti olsaydı?”) görünür hale gelir.": "No outage scenario: the resilience advantage becomes visible once an outage is added (“What if there were an outage?”).",
+        "kesintide tüm planlar benzer yük koruması sağlıyor": "all plans provide similar load protection during the outage",
+        "şu an kesinti yok ve tüm planlar yükü karşılıyor": "there is no outage right now and all plans serve the load",
+        "Elektrik fiyatı (PTF)": "Electricity price (PTF)", "Sıcaklık ve bulutluluk": "Temperature and cloud cover",
+        "Güneş üretimi": "Solar generation", "Bina tüketimi": "Building consumption",
+        "Batarya, maliyet ve CO₂ sonuçları": "Battery, cost and CO₂ results",
+        "EPİAŞ üretim karışımı": "EPİAŞ generation mix", "Open-Meteo ışınım tahmini": "Open-Meteo irradiance forecast",
+        "Kullanıcı senaryosu": "User scenario", "Aktif kayıt yok": "No active record", "Kayıt yok": "No record",
+        "Standart tabanlı talep modeli": "Standards-based demand model", "Basic / Smart / Custom hesapları": "Basic / Smart / Custom calculations",
+        "Tahmini maliyet ": "Estimated cost ",
+        "Referans (Basic) plan": "Reference (Basic) plan",
+        "Tasarruf (Basic'e göre)": "Savings (vs. Basic)",
+        "Kesinti senaryosu veya planlı kesinti yok": "No outage scenario or planned outage",
+        "Simülasyon önerisi • örnek veri": "Simulation recommendation • sample data",
+        "Örnek Veri (Bağlantı Yok)": "Sample Data (No Connection)", "Backend Bağlı": "Backend Connected",
+        "Uyarı: Canlı veriler güncel değil (stale) — son yayınlanan/kayıtlı değerler gösteriliyor.": "Warning: Live data is stale — showing the last published/recorded values.",
+        "Veri yok": "No data", "Kesinti Güvencesi": "Outage Assurance",
+        "Batarya: ideal model": "Battery: ideal model",
+        "Smart plan bu koşulda Basic'ten daha ucuz veya eşit maliyetle çalıştı.": "The Smart plan ran at a lower or equal cost than Basic under this condition.",
+        "Ek maliyet = kesinti güvencesi ve kritik yük koruması.": "Extra cost = outage assurance and critical load protection.",
+        "Kesinti senaryosu yok: Smart bu koşulda Basic'ten pahalı. Avantajı kesinti eklenince görülür.": "No outage scenario: Smart is more expensive than Basic under this condition. Its advantage shows when an outage is added.",
+        "Mevcut koşullar altında ayrı şarj veya deşarj penceresi oluşmadı; batarya bekleme (HOLD) modunda tutuluyor.": "No separate charge or discharge window formed under current conditions; the battery is kept in standby (HOLD) mode.",
+        "Talep (kWh)": "Demand (kWh)", "Güneş Üretimi (kWh)": "Solar Generation (kWh)",
+        "Fiyat (TL/kWh)": "Price (TL/kWh)", "Karbon (kg CO₂/kWh)": "Carbon (kg CO₂/kWh)",
+        "Tahmini Güneş (kWh)": "Estimated Solar (kWh)", "Batarya SOC (kWh)": "Battery SOC (kWh)",
+        "Batarya SOC - Smart (kWh)": "Battery SOC - Smart (kWh)", "Batarya SOC - Custom (kWh)": "Battery SOC - Custom (kWh)",
+        "Batarya SOC - Custom verisi yok (Smart)": "Battery SOC - No Custom data (Smart)",
+        "Basic strateji (şebeke çekişi, kWh)": "Basic strategy (grid import, kWh)",
+        "Custom verisi yok (Smart gösteriliyor)": "No Custom data (showing Smart)", "Custom strateji": "Custom strategy", "Smart strateji": "Smart strategy",
+        "Custom verisi yok": "No Custom data",
+        "KESİNTİ": "OUTAGE", "Bu saatteki batarya kaybı": "Battery loss in this hour",
+        "BUGÜN PLANI": "TODAY'S PLAN", "DÜN (GERÇEKLEŞEN)": "YESTERDAY (ACTUAL)",
+        "MALİYET": "COST", "DAYANIKLILIK": "RESILIENCE", "KARBON": "CARBON",
+        "Yenilenebilir payı: veri yok": "Renewable share: no data",
+        "Özel koordinat gir": "Enter custom coordinates",
+        "Genel Ticari": "General Commercial", "Konut": "Residential", "Ofis": "Office", "Sağlık": "Healthcare", "Eğitim": "Education",
+        "örnek veri": "sample data", "simüle edilmiş adımlar": "simulated steps"
+    };
+
+    function fmtPct(v) { return /^%/.test(v) ? v.slice(1) + "%" : v; }
+    var PRI = { "Maliyet": "Cost", "Dayanıklılık": "Resilience", "Karbon": "Carbon", "MALİYET": "COST", "MALIYET": "COST", "DAYANIKLILIK": "RESILIENCE", "KARBON": "CARBON" };
+    function andList(s) { return s.replace(/ ve /g, " and "); }
+
+    var RULES = [
+        [/^Standart: (.+?) • Taban EUI: (.+?) kWh\/m²·yıl • Baz kritik: %(.+)$/, "Standard: $1 • Base EUI: $2 kWh/m²·yr • Base critical: $3%"],
+        [/^Öneri \((.+?) m²\): ~(.+?) kWp çatı güneşi ve ~(.+?) kW batarya şarj\/deşarj gücü\.$/, "Suggestion ($1 m²): ~$2 kWp rooftop solar and ~$3 kW battery charge/discharge power."],
+        [/^Güneş: (.+) kWp$/, "Solar: $1 kWp"], [/^Asansör: (.+)$/, "Elevators: $1"], [/^EV Şarj: (.+)$/, "EV Charging: $1"],
+        [/^Bina ayarı geçersiz: (.+)\.$/, "Invalid building setting: $1."], [/^Batarya ayarı geçersiz: (.+)\.$/, "Invalid battery setting: $1."],
+        [/^Referans konfor eşikleri: Isıtma baz sıcaklığı (.+?)°C, soğutma baz sıcaklığı (.+?)°C\.$/, "Reference comfort thresholds: heating base temperature $1°C, cooling base temperature $2°C."],
+        [/^(Taban Yük|Sıcaklık \(HVAC\)|Asansör\+EV\+Kritik|Kritik Yük): (.+)$/, function (m, k, v) {
+            var n = { "Taban Yük": "Base Load", "Sıcaklık (HVAC)": "Temperature (HVAC)", "Asansör+EV+Kritik": "Elevator+EV+Critical", "Kritik Yük": "Critical Load" }[k];
+            return n + ": " + fmtPct(v);
+        }],
+        [/^Özel: (.+)$/, "Custom: $1"],
+        [/^(.+?) · (.+ m²)$/, function (m, a, b) { return (EXACT[a] || a) + " · " + b; }],
+        [/^Backend seçilen lokasyonu \((.+?)\) henüz desteklemiyor; gösterilen veriler (.+?) için hesaplandı\.$/, "The backend does not support the selected location ($1) yet; the data shown was calculated for $2."],
+        [/varsayılan lokasyon/, "the default location"],
+        [/^EPİAŞ planlı kesinti kaydı: (.+?)\.( .*)?$/, function (m, n, rest) { return "EPİAŞ planned outage records: " + n + "." + (rest ? " The “What if there were an outage?” simulation works in every city." : ""); }],
+        [/^(Dün \(gerçekleşen\)|Bugün \(Canlı\)) — (.+)$/, function (m, a, b) { return (a[0] === "D" ? "Yesterday (actual)" : "Today (Live)") + " — " + b; }],
+        [/^(.+?) plan • (örnek veri|simüle edilmiş adımlar)$/, function (m, a, b) { return a + " plan • " + (b === "örnek veri" ? "sample data" : "simulated steps"); }],
+        [/^Önerilen planın \((.+?)\) adımlarını göster$/, "Show steps of the recommended plan ($1)"],
+        [/Bugün için aktif planlı kesinti kaydı yok\./, "There is no active planned outage record for today."],
+        [/Bu şehir için EPİAŞ kesinti verisi bulunmuyor\./, "No EPİAŞ outage data is available for this city."],
+        [/ “Ya kesinti olsaydı\?” simülasyonu her şehirde çalışır\./, " The “What if there were an outage?” simulation works in every city."],
+        [/^Önceliğiniz (Maliyet|Dayanıklılık|Karbon):$/, function (m, p) { return "Your priority is " + PRI[p] + ":"; }],
+        [/^en düşük tahmini maliyet (.+?) planında \((.+?)\)\.$/, "the lowest estimated cost is in the $1 plan ($2)."],
+        [/^(.+?) planı karşılanamayan yükü (.+?) düzeyinde tutuyor \((.+?): (.+?)\)\.$/, "the $1 plan keeps unserved load at $2 ($3: $4)."],
+        [/^(.+?); eşitlikte maliyeti en düşük plan \((.+?)\) seçildi\.$/, function (m, a, p) { a = EXACT[a] || a; return a + "; on a tie the lowest-cost plan (" + p + ") was chosen."; }],
+        [/^en düşük CO₂ salımı (.+?) planında \((.+?)\)\.$/, "the lowest CO₂ emissions are in the $1 plan ($2)."],
+        [/^Maliyet: Basic'e göre$/, "Cost vs. Basic:"], [/^CO₂: Basic'e göre$/, "CO₂ vs. Basic:"],
+        [/^\(([+−]?)%([\d.,]+)\)\.$/, "($1$2%)."],
+        [/^Kritik enerji açığı: Basic'te (.+?) → (.+?)'te (.+?)\.$/, "Critical energy shortfall: $1 in Basic → $3 in $2."],
+        [/^Dikkat: (.+?) (\S+ TL) daha ucuz, ancak karşılanamayan yük (.+?)\.$/, "Note: $1 is $2 cheaper, but unserved load is $3."],
+        [/^Dikkat: (.+?) planında karşılanamayan yük (.+?); (.+?) bunu (.+?) düzeyine indirir \((.+)\)\.$/, "Note: unserved load in the $1 plan is $2; $3 reduces it to $4 ($5)."],
+        [/^(.+?) planı (.+?) daha az CO₂ üretiyor\.$/, "The $1 plan produces $2 less CO₂."],
+        [/^Custom ayarları: rezerv %(.+?), yüksek fiyat eşiği (.+?) TL\/kWh\.$/, "Custom settings: reserve $1%, high price threshold $2 TL/kWh."],
+        [/^Maliyet: planlar eşit$/, "Cost: plans are equal"], [/^En düşük maliyet: (.+)$/, "Lowest cost: $1"],
+        [/^CO₂: planlar eşit$/, "CO₂: plans are equal"], [/^En düşük CO₂: (.+)$/, "Lowest CO₂: $1"],
+        [/^Karşılanamayan yük: planlar eşit$/, "Unserved load: plans are equal"], [/^En dayanıklı: (.+)$/, "Most resilient: $1"],
+        [/^EPİAŞ kaydı: (.+)$/, "EPİAŞ record: $1"],
+        [/(\d+) saat gerçek/, "$1 h real"], [/(\d+) saat tahmini/, "$1 h forecast"],
+        [/^ÖNERİLEN STRATEJİ: (.+?) • ÖNCELİK: (.+)$/, function (m, a, p) { return "RECOMMENDED STRATEGY: " + a + " • PRIORITY: " + (PRI[p] || p); }],
+        [/^Seçtiğiniz önceliğe \((.+?)\) göre en uygun plan Basic \((.+?)\); ancak kesintide (.+?) yük karşılanamıyor\.$/, function (m, p, c, u) { return "For your selected priority (" + (PRI[p] || p) + "), the best plan is Basic (" + c + "); however, " + u + " of load cannot be served during the outage."; }],
+        [/^Seçtiğiniz önceliğe \((.+?)\) göre ek batarya manevrası gerekmiyor; (.+?) tahmini maliyetle Basic plan yeterli\.$/, function (m, p, c) { return "For your selected priority (" + (PRI[p] || p) + "), no extra battery maneuvering is needed; the Basic plan is sufficient at an estimated cost of " + c + "."; }],
+        [/^Kritik yükleri korumak için bataryayı kesinti öncesinde hazırlayın: (.+?) enerji açığı önlenir(.*)\.$/, function (m, e, tail) {
+            tail = tail.replace(/^, ek maliyet /, ", extra cost ").replace(/^, (.+) tasarruf$/, ", $1 saved");
+            return "To protect critical loads, prepare the battery before the outage: " + e + " energy shortfall avoided" + tail + ".";
+        }],
+        [/^(.+?) planı Basic'e göre (.+?) tasarruf sağlar(.*)\.$/, function (m, p, s, tail) {
+            tail = tail.replace(/^ ve (.+) daha az CO₂ üretir$/, " and produces $1 less CO₂");
+            return "The " + p + " plan saves " + s + " vs. Basic" + tail + ".";
+        }],
+        [/^(.+?) planı (.+?) tahmini maliyet ve (.+?) karşılanamayan yükle çalışır\.$/, "The $1 plan runs at an estimated cost of $2 with $3 of unserved load."],
+        [/^Kalan karşılanamayan yük: (.+?) • Basic: (.+)$/, "Remaining unserved load: $1 • Basic: $2"],
+        [/(\d{2}:\d{2}[\d:\-–, ]*?) arası deşarj/, "discharge $1"], [/(\d{2}:\d{2}[\d:\-–, ]*?) arası şarj/, "charge $1"],
+        [/kesinti penceresinde kritik yük önceliği/, "critical load priority during the outage window"],
+        [/^Uyarı: Canlı backend bağlantısı alınamadığı için (.+?) için örnek veri gösteriliyor\.$/, function (m, l) {
+            l = andList(l).replace("anlık durum", "live status").replace("dün verisi", "yesterday's data").replace("24 saatlik plan", "24-hour plan");
+            return "Warning: the live backend connection could not be established, so sample data is shown for " + l + ".";
+        }],
+        [/^Not: (.+?) henüz yayınlanmamış \(son yayınlanan saat gecikmesi uygulanıyor\); hava ve güneş tahmini aktif\.$/, function (m, l) {
+            l = andList(l).replace("PTF fiyatı", "PTF price").replace("karbon yoğunluğu", "carbon intensity");
+            return "Note: " + l + " not yet published (last published hour delay applied); weather and solar forecast are active.";
+        }],
+        [/^Konum: (.+?) • Canlı veriler senkronize\.$/, "Location: $1 • Live data synchronized."],
+        [/^Batarya: özel • Şarj (.+?) kW • Deşarj (.+?) kW • Verim %(.+?) \/ %(.+?)(?: • Kapasite: (.+))?$/, function (m, a, b, c, d, cap) {
+            return "Battery: custom • Charge " + a + " kW • Discharge " + b + " kW • Efficiency " + c + "% / " + d + "%" + (cap ? " • Capacity: " + cap : "");
+        }],
+        [/^Batarya: ideal model( • Kapasite: .+)?$/, function (m, cap) { return "Battery: ideal model" + (cap ? cap.replace(" • Kapasite:", " • Capacity:") : ""); }],
+        [/^Batarya: kapasite (.+)$/, "Battery: capacity $1"],
+        [/^Veri yaklaşık (.+?) saat gecikmeli \(son yayınlanan saat\)$/, "Data is about $1 hours delayed (last published hour)"],
+        [/^Son güncelleme: (.+)$/, "Last updated: $1"], [/^Kaynak: (.+)$/, "Source: $1"],
+        [/^Yenilenebilir payı: (.+)$/, function (m, v) { return "Renewable share: " + fmtPct(v); }],
+        [/^(.+) • Sıcaklık: (.+)°C$/, "$1 • Temperature: $2°C"], [/^Şu anki saat: (.+) kWh$/, "Current hour: $1 kWh"],
+        [/Kesinti senaryosu aktif \(Custom\): Kritik yük önceliği (açık|kapalı), karşılanamayan enerji (.+?) kWh \(Basic: (.+?) kWh\)\./, function (m, o, a, b) { return "Outage scenario active (Custom): critical load priority " + (o === "açık" ? "on" : "off") + ", unserved energy " + a + " kWh (Basic: " + b + " kWh)."; }],
+        [/Kesinti senaryosu aktif: Smart strateji kritik yükleri koruyarak karşılanamayan enerjiyi (.+?) kWh düzeyinde tutar \(Basic: (.+?) kWh\)\./, "Outage scenario active: the Smart strategy protects critical loads and keeps unserved energy at $1 kWh (Basic: $2 kWh)."],
+        [/Şarj \(batarya doldurma\): /, "Charge (filling the battery): "], [/Deşarj \(bataryadan yük besleme\): /, "Discharge (feeding load from the battery): "],
+        [/Mevcut koşullar altında ayrı şarj veya deşarj penceresi oluşmadı; batarya bekleme \(HOLD\) modunda tutuluyor\./, "No separate charge or discharge window formed under current conditions; the battery is kept in standby (HOLD) mode."],
+        [/^ÖRNEK VERİ • (.+)$/, function (m, a) { return "SAMPLE DATA • " + (EXACT[a] || a); }],
+        [/^(.+) • Nasıl hesaplanıyor\?$/, "$1 • How is it calculated?"],
+        [/EPİAŞ çarpanı: /, "EPİAŞ multiplier: "], [/^Talep modeli: /, "Demand model: "], [/\bStandart Model\b/, "Standard Model"],
+        [/BUGÜN PLANI/, "TODAY'S PLAN"], [/DÜN \(GERÇEKLEŞEN\)/, "YESTERDAY (ACTUAL)"], [/^CO₂ farkı: (.+)$/, "CO₂ difference: $1"], [/ hava durumu$/, " weather"],
+        [/^Tarih: (.+)$/, "Date: $1"], [/^Tarih \/ saat: (.+)$/, "Date / time: $1"],
+        [/^Rezerv %(.+)$/, "Reserve $1%"], [/^Yüksek fiyat eşiği (.+) TL\/kWh$/, "High price threshold $1 TL/kWh"],
+        [/^Kesinti hazırlığı (.+) saat$/, "Outage preparation $1 h"],
+        [/^Yüksek fiyatta batarya: (açık|kapalı)$/, function (m, a) { return "Battery at high price: " + (a === "açık" ? "on" : "off"); }],
+        [/^Kritik yük önceliği: (aktif|pasif)$/, function (m, a) { return "Critical load priority: " + (a === "aktif" ? "active" : "inactive"); }],
+        [/Backend \/api\/live\/plan yanıtında/, "The backend /api/live/plan response did not return"],
+        [/ alanı dönmedi\. /, " field. "], [/\(hours alanı boş\)/, "(hours field empty)"],
+        [/Custom karşılaştırması ve grafiği bu yüzden gösterilemiyor; Custom görünümünde şu an Smart verisi çizilir\./, "Because of this, the Custom comparison and chart cannot be shown; the Custom view currently draws Smart data."],
+        [/^\(Örnek veri\) /, "(Sample data) "],
+        [/^Basic strateji: saatlik şarj\/deşarj kararı yoktur; güneş → batarya → şebeke sırasıyla kullanılır\. Karşılanamayan yük: (.+)\.$/, "Basic strategy: no hourly charge/discharge decisions; solar → battery → grid are used in that order. Unserved load: $1."],
+        [/^Batarya ([+−]\d[\d.,]* kWh)/, "Battery $1"], [/\bort\. /, "avg. "]
+    ];
+
+    function tr(str) {
+        if (lang !== "en" || typeof str !== "string" || !str) return str;
+        var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(str);
+        var core = m[2];
+        if (!core) return str;
+        var out = EXACT[core];
+        if (out === undefined) {
+            lastAnch = false;
+            out = applyRules(core);
+            if (!lastAnch && out.indexOf(" • ") > -1) {
+                out = out.split(" • ").map(function (p) { return applyRules(p); }).join(" • ");
+            }
+        }
+        return m[1] + out + m[3];
+    }
+    var lastAnch = false;
+    function applyRules(s) {
+        if (EXACT[s] !== undefined) { lastAnch = true; return EXACT[s]; }
+        for (var i = 0; i < RULES.length; i++) {
+            var r = RULES[i];
+            if (r[0].test(s)) { s = s.replace(r[0], r[1]); if (r[0].source.charAt(0) === "^" && /\$$/.test(r[0].source)) { lastAnch = true; break; } }
+        }
+        return s;
+    }
+
+    /* ---------- DOM ---------- */
+    var ATTRS = ["placeholder", "title", "aria-label"];
+    var obs = null;
+    function skipEl(el) { return !el || el.nodeType !== 1 || /^(SCRIPT|STYLE|CANVAS|NOSCRIPT)$/.test(el.tagName) || (el.closest && el.closest("[data-no-i18n]")); }
+    function procText(n) {
+        var cur = n.nodeValue;
+        if (n.__gl === cur) return;
+        n.__go = cur;
+        var out = tr(cur);
+        n.__gl = out;
+        if (out !== cur) n.nodeValue = out;
+    }
+    function procAttrs(el) {
+        if (skipEl(el)) return;
+        el.__ga = el.__ga || {};
+        ATTRS.forEach(function (a) {
+            if (!el.hasAttribute(a)) return;
+            var cur = el.getAttribute(a), rec = el.__ga[a];
+            if (rec && rec.l === cur) return;
+            var out = tr(cur);
+            el.__ga[a] = { o: cur, l: out };
+            if (out !== cur) el.setAttribute(a, out);
+        });
+    }
+    function walk(root) {
+        if (root.nodeType === 3) { if (!skipEl(root.parentNode)) procText(root); return; }
+        if (root.nodeType !== 1 || skipEl(root)) return;
+        procAttrs(root);
+        for (var c = root.firstChild; c; c = c.nextSibling) walk(c);
+    }
+    function restore(root) {
+        if (root.nodeType === 3) { if (root.__gl !== undefined && root.__gl === root.nodeValue) root.nodeValue = root.__go; root.__gl = undefined; return; }
+        if (root.nodeType !== 1) return;
+        if (root.__ga) {
+            Object.keys(root.__ga).forEach(function (a) {
+                var rec = root.__ga[a];
+                if (root.getAttribute(a) === rec.l) root.setAttribute(a, rec.o);
+            });
+            root.__ga = {};
+        }
+        for (var c = root.firstChild; c; c = c.nextSibling) restore(c);
+    }
+    function startObserver() {
+        if (obs || !window.MutationObserver) return;
+        obs = new MutationObserver(function (recs) {
+            recs.forEach(function (r) {
+                if (r.type === "characterData") { if (!skipEl(r.target.parentNode)) procText(r.target); }
+                else if (r.type === "attributes") procAttrs(r.target);
+                else r.addedNodes.forEach(function (n) { walk(n); });
+            });
+        });
+        obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    }
+    function stopObserver() { if (obs) { obs.disconnect(); obs = null; } }
+
+    /* ---------- Chart.js ---------- */
+    function chartPass(chart) {
+        (chart.data.datasets || []).forEach(function (ds) {
+            if (ds.__l !== ds.label) ds.__o = ds.label;
+            ds.label = tr(ds.__o);
+            ds.__l = ds.label;
+        });
+        var sc = (chart.options && chart.options.scales) || {};
+        Object.keys(sc).forEach(function (k) {
+            var t = sc[k] && sc[k].title;
+            if (!t || typeof t.text !== "string") return;
+            if (t.__l !== t.text) t.__o = t.text;
+            t.text = tr(t.__o); t.__l = t.text;
+        });
+    }
+    function registerChartPlugin() {
+        if (window.Chart && !window.__ggChartPlugin) {
+            window.__ggChartPlugin = true;
+            window.Chart.register({ id: "ggI18n", beforeUpdate: chartPass });
+        }
+    }
+    function updateCharts() {
+        if (!window.Chart || !window.Chart.instances) return;
+        Object.keys(window.Chart.instances).forEach(function (k) { try { window.Chart.instances[k].update("none"); } catch (e) {} });
+    }
+
+    /* ---------- Genel API ---------- */
+    var TITLES = { tr: "GridGuardian — Akıllı Bina Enerji Yönetimi", en: "GridGuardian — Smart Building Energy Management" };
+    function syncButton() {
+        var b = document.getElementById("langToggleBtn");
+        if (!b) return;
+        b.textContent = lang === "tr" ? "🌐 English" : "🌐 Türkçe";
+        b.setAttribute("data-no-i18n", "");
+        b.setAttribute("aria-label", lang === "tr" ? "Switch language to English" : "Dili Türkçe yap");
+    }
+    function apply() {
+        document.documentElement.lang = lang;
+        document.title = TITLES[lang];
+        if (lang === "en") { walk(document.body); startObserver(); }
+        else { stopObserver(); restore(document.body); }
+        syncButton();
+        updateCharts();
+    }
+    function setLang(l) {
+        lang = l === "en" ? "en" : "tr";
+        try { window.localStorage.setItem(LS_KEY, lang); } catch (e) {}
+        // yerel ayara bağlı biçimlendirmeyi yeniden üretmek için ana betiği bilgilendir
+        if (typeof window.__ggBeforeLang === "function") { stopObserver(); restore(document.body); window.__ggBeforeLang(); }
+        apply();
+    }
+    window.GGI18N = {
+        tr: tr,
+        lang: function () { return lang; },
+        locale: function () { return lang === "en" ? "en-US" : "tr-TR"; },
+        setLang: setLang
+    };
+    window.toggleLang = function () { setLang(lang === "tr" ? "en" : "tr"); };
+
+    registerChartPlugin();
+    document.addEventListener("DOMContentLoaded", function () {
+        registerChartPlugin();
+        // ana betik kendi DOMContentLoaded'ında grafik/ilk içeriği oluşturduktan sonra çalışsın
+        setTimeout(function () { registerChartPlugin(); apply(); }, 0);
+    });
+})();
+</script>
+<script>
     (function () {
         const API_BASE = "http://localhost:5000";
-        const STORAGE_KEY = "gridguardian_custom_strategies_v4";
         const BUILDING_CONFIG_STORAGE_KEY = "gridguardian_building_config_v1";
         const DEFAULT_BATTERY_CAPACITY_KWH = 2000.0;
-        const DEFAULT_INITIAL_BATTERY_KWH = 1000.0;
-        const PRICE_THRESHOLD_CHEAP = 2.5;
-        const MAX_CHART_POINTS = 24;
 
         function escapeHtml(val) {
             return String(val ?? "")
@@ -1694,13 +1985,6 @@
         function escapeAttrId(val) {
             return String(val ?? "").replace(/[^a-zA-Z0-9_-]/g, "");
         }
-
-        const ZONE_META = {
-            LABORATORY: { id: "zone-crit-01", name: "Kritik Yük Bölgesi", defaultCritical: true },
-            LIBRARY: { id: "zone-prio-01", name: "Öncelikli Yük Bölgesi", defaultCritical: true },
-            DORMITORY: { id: "zone-std-01", name: "Standart Yük Bölgesi", defaultCritical: false },
-            CAFETERIA: { id: "zone-flex-01", name: "Esnek Yük Bölgesi", defaultCritical: false }
-        };
 
         // ==================== BİNA TİPLERİ & METODOLOJİ KATALOĞU ====================
         const DEFAULT_BUILDING_TYPES = [
@@ -1912,7 +2196,7 @@
             const recBatKw = computeRecommendedBatteryPowerKw({ ...activeBuildingConfig, solarKwp: recSolar });
             const sugEl = document.getElementById("smartSizingSuggestionText");
             if (sugEl) {
-                sugEl.textContent = `Öneri (${area.toLocaleString("tr-TR")} m²): ~${recSolar} kWp çatı güneşi ve ~${recBatKw} kW batarya şarj/deşarj gücü.`;
+                sugEl.textContent = `Öneri (${area.toLocaleString(GGI18N.locale())} m²): ~${recSolar} kWp çatı güneşi ve ~${recBatKw} kW batarya şarj/deşarj gücü.`;
             }
 
             updateBuildingSummaryStrip();
@@ -1923,7 +2207,7 @@
             if (!strip) return;
             const info = getBuildingTypeInfo(activeBuildingConfig.type);
             const selLabel = document.getElementById("buildingSelectorLabel");
-            if (selLabel) selLabel.textContent = `${info.label.split(" / ")[0]} • ${Number(activeBuildingConfig.areaSqm).toLocaleString("tr-TR")} m²`;
+            if (selLabel) selLabel.textContent = `${info.label.split(" / ")[0]} • ${Number(activeBuildingConfig.areaSqm).toLocaleString(GGI18N.locale())} m²`;
             const hvacLabels = {
                 AC_COOLING_GAS_HEATING: "Klima+Doğalgaz",
                 ELECTRIC_HEAT_PUMP: "Isı Pompası",
@@ -1935,7 +2219,7 @@
                 LOW: "Yalıtım D/E"
             };
             const chips = [
-                `<span class="chip chip-accent">${escapeHtml(info.label)} · ${Number(activeBuildingConfig.areaSqm).toLocaleString("tr-TR")} m²</span>`,
+                `<span class="chip chip-accent">${escapeHtml(info.label)} · ${Number(activeBuildingConfig.areaSqm).toLocaleString(GGI18N.locale())} m²</span>`,
                 `<span class="chip">${escapeHtml(hvacLabels[activeBuildingConfig.hvacSystem] || activeBuildingConfig.hvacSystem)}</span>`,
                 `<span class="chip">${escapeHtml(insLabels[activeBuildingConfig.insulationLevel] || activeBuildingConfig.insulationLevel)}</span>`,
                 `<span class="chip">Güneş: ${Number(activeBuildingConfig.solarKwp || 0)} kWp</span>`
@@ -2031,7 +2315,7 @@
             const recBatKw = computeRecommendedBatteryPowerKw({ ...activeBuildingConfig, solarKwp: recSolar });
             const sugEl = document.getElementById("smartSizingSuggestionText");
             if (sugEl) {
-                sugEl.textContent = `Öneri (${num.toLocaleString("tr-TR")} m²): ~${recSolar} kWp çatı güneşi ve ~${recBatKw} kW batarya şarj/deşarj gücü.`;
+                sugEl.textContent = `Öneri (${num.toLocaleString(GGI18N.locale())} m²): ~${recSolar} kWp çatı güneşi ve ~${recBatKw} kW batarya şarj/deşarj gücü.`;
             }
             updateBuildingSummaryStrip();
         };
@@ -2248,7 +2532,7 @@
                 criticalSharePct = Math.round(Math.min(0.85, Math.max(0.10, rawCrit)) * 100);
             }
 
-            if (totalEl) totalEl.textContent = `${Math.round(totalKwh).toLocaleString("tr-TR")} kWh`;
+            if (totalEl) totalEl.textContent = `${Math.round(totalKwh).toLocaleString(GGI18N.locale())} kWh`;
             if (baseEl) baseEl.textContent = `Taban Yük: %${basePct}`;
             if (hvacEl) hvacEl.textContent = `Sıcaklık (HVAC): %${hvacPct}`;
             if (extraEl) extraEl.textContent = `Asansör+EV+Kritik: %${extraPct}`;
@@ -2367,7 +2651,6 @@
         }
 
         let isLightMode = false;
-        let isLiveMode = false;
         let liveSubtab = "today"; // "today" | "yesterday"
         let liveChartStrategyView = "smart"; // "smart" | "custom"
         let lastLivePlanState = null; // { planData, modeLabel, manualOutage }
@@ -2384,7 +2667,6 @@
         const DEFAULT_LOCATION_ID = "manisa-alasehir";
         const LOCATION_STORAGE_KEY = "gridguardian_live_location_v1";
         const LANDING_SKIP_KEY = "gridguardian_skip_landing_v1";
-        const LAST_MODE_KEY = "gridguardian_last_mode_v1";
         const CUSTOM_OPTION = "__custom__";
         const ACTIVE_CUSTOM_OPTION = "__active_custom__";
         const FALLBACK_LOCATIONS = [
@@ -2602,7 +2884,7 @@
             }
             renderLocationSelect();
             updateLocationLabels();
-            if (changed && isLiveMode && activeScreen === "workspace") refreshLiveAll();
+            if (changed && activeScreen === "workspace") refreshLiveAll();
         }
 
         function applyLocationChange() {
@@ -2611,7 +2893,7 @@
             updateLocationLabels();
             setLocationNotice("");
             document.getElementById("customLocationPanel")?.classList.add("hidden");
-            if (isLiveMode) refreshLiveAll();
+            refreshLiveAll();
         }
 
         window.onLocationSelectChange = function () {
@@ -2666,22 +2948,14 @@
 
             document.getElementById("landingScreen").classList.toggle("hidden", !isLanding);
             document.getElementById("methodologyScreen").classList.toggle("hidden", !isMethodology);
-            document.getElementById("historicalWorkspace").classList.toggle("hidden", !isWorkspace || isLiveMode);
-            document.getElementById("liveWorkspace").classList.toggle("hidden", !isWorkspace || !isLiveMode);
-            document.getElementById("locationControl").classList.toggle("hidden", !isLiveMode);
-            document.getElementById("liveHeaderBadge").classList.toggle("hidden", !isLiveMode);
-            document.getElementById("liveHeaderUpdatedAt").classList.toggle("hidden", !isLiveMode);
+            document.getElementById("liveWorkspace").classList.toggle("hidden", !isWorkspace);
 
             updateSidebarActive();
 
             if (isWorkspace) {
-                if (isLiveMode) {
-                    if (livePlanChart) livePlanChart.resize();
-                    if (liveGridChart) liveGridChart.resize();
-                    if (liveDemandSolarChart) liveDemandSolarChart.resize();
-                } else if (telemetryChart) {
-                    telemetryChart.resize();
-                }
+                if (livePlanChart) livePlanChart.resize();
+                if (liveGridChart) liveGridChart.resize();
+                if (liveDemandSolarChart) liveDemandSolarChart.resize();
             }
         }
 
@@ -2704,12 +2978,9 @@
             storageSet(LANDING_SKIP_KEY, document.getElementById("landingSkipCb").checked ? "1" : "0");
         };
 
-        window.startFromLanding = function (mode) {
+        window.startFromLanding = function () {
             window.onLandingSkipChange();
-            activeScreen = "workspace";
-            const wasSame = (mode === "live") === isLiveMode;
-            if (wasSame) applyWorkspaceVisibility();
-            window.setSimulationMode(mode);
+            window.enterWorkspace();
             window.scrollTo({ top: 0 });
         };
 
@@ -2724,9 +2995,7 @@
             renderLocationSelect();
             updateLocationLabels();
             if (skip) {
-                activeScreen = "workspace";
-                if (storageGet(LAST_MODE_KEY) === "live") window.setSimulationMode("live");
-                else applyWorkspaceVisibility();
+                window.enterWorkspace();
             } else {
                 window.showLanding();
             }
@@ -2766,15 +3035,9 @@
             if (panel && !panel.classList.contains("hidden") && ctl && !ctl.contains(e.target)) window.cancelCustomLocation();
         });
 
-        let telemetryChart = null;
         let livePlanChart = null;
         let liveGridChart = null;
         let liveDemandSolarChart = null;
-        let batteryCapacityKwh = DEFAULT_BATTERY_CAPACITY_KWH;
-        let currentBatterySocKwh = DEFAULT_INITIAL_BATTERY_KWH;
-        let autoPlayTimer = null;
-        let isStepRunning = false;
-        let cachedDaySeries = { key: "", data: [] };
 
         // ==================== ÖNCELİK, ÖNERİ GEREKÇESİ, SAATLİK ADIMLAR, VERİ KAYNAKLARI ====================
         const LIVE_PRIORITY_KEY = "gridguardian_live_priority_v1";
@@ -2788,9 +3051,9 @@
         let lastStatusKinds = null;
         let lastRecommendationKey = "SMART";
 
-        const fmtTl = (v) => `${Number(v).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`;
-        const fmtKwh = (v) => `${Number(v).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh`;
-        const fmtKg = (v) => `${Number(v).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg`;
+        const fmtTl = (v) => `${Number(v).toLocaleString(GGI18N.locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`;
+        const fmtKwh = (v) => `${Number(v).toLocaleString(GGI18N.locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh`;
+        const fmtKg = (v) => `${Number(v).toLocaleString(GGI18N.locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg`;
         const signed = (v, f) => `${v > 0 ? "+" : (v < 0 ? "−" : "")}${f(Math.abs(v))}`;
         const pad2 = (n) => String(n).padStart(2, "0");
 
@@ -2821,7 +3084,7 @@
 
         function initTopbarDate() {
             const el = document.getElementById("topbarDate");
-            if (el) el.textContent = new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+            if (el) el.textContent = new Date().toLocaleDateString(GGI18N.locale(), { day: "numeric", month: "long", year: "numeric" });
         }
 
         // Seçilen önceliğe göre sıralama; eşitlikte Smart > Custom > Basic.
@@ -2964,9 +3227,9 @@
                 const cls = s.type.startsWith("charge") ? "" : (s.type === "discharge" ? "t-discharge" : (s.type === "outage" ? "t-outage" : "t-reserve"));
                 const bits = [];
                 if ((s.type.startsWith("charge") || s.type === "discharge") && Number.isFinite(s.dSoc) && Math.abs(s.dSoc) >= 0.5) {
-                    bits.push(`Batarya ${s.dSoc > 0 ? "+" : "−"}${Math.abs(s.dSoc).toLocaleString("tr-TR", { maximumFractionDigits: 0 })} kWh`);
+                    bits.push(`Batarya ${s.dSoc > 0 ? "+" : "−"}${Math.abs(s.dSoc).toLocaleString(GGI18N.locale(), { maximumFractionDigits: 0 })} kWh`);
                 }
-                if (Number.isFinite(s.avgPrice) && s.type !== "outage") bits.push(`ort. ${s.avgPrice.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL/kWh`);
+                if (Number.isFinite(s.avgPrice) && s.type !== "outage") bits.push(`ort. ${s.avgPrice.toLocaleString(GGI18N.locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL/kWh`);
                 const isNow = nowHour >= s.start && nowHour <= s.end;
                 return `<li class="todo-item">
                     <span class="todo-num ${cls}">${i + 1}</span>
@@ -3004,7 +3267,7 @@
             } else {
                 const dc = rec.cost - basic.cost;
                 const pct = basic.cost > 0 ? (dc / basic.cost) * 100 : NaN;
-                lines.push(`Maliyet: Basic'e göre <strong>${signed(dc, fmtTl)}</strong>${Number.isFinite(pct) ? ` (${pct > 0 ? "+" : pct < 0 ? "−" : ""}%${Math.abs(pct).toLocaleString("tr-TR", { maximumFractionDigits: 1 })})` : ""}.`);
+                lines.push(`Maliyet: Basic'e göre <strong>${signed(dc, fmtTl)}</strong>${Number.isFinite(pct) ? ` (${pct > 0 ? "+" : pct < 0 ? "−" : ""}%${Math.abs(pct).toLocaleString(GGI18N.locale(), { maximumFractionDigits: 1 })})` : ""}.`);
                 const dg = rec.co2 - basic.co2;
                 lines.push(`CO₂: Basic'e göre <strong>${signed(dg, fmtKg)}</strong>.`);
                 if (basic.unserved > 0.05) {
@@ -3116,7 +3379,7 @@
             if (nameEl) nameEl.textContent = rec.label;
             const badge = document.getElementById("heroRecommendedBadge");
             if (badge) {
-                badge.textContent = `ÖNERİLEN STRATEJİ: ${rec.key} • ÖNCELİK: ${priorityName.toLocaleUpperCase("tr-TR")}`;
+                badge.textContent = `ÖNERİLEN STRATEJİ: ${rec.key} • ÖNCELİK: ${priorityName.toLocaleUpperCase(GGI18N.locale())}`;
                 badge.className = rec.key === "CUSTOM" ? "chip chip-warn" : "chip chip-accent";
             }
             const kindChipEl = document.getElementById("heroKindChip");
@@ -3208,13 +3471,13 @@
             const screen = activeScreen;
             let active = null;
             if (screen === "methodology") active = "method";
-            else if (screen === "workspace" && isLiveMode) active = navCurrent;
+            else if (screen === "workspace") active = navCurrent;
             document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.nav === active));
         }
 
         window.navTo = function (target) {
             if (target === "method") { window.showMethodologyPage(); return; }
-            if (!isLiveMode || activeScreen !== "workspace") window.setSimulationMode("live");
+            if (activeScreen !== "workspace") window.enterWorkspace();
             if (target === "building") {
                 navCurrent = "overview";
                 updateSidebarActive();
@@ -3230,15 +3493,20 @@
             }, 60);
         };
 
+        window.__ggBeforeLang = function () {
+            initTopbarDate();
+            updateBuildingSummaryStrip();
+            renderMethodologySection();
+            renderLocationSelect();
+            updateLocationLabels();
+            document.getElementById("themeToggleBtn").innerText = isLightMode ? "Koyu tema" : "Aydınlık tema";
+            if (activeScreen === "workspace") refreshLiveAll();
+        };
+
         window.addEventListener("DOMContentLoaded", function () {
-            populateOutageHours();
-            initChart();
             initLivePlanChart();
             initLiveExtraCharts();
             checkBackendHealth();
-            loadSimulationDefaults();
-            renderCustomStrategies();
-            updateNextSlotBadge();
             initLivePriority();
             initTopbarDate();
             initLanding();
@@ -3261,7 +3529,7 @@
             if (!isoStr) return "--";
             const d = new Date(isoStr);
             if (Number.isNaN(d.getTime())) return String(isoStr);
-            return d.toLocaleString("tr-TR", {
+            return d.toLocaleString(GGI18N.locale(), {
                 day: "2-digit",
                 month: "2-digit",
                 year: "numeric",
@@ -3274,7 +3542,7 @@
             if (!isoStr) return "--:--";
             const d = new Date(isoStr);
             if (Number.isNaN(d.getTime())) return "--:--";
-            return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+            return d.toLocaleTimeString(GGI18N.locale(), { hour: "2-digit", minute: "2-digit" });
         }
 
         function formatHourRanges(hourNums) {
@@ -3334,28 +3602,12 @@
             }
         }
 
-        window.setSimulationMode = function (mode) {
-            const targetLive = mode === "live";
-            storageSet(LAST_MODE_KEY, targetLive ? "live" : "historical");
+        window.enterWorkspace = function () {
+            const wasWorkspace = activeScreen === "workspace";
             activeScreen = "workspace";
-
-            if (targetLive === isLiveMode) {
-                applyWorkspaceVisibility();
-                return;
-            }
-            isLiveMode = targetLive;
-
-            if (isLiveMode) {
-                stopAutoPlay();
-            }
-
-            document.body.classList.toggle("live-mode", isLiveMode);
-            document.getElementById("toggleHistoricalBtn").classList.toggle("active", !isLiveMode);
-            document.getElementById("toggleLiveBtn").classList.toggle("active", isLiveMode);
-
+            document.body.classList.add("live-mode");
             applyWorkspaceVisibility();
-
-            if (isLiveMode) {
+            if (!wasWorkspace) {
                 updateLocationLabels();
                 refreshLiveAll();
             }
@@ -4312,501 +4564,7 @@
         window.fetchAndRenderLiveYesterday = fetchAndRenderLiveYesterday;
         window.refreshLiveAll = refreshLiveAll;
 
-        // ==================== GEÇMİŞ VERİ SİMÜLASYONU ====================
-        function populateOutageHours() {
-            const sel = document.getElementById("outageStartHourInput");
-            if (!sel) return;
-            for (let h = 0; h < 24; h++) {
-                const opt = document.createElement("option");
-                opt.value = String(h);
-                opt.textContent = `${String(h).padStart(2, "0")}:00 (${h})`;
-                sel.appendChild(opt);
-            }
-            sel.value = "-1";
-        }
-
-        function initChart() {
-            const canvas = document.getElementById("telemetryChart");
-            if (!canvas || typeof Chart === "undefined") return;
-            const ctx = canvas.getContext("2d");
-            telemetryChart = new Chart(ctx, {
-                type: "line",
-                data: {
-                    labels: [],
-                    datasets: [
-                        {
-                            label: "Total Demand (kWh)",
-                            data: [],
-                            borderColor: "#14b8a6",
-                            backgroundColor: "rgba(20, 184, 166, 0.12)",
-                            borderWidth: 3,
-                            fill: true,
-                            tension: 0.2,
-                            pointRadius: 4,
-                            pointBackgroundColor: "#14b8a6",
-                            pointBorderColor: "#041314"
-                        },
-                        {
-                            label: "Solar Used (kWh)",
-                            data: [],
-                            borderColor: "#10b981",
-                            backgroundColor: "rgba(16, 185, 129, 0.12)",
-                            borderWidth: 2,
-                            fill: true,
-                            tension: 0.2,
-                            pointRadius: 3
-                        },
-                        {
-                            label: "Battery Used (kWh)",
-                            data: [],
-                            borderColor: "#f59e0b",
-                            backgroundColor: "rgba(245, 158, 11, 0.12)",
-                            borderWidth: 2,
-                            fill: false,
-                            tension: 0.2,
-                            pointRadius: 3
-                        },
-                        {
-                            label: "Grid Import (kWh)",
-                            data: [],
-                            borderColor: "#f43f5e",
-                            backgroundColor: "rgba(244, 63, 94, 0.10)",
-                            borderWidth: 2,
-                            borderDash: [5, 4],
-                            fill: false,
-                            tension: 0.2,
-                            pointRadius: 3
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: "index", intersect: false },
-                    scales: {
-                        x: {
-                            grid: { color: "rgba(111, 148, 152, 0.25)" },
-                            ticks: { color: "#6f9498", font: { family: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif", size: 10 } }
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: "rgba(111, 148, 152, 0.25)" },
-                            ticks: { color: "#6f9498", font: { family: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif", size: 10 } }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            display: true,
-                            labels: { color: "#b7d6d8", font: { family: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif", size: 11, weight: "bold" } }
-                        }
-                    }
-                }
-            });
-            window.telemetryChart = telemetryChart;
-        }
-
-        window.updateNextSlotBadge = function () {
-            const dateStr = document.getElementById("simDateInput").value || "2017-07-12";
-            const hour = Math.min(23, Math.max(0, parseInt(document.getElementById("simHourInput").value, 10) || 0));
-            const badge = document.getElementById("telemetrySlotBadge");
-            if (badge) {
-                badge.innerText = `Sonraki: ${dateStr} ${String(hour).padStart(2, "0")}:00`;
-            }
-        };
-
-        window.resetTelemetryStream = function () {
-            stopAutoPlay();
-            cachedDaySeries = { key: "", data: [] };
-            currentBatterySocKwh = batteryCapacityKwh * 0.5;
-            document.getElementById("simHourInput").value = "0";
-            updateNextSlotBadge();
-
-            if (telemetryChart) {
-                telemetryChart.data.labels = [];
-                telemetryChart.data.datasets.forEach(ds => { ds.data = []; });
-                telemetryChart.update();
-            }
-
-            document.getElementById("loadDisplay").innerText = "--";
-            document.getElementById("loadSubtext").innerText = "Güneş: -- | Batarya: -- | Şebeke: --";
-            document.getElementById("batteryDisplay").innerText = ((currentBatterySocKwh / batteryCapacityKwh) * 100).toFixed(1);
-            document.getElementById("batterySubtext").innerText = `Kapasite: ${currentBatterySocKwh.toFixed(1)} / ${batteryCapacityKwh.toFixed(0)} kWh`;
-            document.getElementById("hourlyDecisionSummary").innerText =
-                "Simülasyon başlatıldığında seçili stratejiye göre saatlik kaynak dağılımı (Solar / Batarya / Şebeke) burada özetlenecek.";
-            document.getElementById("badgeSolarPct").innerText = "0%";
-            document.getElementById("badgeBatteryPct").innerText = "0%";
-            document.getElementById("badgeGridPct").innerText = "0%";
-            appendLog("INFO", "Telemetri akışı ve batarya başlangıç seviyesi sıfırlandı.");
-        };
-
-        function stopAutoPlay() {
-            if (autoPlayTimer) {
-                clearInterval(autoPlayTimer);
-                autoPlayTimer = null;
-            }
-            const btn = document.getElementById("autoPlayBtn");
-            if (btn) {
-                btn.innerText = "Otomatik akış: Kapalı";
-                btn.classList.remove("bg-theme-accent");
-                btn.classList.add("reanimation-inset", "text-theme-accent");
-            }
-        }
-
-        window.toggleAutoPlay = function () {
-            if (autoPlayTimer) {
-                stopAutoPlay();
-                appendLog("INFO", "Otomatik saatlik telemetri akışı durduruldu.");
-                return;
-            }
-            const btn = document.getElementById("autoPlayBtn");
-            if (btn) {
-                btn.innerText = "Otomatik akış: Açık";
-                btn.classList.remove("reanimation-inset", "text-theme-accent");
-                btn.classList.add("bg-theme-accent");
-            }
-            appendLog("SUCCESS", "Otomatik saatlik telemetri akışı başlatıldı (1.2 sn / saat).");
-            executeBackendSimulation();
-            autoPlayTimer = setInterval(() => {
-                if (!isStepRunning) {
-                    executeBackendSimulation();
-                }
-            }, 1200);
-        };
-
-        window.simulateFullDay24H = async function () {
-            stopAutoPlay();
-            resetTelemetryStream();
-            for (let h = 0; h < 24; h++) {
-                await executeBackendSimulation({ stayOnTab: true, silentStepLog: true });
-            }
-            appendLog("SUCCESS", "Seçili günün 24 saatlik (00:00 - 23:00) tam simülasyonu tamamlandı.");
-        };
-
-        async function loadSimulationDefaults() {
-            try {
-                const res = await fetch(`${API_BASE}/api/simulation/defaults`);
-                if (!res.ok) return;
-                const json = await res.json();
-                const cap = Number(json?.data?.batteryCapacityKwh);
-                if (Number.isFinite(cap) && cap > 0) {
-                    batteryCapacityKwh = cap;
-                    currentBatterySocKwh = Math.min(cap, cap * 0.5);
-                    document.getElementById("batteryDisplay").innerText = ((currentBatterySocKwh / batteryCapacityKwh) * 100).toFixed(1);
-                    document.getElementById("batterySubtext").innerText = `Kapasite: ${currentBatterySocKwh.toFixed(1)} / ${batteryCapacityKwh.toFixed(0)} kWh`;
-                    appendLog("INFO", `Varsayılan batarya kapasitesi alındı: ${batteryCapacityKwh} kWh (SOC: ${currentBatterySocKwh} kWh).`);
-                }
-            } catch (e) {
-                // Backend offline ise varsayılanlarla devam et
-            }
-        }
-
-        function getSelectedCriticalBuildings() {
-            const custom = getActiveCustomStrategy();
-            if (custom && Array.isArray(custom.config.criticalBuildings)) {
-                return custom.config.criticalBuildings;
-            }
-            return Array.from(document.querySelectorAll(".crit-building-cb:checked")).map(cb => cb.value);
-        }
-
-        function setCriticalBuildingCheckboxes(list) {
-            const set = new Set(list || []);
-            document.querySelectorAll(".crit-building-cb").forEach(cb => {
-                cb.checked = set.has(cb.value);
-            });
-        }
-
-        function getCustomStrategies() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                return raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function setCustomStrategies(list) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-            } catch (e) {
-                appendLog("ERROR", "localStorage kayıt hatası: " + e.message);
-            }
-        }
-
-        window.saveCustomStrategy = function () {
-            const rawName = document.getElementById("customNameInput").value.trim();
-            if (!rawName) {
-                appendLog("ERROR", "Lütfen özel strateji için bir isim girin.");
-                return;
-            }
-
-            const minimumReservePercent = Math.min(100, Math.max(0, parseFloat(document.getElementById("minimumReservePercentInput").value) || 0));
-            const highPriceThreshold = Math.max(0, parseFloat(document.getElementById("highPriceThresholdInput").value) || 0);
-            const outagePreparationHours = Math.max(0, parseInt(document.getElementById("outagePreparationHoursInput").value, 10) || 0);
-            const outageStartHour = parseInt(document.getElementById("outageStartHourInput").value, 10);
-            const useBatteryForHighPrice = document.getElementById("useBatteryForHighPriceInput").checked;
-            const prioritizeCriticalBuildings = document.getElementById("prioritizeCriticalBuildingsInput").checked;
-            const criticalBuildings = Array.from(document.querySelectorAll(".crit-building-cb:checked")).map(cb => cb.value);
-
-            const strategyObj = {
-                id: rawName.toUpperCase().replace(/\s+/g, "_"),
-                name: rawName.toUpperCase(),
-                config: {
-                    minimumReservePercent,
-                    highPriceThreshold,
-                    outagePreparationHours,
-                    outageStartHour: Number.isNaN(outageStartHour) ? -1 : outageStartHour,
-                    useBatteryForHighPrice,
-                    prioritizeCriticalBuildings,
-                    criticalBuildings
-                }
-            };
-
-            const current = getCustomStrategies().filter(item => item.id !== strategyObj.id);
-            current.push(strategyObj);
-            setCustomStrategies(current);
-
-            document.getElementById("customNameInput").value = "";
-            renderCustomStrategies("CUSTOM:" + strategyObj.id);
-            appendLog("SUCCESS", `Özel strateji kaydedildi: ${strategyObj.name}`);
-        };
-
-        window.deleteSelectedCustomStrategy = function () {
-            const select = document.getElementById("strategySelect");
-            if (!select.value.startsWith("CUSTOM:")) {
-                appendLog("ERROR", "Silmek için kayıtlı bir CUSTOM strateji seçin.");
-                return;
-            }
-            const targetId = select.value.replace("CUSTOM:", "");
-            const updated = getCustomStrategies().filter(s => s.id !== targetId);
-            setCustomStrategies(updated);
-            renderCustomStrategies("SMART");
-            appendLog("INFO", `Özel strateji silindi: ${targetId}`);
-        };
-
-        window.selectCustomById = function (id) {
-            document.getElementById("strategySelect").value = "CUSTOM:" + id;
-            onStrategyChange();
-            appendLog("INFO", `Aktif strateji seçildi: CUSTOM // ${id}`);
-        };
-
-        function renderCustomStrategies(selectValueAfter) {
-            const select = document.getElementById("strategySelect");
-            const listContainer = document.getElementById("savedCustomList");
-            const strategies = getCustomStrategies();
-
-            const prev = selectValueAfter || select.value;
-            select.innerHTML = `
-                <option value="BASIC">BASIC (Sıralı Solar / Batarya / Şebeke)</option>
-                <option value="SMART">SMART (Öncelikli Yük Atma / Fiyat Arbitrajı)</option>
-            `;
-
-            strategies.forEach(s => {
-                const opt = document.createElement("option");
-                opt.value = "CUSTOM:" + s.id;
-                opt.textContent = `CUSTOM // ${s.name}`;
-                select.appendChild(opt);
-            });
-
-            const exists = Array.from(select.options).some(o => o.value === prev);
-            select.value = exists ? prev : "SMART";
-
-            if (strategies.length === 0) {
-                listContainer.innerHTML = `<p class="text-theme-muted text-[11px]">Henüz kayıtlı özel strateji yok.</p>`;
-            } else {
-                listContainer.innerHTML = strategies.map(s => {
-                    const startLabel = s.config.outageStartHour >= 0 ? `${s.config.outageStartHour}:00` : "NONE";
-                    const critLabel = (s.config.criticalBuildings || []).join(",") || "NONE";
-                    const safeId = escapeAttrId(s.id);
-                    return `
-                        <div class="flex flex-wrap justify-between items-center gap-2 p-2 reanimation-inset border text-[11px]">
-                            <div class="min-w-0">
-                                <span class="text-theme-accent font-bold">${escapeHtml(s.name)}</span>
-                                <span class="text-theme-muted"> (Reserve: %${escapeHtml(s.config.minimumReservePercent)} | HighPrice: ${escapeHtml(s.config.highPriceThreshold)} | Prep: ${escapeHtml(s.config.outagePreparationHours)}h | OutageStart: ${escapeHtml(startLabel)} | Crit: [${escapeHtml(critLabel)}])</span>
-                            </div>
-                            <button type="button" onclick="selectCustomById('${safeId}')" class="px-2 py-0.5 bg-theme-accent font-bold uppercase text-[10px] rounded shrink-0">USE</button>
-                        </div>
-                    `;
-                }).join("");
-            }
-
-            onStrategyChange();
-        }
-
-        function getActiveCustomStrategy() {
-            const val = document.getElementById("strategySelect").value;
-            if (!val.startsWith("CUSTOM:")) return null;
-            const id = val.replace("CUSTOM:", "");
-            return getCustomStrategies().find(s => s.id === id) || null;
-        }
-
-        window.onStrategyChange = function () {
-            const custom = getActiveCustomStrategy();
-            const summaryEl = document.getElementById("activeCustomSummary");
-            const algoBadge = document.getElementById("algorithmBadge");
-            if (custom) {
-                const cfg = custom.config;
-                if (Array.isArray(cfg.criticalBuildings)) {
-                    setCriticalBuildingCheckboxes(cfg.criticalBuildings);
-                }
-                if (typeof cfg.outageStartHour === "number") {
-                    document.getElementById("outageStartHourInput").value = String(cfg.outageStartHour);
-                }
-                const startLabel = cfg.outageStartHour >= 0 ? `${cfg.outageStartHour}:00` : "NONE";
-                const critLabel = (cfg.criticalBuildings || []).join(", ") || "NONE";
-                summaryEl.classList.remove("hidden");
-                summaryEl.textContent = `Custom [${custom.name}]: minReserve=%${cfg.minimumReservePercent}, highPrice=${cfg.highPriceThreshold}, prep=${cfg.outagePreparationHours}h, outageStart=${startLabel}, crit=[${critLabel}]`;
-                if (algoBadge) algoBadge.innerText = `CUSTOM // ${custom.name}`;
-            } else {
-                summaryEl.classList.add("hidden");
-                summaryEl.textContent = "";
-                if (algoBadge) algoBadge.innerText = document.getElementById("strategySelect").value;
-            }
-        };
-
-        function isOutagePreparationWindow(cfg, hour) {
-            if (!cfg || cfg.outageStartHour == null || cfg.outageStartHour < 0) return false;
-            const prep = Math.max(0, Number(cfg.outagePreparationHours) || 0);
-            if (prep === 0) return hour === cfg.outageStartHour;
-            const startPrep = (cfg.outageStartHour - prep + 24) % 24;
-            if (startPrep <= cfg.outageStartHour) {
-                return hour >= startPrep && hour <= cfg.outageStartHour;
-            }
-            return hour >= startPrep || hour <= cfg.outageStartHour;
-        }
-
-        function runCustomStrategyEngine(custom, env, hour) {
-            const cfg = custom.config;
-            const notes = [];
-            const maxCap = env.battery.maxCapacityKWh;
-            let currentSoc = env.battery.currentCapacityKWh;
-
-            const demand = env.buildings.reduce((sum, b) => sum + b.demandKWh, 0);
-            const solar = env.solarGenerationKWh;
-
-            const solarToLoad = Math.min(demand, solar);
-            let remainingDemand = demand - solarToLoad;
-            const remainingSolar = solar - solarToLoad;
-
-            const space = Math.max(0, maxCap - currentSoc);
-            const solarToBattery = Math.min(remainingSolar, space);
-            currentSoc += solarToBattery;
-            const curtailedSolar = Math.max(0, remainingSolar - solarToBattery);
-
-            let batteryToLoad = 0;
-            const prepActive = isOutagePreparationWindow(cfg, hour);
-
-            if (!env.isGridAvailable) {
-                batteryToLoad = Math.min(remainingDemand, currentSoc);
-                currentSoc -= batteryToLoad;
-                remainingDemand -= batteryToLoad;
-                notes.push(`[${custom.name}] Şebeke kesik; bataryadan ${batteryToLoad.toFixed(2)} kWh verildi.`);
-            } else if (prepActive) {
-                notes.push(`[${custom.name}] Kesinti hazırlık penceresi aktif (Saat ${hour}, Kesinti Başlangıcı: ${cfg.outageStartHour}:00); batarya deşarjı bekletildi.`);
-            } else if (cfg.useBatteryForHighPrice && env.gridElectricityPrice >= cfg.highPriceThreshold) {
-                const reserveKwh = maxCap * (cfg.minimumReservePercent / 100.0);
-                const availableAboveReserve = Math.max(0, currentSoc - reserveKwh);
-                batteryToLoad = Math.min(remainingDemand, availableAboveReserve);
-                currentSoc -= batteryToLoad;
-                remainingDemand -= batteryToLoad;
-                notes.push(`[${custom.name}] Yüksek fiyat (${env.gridElectricityPrice} >= ${cfg.highPriceThreshold}); rezerv (%${cfg.minimumReservePercent}) üstünden ${batteryToLoad.toFixed(2)} kWh kullanıldı.`);
-            } else {
-                notes.push(`[${custom.name}] Normal tarife (${env.gridElectricityPrice}); solar öncelikli kullanıldı, kalan yük şebekeden karşılandı.`);
-            }
-
-            let gridToLoad = 0;
-            if (env.isGridAvailable) {
-                gridToLoad = remainingDemand;
-                remainingDemand = 0;
-            }
-
-            const unservedEnergy = remainingDemand;
-            const servedEnergy = demand - unservedEnergy;
-
-            const orderedBuildings = (!env.isGridAvailable && cfg.prioritizeCriticalBuildings)
-                ? [...env.buildings].sort((a, b) => Number(b.isCritical) - Number(a.isCritical))
-                : [...env.buildings];
-
-            let pool = servedEnergy;
-            const allocations = orderedBuildings.map(bld => {
-                const alloc = Math.min(bld.demandKWh, pool);
-                pool = Math.max(0, pool - alloc);
-                const unserved = Math.max(0, Number((bld.demandKWh - alloc).toFixed(2)));
-                return {
-                    buildingId: bld.id,
-                    buildingName: bld.name,
-                    type: bld.type,
-                    requestedKWh: bld.demandKWh,
-                    allocatedKWh: Number(alloc.toFixed(2)),
-                    unservedKWh: unserved,
-                    isShedded: unserved > 0.01
-                };
-            });
-
-            currentBatterySocKwh = currentSoc;
-
-            return {
-                timestamp: env.timestamp,
-                strategyUsed: `CUSTOM:${custom.name}`,
-                totalDemandKWh: Number(demand.toFixed(2)),
-                solarUsedKWh: Number(solarToLoad.toFixed(2)),
-                batteryChargedKWh: Number(solarToBattery.toFixed(2)),
-                batteryDischargedKWh: Number(batteryToLoad.toFixed(2)),
-                gridImportKWh: Number(gridToLoad.toFixed(2)),
-                unservedEnergyKWh: Number(unservedEnergy.toFixed(2)),
-                curtailedSolarKWh: Number(curtailedSolar.toFixed(2)),
-                finalBatteryCapacityKWh: Number(currentSoc.toFixed(2)),
-                finalBatteryPercentage: Number(((currentSoc / maxCap) * 100).toFixed(1)),
-                allocations,
-                notes
-            };
-        }
-
-        function mapBuildingLoads(rawLoads, criticalSet) {
-            const loadsArr = Array.isArray(rawLoads) ? rawLoads : [];
-            return loadsArr.map((item, idx) => {
-                const type = item.buildingType || item.type || "CAFETERIA";
-                const meta = ZONE_META[type] || {
-                    id: item.id || `zone-${idx + 1}`,
-                    name: item.name || type,
-                    defaultCritical: false
-                };
-                const isCritical = typeof item.critical === "boolean"
-                    ? item.critical
-                    : (typeof item.isCritical === "boolean" ? item.isCritical : criticalSet.has(type));
-                const demandKWh = Number(item.demandKwh ?? item.demandKWh ?? 0);
-
-                return {
-                    id: item.id || meta.id,
-                    name: item.name || meta.name,
-                    type,
-                    isCritical,
-                    demandKWh: Number.isFinite(demandKWh) ? demandKWh : 0
-                };
-            });
-        }
-
-        async function fetchRealHourInput(dateStr, hour, criticalList) {
-            const critParam = encodeURIComponent(criticalList.join(","));
-            const cacheKey = `${dateStr}|${critParam}`;
-
-            if (cachedDaySeries.key === cacheKey && cachedDaySeries.data.length > 0) {
-                return cachedDaySeries.data[hour] || cachedDaySeries.data[0];
-            }
-
-            const url = `${API_BASE}/api/simulation/inputs?source=real&date=${encodeURIComponent(dateStr)}&criticalBuildings=${critParam}`;
-            const res = await fetch(url);
-            if (!res.ok) {
-                throw new Error(`Benchmark verisi alınamadı (${res.status})`);
-            }
-            const json = await res.json();
-            const series = Array.isArray(json?.data) ? json.data : (Array.isArray(json) ? json : []);
-            if (!series.length) {
-                throw new Error("Yanıtta 'data' dizisi bulunamadı veya boş.");
-            }
-            cachedDaySeries = { key: cacheKey, data: series };
-            return series[hour] || series[0];
-        }
-
+        // ==================== BACKEND SAĞLIK KONTROLÜ ====================
         async function checkBackendHealth() {
             try {
                 const res = await fetch(`${API_BASE}/api/health`);
@@ -4821,256 +4579,9 @@
             }
         }
 
-        function advanceSimulationClock(currentDateStr, currentHour) {
-            let nextHour = currentHour + 1;
-            let nextDateStr = currentDateStr;
-            if (nextHour >= 24) {
-                nextHour = 0;
-                const d = new Date(`${currentDateStr}T00:00:00Z`);
-                if (!Number.isNaN(d.getTime())) {
-                    d.setUTCDate(d.getUTCDate() + 1);
-                    const iso = d.toISOString().slice(0, 10);
-                    if (iso <= "2017-12-31") {
-                        nextDateStr = iso;
-                        cachedDaySeries = { key: "", data: [] };
-                    }
-                }
-            }
-            document.getElementById("simDateInput").value = nextDateStr;
-            document.getElementById("simHourInput").value = String(nextHour);
-            updateNextSlotBadge();
-        }
-
-        window.executeBackendSimulation = async function (opts = {}) {
-            if (isStepRunning) return;
-            isStepRunning = true;
-
-            const dateStr = document.getElementById("simDateInput").value || "2017-07-12";
-            const hour = Math.min(23, Math.max(0, parseInt(document.getElementById("simHourInput").value, 10) || 0));
-            const custom = getActiveCustomStrategy();
-            const isGridAvailable = document.getElementById("gridAvailableSelect").value === "true";
-            const criticalList = getSelectedCriticalBuildings();
-            const criticalSet = new Set(criticalList);
-
-            try {
-                let buildings = [];
-                try {
-                    const slot = await fetchRealHourInput(dateStr, hour, criticalList);
-                    const solarVal = Number(slot.solarGenerationKwh ?? 0);
-                    const priceVal = Number(slot.gridPricePerKwh ?? 2.2);
-
-                    document.getElementById("solarInput").value = solarVal.toFixed(2);
-                    document.getElementById("priceInput").value = priceVal.toFixed(2);
-                    buildings = mapBuildingLoads(slot.buildingLoads, criticalSet);
-
-                    if (!opts.silentStepLog) {
-                        appendLog("INFO", `Veri okundu (${dateStr} ${String(hour).padStart(2, "0")}:00) -> Solar: ${solarVal.toFixed(1)} kWh, Tarife: ${priceVal.toFixed(2)}`);
-                    }
-                } catch (err) {
-                    stopAutoPlay();
-                    appendLog("ERROR", `Benchmark verisi çekilemedi: ${err.message}`);
-                    return;
-                }
-
-                const solarGenerationKWh = parseFloat(document.getElementById("solarInput").value) || 0;
-                const gridElectricityPrice = parseFloat(document.getElementById("priceInput").value) || 0;
-
-                const env = {
-                    timestamp: `${dateStr}T${String(hour).padStart(2, "0")}:00:00`,
-                    solarGenerationKWh,
-                    isGridAvailable,
-                    gridElectricityPrice,
-                    priceThresholdCheap: PRICE_THRESHOLD_CHEAP,
-                    battery: {
-                        currentCapacityKWh: currentBatterySocKwh,
-                        maxCapacityKWh: batteryCapacityKwh,
-                        minReservePercent: custom ? custom.config.minimumReservePercent : 20
-                    },
-                    buildings
-                };
-
-                if (custom) {
-                    const decision = runCustomStrategyEngine(custom, env, hour);
-                    if (!opts.silentStepLog) {
-                        appendLog("SUCCESS", `[${dateStr} ${String(hour).padStart(2, "0")}:00] Custom strateji hesaplandı: ${custom.name}`);
-                        decision.notes.forEach(n => appendLog("INFO", n));
-                    }
-                    updateUIFromDecision(decision, `CUSTOM // ${custom.name}`, dateStr, hour, opts);
-                    advanceSimulationClock(dateStr, hour);
-
-                    try {
-                        await fetch(`${API_BASE}/api/energy/simulate-step`, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ strategy: "SMART", environment: env })
-                        });
-                    } catch (e) {
-                        // Backend offline ise sessiz devam et
-                    }
-                    return;
-                }
-
-                const strategy = document.getElementById("strategySelect").value;
-                const payload = { strategy, environment: env };
-
-                try {
-                    const response = await fetch(`${API_BASE}/api/energy/simulate-step`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload)
-                    });
-                    const json = await response.json();
-                    if (!response.ok || !json.success) {
-                        throw new Error(json.message || "Simülasyon isteği başarısız.");
-                    }
-                    const decision = json.data;
-                    if (typeof decision.finalBatteryCapacityKWh === "number") {
-                        currentBatterySocKwh = decision.finalBatteryCapacityKWh;
-                    }
-                    if (!opts.silentStepLog) {
-                        appendLog("SUCCESS", `[${dateStr} ${String(hour).padStart(2, "0")}:00] Adım tamamlandı [${strategy}] (DB: ${json.persisted ? "OK" : "OFFLINE"}).`);
-                        if (Array.isArray(decision.notes)) {
-                            decision.notes.forEach(note => appendLog("INFO", note));
-                        }
-                    }
-                    updateUIFromDecision(decision, strategy, dateStr, hour, opts);
-                    advanceSimulationClock(dateStr, hour);
-                } catch (err) {
-                    stopAutoPlay();
-                    appendLog("ERROR", "İstek hatası: " + err.message);
-                }
-            } finally {
-                isStepRunning = false;
-            }
-        };
-
-        window.runComparisonScenario = async function () {
-            const isGridAvailable = document.getElementById("gridAvailableSelect").value === "true";
-            const gridElectricityPrice = parseFloat(document.getElementById("priceInput").value) || 2.2;
-            const custom = getActiveCustomStrategy();
-            const outageHour = custom && custom.config.outageStartHour >= 0 ? custom.config.outageStartHour : 18;
-
-            const payload = {
-                scenarioName: "24-Saatlik Kesinti ve Fiyat Arbitrajı",
-                durationHours: 24,
-                gridOutageStartHour: isGridAvailable ? undefined : outageHour,
-                gridOutageDurationHours: isGridAvailable ? undefined : 3,
-                cloudyDayFactor: 0.85,
-                batteryCapacityKWh: batteryCapacityKwh,
-                initialBatteryKWh: currentBatterySocKwh,
-                priceModel: gridElectricityPrice <= PRICE_THRESHOLD_CHEAP ? "FLAT" : "TIME_OF_USE",
-                saveToDatabase: false
-            };
-
-            appendLog("INFO", "POST /api/energy/run-scenario başlatıldı...");
-            try {
-                const response = await fetch(`${API_BASE}/api/energy/run-scenario`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-                const json = await response.json();
-                if (!response.ok || !json.success) {
-                    throw new Error(json.message || "Senaryo raporu alınamadı.");
-                }
-                const report = json.report;
-                const box = document.getElementById("scenarioReportBox");
-                box.classList.remove("hidden");
-                box.innerHTML = `
-                    <p class="font-black text-theme-accent uppercase">${escapeHtml(report.scenarioName)}</p>
-                    <p class="text-theme-secondary mt-1">${escapeHtml(report.summaryVerdict)}</p>
-                    <p class="text-theme-muted mt-1">Smart Maliyet: ${escapeHtml(report.smartStrategyReport.totalElectricityCostUSD)} birim | Basic Maliyet: ${escapeHtml(report.basicStrategyReport.totalElectricityCostUSD)} birim</p>
-                `;
-                appendLog("SUCCESS", `Senaryo raporu alındı: ${report.summaryVerdict}`);
-            } catch (err) {
-                appendLog("ERROR", "Senaryo hatası: " + err.message);
-            }
-        };
-
-        function updateUIFromDecision(decision, displayLabel, dateStr, hour, opts = {}) {
-            const totalDemand = Number(decision.totalDemandKWh ?? 0);
-            const batteryPct = Number(decision.finalBatteryPercentage ?? 0);
-            const solarUsed = Number(decision.solarUsedKWh ?? 0);
-            const batteryUsed = Number(decision.batteryDischargedKWh ?? 0);
-            const batteryCharged = Number(decision.batteryChargedKWh ?? 0);
-            const gridImport = Number(decision.gridImportKWh ?? 0);
-            const unserved = Number(decision.unservedEnergyKWh ?? 0);
-
-            const denom = totalDemand > 0 ? totalDemand : 1;
-            const solarPct = Math.round((solarUsed / denom) * 100);
-            const battPct = Math.round((batteryUsed / denom) * 100);
-            const gridPct = Math.max(0, 100 - solarPct - battPct);
-
-            document.getElementById("loadDisplay").innerText = totalDemand.toFixed(1);
-            document.getElementById("loadSubtext").innerText =
-                `Güneş: ${solarUsed.toFixed(1)} | Batarya: ${batteryUsed.toFixed(1)} | Şebeke: ${gridImport.toFixed(1)} | Karşılanamayan: ${unserved.toFixed(1)}`;
-            document.getElementById("batteryDisplay").innerText = batteryPct.toFixed(1);
-            document.getElementById("batterySubtext").innerText =
-                `Kapasite: ${Number(decision.finalBatteryCapacityKWh ?? 0).toFixed(1)} / ${batteryCapacityKwh.toFixed(0)} kWh`;
-            document.getElementById("algorithmBadge").innerText = displayLabel || decision.strategyUsed || "SMART";
-            document.getElementById("systemStatusBadge").innerText = "Senkron";
-
-            document.getElementById("badgeSolarPct").innerText = `${solarPct}%`;
-            document.getElementById("badgeBatteryPct").innerText = `${battPct}%`;
-            document.getElementById("badgeGridPct").innerText = `${gridPct}%`;
-
-            const hourLabel = `${String(hour).padStart(2, "0")}:00`;
-            const noteText = Array.isArray(decision.notes) && decision.notes.length
-                ? decision.notes[0]
-                : `Solar ${solarUsed.toFixed(1)} kWh, Batarya Deşarj ${batteryUsed.toFixed(1)} kWh (Şarj: +${batteryCharged.toFixed(1)} kWh), Şebeke ${gridImport.toFixed(1)} kWh.`;
-            document.getElementById("hourlyDecisionSummary").innerText = `[${dateStr} ${hourLabel}] ${noteText}`;
-
-            if (telemetryChart) {
-                if (telemetryChart.data.labels.length >= MAX_CHART_POINTS) {
-                    telemetryChart.data.labels.shift();
-                    telemetryChart.data.datasets.forEach(ds => ds.data.shift());
-                }
-                telemetryChart.data.labels.push(hourLabel);
-                telemetryChart.data.datasets[0].data.push(totalDemand);
-                telemetryChart.data.datasets[1].data.push(solarUsed);
-                telemetryChart.data.datasets[2].data.push(batteryUsed);
-                telemetryChart.data.datasets[3].data.push(gridImport);
-                telemetryChart.update();
-            }
-
-            const container = document.getElementById("buildingsContainer");
-            container.innerHTML = "";
-
-            const allocations = Array.isArray(decision.allocations) ? decision.allocations : [];
-            allocations.forEach(b => {
-                const statusText = b.isShedded ? "Yük atıldı" : "Enerjili";
-                const badgeStyle = b.isShedded ? "chip chip-danger" : "chip chip-ok";
-
-                container.innerHTML += `
-                    <div class="reanimation-box p-5 sm:p-6">
-                        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-                            <h3 class="section-title">${escapeHtml(b.buildingName)}</h3>
-                            <span class="${badgeStyle}">${escapeHtml(statusText)}</span>
-                        </div>
-                        <p class="text-xs text-theme-secondary mt-2 break-words">
-                            Tür: ${escapeHtml(b.type)} | Talep: ${escapeHtml(b.requestedKWh)} kWh | Tahsis: ${escapeHtml(b.allocatedKWh)} kWh | Karşılanamayan: ${escapeHtml(b.unservedKWh)} kWh
-                        </p>
-                    </div>
-                `;
-            });
-
-            if (!opts.stayOnTab && !autoPlayTimer) {
-                switchTab("telemetry");
-            }
-        }
-
         function appendLog(type, text) {
-            const logConsole = document.getElementById("logConsole");
-            if (!logConsole) return;
-            const time = new Date().toTimeString().split(" ")[0];
-            let colorClass = "text-theme-muted";
-            if (type === "SUCCESS") colorClass = "text-theme-accent font-bold";
-            if (type === "ERROR") colorClass = "text-rose-400 font-bold";
-
-            logConsole.innerHTML += `<div class="p-2 reanimation-inset border break-words ${colorClass}">
-                <span>[${escapeHtml(time)}] [${escapeHtml(type)}]</span> ${escapeHtml(text)}
-            </div>`;
-            logConsole.scrollTop = logConsole.scrollHeight;
+            const fn = (type === "ERROR" || type === "WARN") ? "warn" : "log";
+            console[fn](`[GridGuardian] [${type}] ${text}`);
         }
 
         window.toggleTheme = function () {
@@ -5082,17 +4593,6 @@
             const tickColor = isLightMode ? "#466e72" : "#6f9498";
             const legendColor = isLightMode ? "#0d2224" : "#b7d6d8";
             const accentLineColor = isLightMode ? "#0d9488" : "#14b8a6";
-
-            if (telemetryChart) {
-                telemetryChart.options.scales.x.grid.color = gridColor;
-                telemetryChart.options.scales.y.grid.color = gridColor;
-                telemetryChart.options.scales.x.ticks.color = tickColor;
-                telemetryChart.options.scales.y.ticks.color = tickColor;
-                telemetryChart.options.plugins.legend.labels.color = legendColor;
-                telemetryChart.data.datasets[0].borderColor = accentLineColor;
-                telemetryChart.data.datasets[0].pointBackgroundColor = accentLineColor;
-                telemetryChart.update();
-            }
 
             [liveGridChart, liveDemandSolarChart].forEach(ch => {
                 if (!ch) return;
@@ -5111,20 +4611,6 @@
                 livePlanChart.options.scales.x.ticks.color = tickColor;
                 livePlanChart.options.plugins.legend.labels.color = legendColor;
                 livePlanChart.update();
-            }
-        };
-
-        window.switchTab = function (tabId) {
-            document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
-            const targetTab = document.getElementById("tab-" + tabId);
-            if (targetTab) targetTab.classList.remove("hidden");
-
-            document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
-            const activeBtn = document.getElementById("btn-" + tabId);
-            if (activeBtn) activeBtn.classList.add("active");
-
-            if (tabId === "telemetry" && telemetryChart) {
-                telemetryChart.resize();
             }
         };
     })();
